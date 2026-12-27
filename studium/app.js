@@ -188,6 +188,7 @@ function dueList(only) {
 
 /* Plán: zbylé úkoly se rozpočítají rovnoměrně do dnů před zkouškou. Den zkoušky = ranní opakování.
    „Dnes mám málo sil“: dnes jen 2 úkoly, zbytek se rozloží do dalších dnů. */
+const examOn = x => subjects().some(o => o.exam && !passed(o) && o.exam.slice(0, 10) === x);
 function plan(s) {
   if (!s.exam || !planned(s)) return { days: {}, left: 0, all: 0 };
   const t = T();
@@ -200,14 +201,44 @@ function plan(s) {
   if (d < 0) return { days, left: rest.length, all: ord.length, past: true };
   if (d === 0) { days[t] = [...doneToday, ...(s.lastDay || ['rano']).filter(id => M[id])]; return { days, left: rest.length, all: ord.length }; }
   const D = ana(s)?.why?.includes('latka') && d > 6 ? d - 2 : d;
-  let n = Math.ceil((rest.length + doneToday.length) / D);
-  if (P.low[t] && d > 1) n = Math.min(n, doneToday.length + 2);
-  days[t] = [...doneToday, ...rest.slice(0, Math.max(0, n - doneToday.length))];
-  let i = Math.max(0, n - doneToday.length);
-  const per = Math.ceil((rest.length - i) / Math.max(1, D - 1));
-  for (let k = 1; k < D; k++) { days[addD(t, k)] = rest.slice(i, i + per); i += per; }
+  /* dny, kdy se učí: bez volna a bez dne, kdy je zkouška z jiného předmětu; úkoly se rozloží rovnoměrně až do dne před zkouškou */
+  let W = [...Array(D)].map((_, k) => addD(t, k)).filter(x => !(P.volno || {})[x] && !examOn(x));
+  if (!W.length) W = [t];
+  let i = 0; days[t] = [...doneToday];
+  W.forEach((x, k) => {
+    let n = Math.ceil((rest.length - i + (x === t ? doneToday.length : 0)) / (W.length - k)) - (x === t ? doneToday.length : 0);
+    if (x === t && P.low[t] && W.length > 1) n = Math.min(n, 2);
+    n = Math.max(0, n); days[x] = [...(days[x] || []), ...rest.slice(i, i + n)]; i += n;
+  });
   days[ex] = (s.lastDay || ['rano']).filter(id => M[id]);
   return { days, left: rest.length, all: ord.length };
+}
+/* ---------- časový plán ----------
+   P.rz = {od: začátek dne, ob: pauza na oběd, d: {datum: jiný začátek}}, P.volno[datum] = volno. Úkoly ze všech předmětů jdou za sebou podle nejbližší zkoušky. */
+const RZ = () => Object.assign({ od: '09:00', ob: 1, d: {} }, P.rz || {});
+const toM = v => { const [a, b] = v.split(':').map(Number); return a * 60 + (b || 0); }, toH = m => Math.floor(m / 60) % 24 + ':' + pad(m % 60);
+function planDays() { // {datum: [{s, id, it}]} ze všech předmětů, které mají plán
+  const out = {};
+  subjects().filter(s => planned(s) && !passed(s)).sort((a, b) => (a.exam || '9').localeCompare(b.exam || '9')).forEach(s => {
+    const M = items(s); Object.entries(plan(s).days).forEach(([d, ids]) => ids.forEach(id => M[id] && (out[d] = out[d] || []).push({ s, id, it: M[id] })));
+  });
+  return out;
+}
+function daySched(d, L) { // rozvrh dne: úkoly s časy a pauzami
+  const t = T(), R = RZ(), rows = [], ex = subjects().filter(s => s.exam && !passed(s) && s.exam.slice(0, 10) === d), now = new Date();
+  let m = toM(R.d[d] || R.od), work = 0, lunch = !R.ob || m >= 12 * 60;
+  if (d === t) { const n = Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5; if (n > m) { m = n; lunch = lunch || m >= 12.5 * 60; } }
+  const exT = ex.length && ex[0].exam.length > 10 ? toM(ex[0].exam.slice(11, 16)) : null;
+  if (exT != null) m = Math.min(m, Math.max(6 * 60, exT - 120));
+  (L || []).forEach(x => {
+    if (isDone(x.s, x.id)) { rows.push({ ...x, done: 1 }); return; }
+    const n = x.it.min || 10;
+    if (!lunch && m + n > 12 * 60 + 15) { rows.push({ pauza: 'Oběd', a: m, b: m + 60 }); m += 60; work = 0; lunch = 1; }
+    else if (work && work + n > 60) { rows.push({ pauza: 'Pauza', a: m, b: m + 15 }); m += 15; work = 0; }
+    rows.push({ ...x, a: m, b: m + n }); m += n; work += n;
+  });
+  const E = ex.map(s => ({ ex: s, a: s.exam.length > 10 ? toM(s.exam.slice(11, 16)) : 0 }));
+  return { rows: [...rows, ...E], min: rows.reduce((a, x) => a + (x.it && !x.done ? x.b - x.a : 0), 0), from: rows.find(x => x.a != null)?.a, to: rows.filter(x => x.b != null).at(-1)?.b };
 }
 function todayList() {
   const t = T(), out = [];
@@ -236,7 +267,8 @@ function streak() {
 }
 /* denní checklist školy pro plánovač: nejbližší zkouška první, opakování na konec; když je hotovo, co dál */
 function dayList() {
-  const t = T(), L = todayList().map(({ s, it }) => ({ k: key(s, it.id), t: it.t, s: s.short || s.name, d: s.exam ? between(t, s.exam) : null, min: it.min || 10, done: isDone(s, it.id), h: '#studium' + learn({ s, it }).replace('#', '/') }));
+  const t = T(), C = {}; daySched(t, planDays()[t]).rows.forEach(x => { if (x.it && !x.done) C[key(x.s, x.id)] = toH(x.a); });
+  const L = todayList().map(({ s, it }) => ({ c: C[key(s, it.id)] || '', k: key(s, it.id), t: it.t, s: s.short || s.name, d: s.exam ? between(t, s.exam) : null, min: it.min || 10, done: isDone(s, it.id), h: '#studium' + learn({ s, it }).replace('#', '/') }));
   const n = Math.min(10, dueList().length);
   if (n || P.opk === t) L.push({ k: '', t: n ? 'Zopakovat ' + n + ' ' + otaz(n) : 'Opakování', s: 'Všechny předměty', d: null, min: Math.max(1, Math.ceil(n / 2)), done: !n, h: '#studium/opak' });
   const go = [];
@@ -261,7 +293,8 @@ function summary() {
   });
   todayList().forEach(({ s, it }) => today.push({ t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
   const nb = nextBit(), nx = nb && { t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
-  return { sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now() };
+  const rz = {}, PD = planDays(); Object.keys(PD).filter(d => d >= t && between(t, d) <= 21).forEach(d => { rz[d] = daySched(d, PD[d]).rows.filter(x => x.it && !x.done).map(x => [toH(x.a) + '–' + toH(x.b), x.it.t, x.s.short || x.s.name]); });
+  return { sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now(), rz };
 }
 
 /* ---------- zvuky: jemný tón a šum na soustředění (Web Audio, funguje offline) ---------- */
@@ -501,7 +534,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'domu';
   const [r, a, b] = h.split('/');
@@ -517,6 +550,7 @@ function render() {
   else if (r === 'uc' && subj(a)) viewLesson(subj(a), b);
   else if (r === 'opak') viewRepeat(a);
   else if (r === 'slovnik') viewDict();
+  else if (r === 'plan') viewPlan(subj(a));
   else if (r === 'slabiny') Pom.viewWeak(a);
   else if (r === 'trenink') viewTrain(a, b);
   else if (r === 'popis') Pom.viewPic(a, b);
@@ -630,6 +664,7 @@ function viewHome() {
   ${now}
   ${soon.filter(s => ana(s)?.next && between(t, s.exam) <= 2).map(s => `<div class="card" style="margin-bottom:12px"><span class="mute">Tvoje věta k předmětu ${esc(s.short || s.name)}</span><br><b>${esc(ana(s).next)}</b></div>`).join('')}
   ${dueN ? `<a class="card revc" href="#opak"><b>🔁 Zopakuj si ${Math.min(10, dueN)} ${otaz(Math.min(10, dueN))}</b><span class="mute">ať to nezapomeneš · asi ${Math.ceil(Math.min(10, dueN) / 2)} min</span></a>` : ''}
+  ${(R => `<a class="card revc" style="margin-top:12px" href="#plan"><b>Studijní plán</b><span class="mute">${R.min ? `dnes ${toH(R.from)}–${toH(R.to)}, ${hodin(R.min)} učení` : 'co kdy dělat, den po dni'}</span></a>`)(daySched(t, planDays()[t]))}
   ${Pom.list().length ? `<a class="card revc" style="margin-top:12px" href="#slabiny"><b>Slabá místa: ${Pom.list().length}</b><span class="mute">krátký trénink toho, co se plete</span></a>` : ''}
   <div class="card" style="margin-top:16px"><h2>Zkoušky</h2><ul class="list">${sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0).map(x => `<li><a href="#p/${x.id}"><b>${esc(x.short || x.name)}</b><br><span class="mute">${fmtD(x.exam)}${x.exam.length > 10 ? ' v ' + x.exam.slice(11, 16) : ''}</span></a><b>${between(t, x.exam) ? between(t, x.exam) + ' ' + dny(between(t, x.exam)) : 'dnes'}</b></li>`).join('') || '<li class="mute">Žádná zkouška před tebou není.</li>'}</ul></div>
   <details class="viac" id="hMore" ${HM ? 'open' : ''}><summary>Ukázat víc: energie, fokus, razítka</summary>
@@ -706,6 +741,41 @@ function cesta(s) {
   return `<div class="cesta">${L.map((x, i) => `<div class="ces ${i % 2 ? 'r' : ''}" style="--c:${x.end ? '#7a1a43' : CES[i % CES.length]}">${x.end ? '' : `<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M10 0L0 10' : 'M0 0L10 10'}" stroke="var(--c)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}<button type="button" ${x.end ? 'disabled' : `data-ces="ch-${esc(x.id)}"`} class="${x.m && x.d === x.m ? 'ok' : ''}" aria-label="${esc(x.t)}">${x.m && x.d === x.m ? '✓' : esc(x.n)}</button><p><span>${esc(x.t)}</span><small>${x.end ? (s.exam ? fmtD(s.exam) : '') : x.d + ' z ' + x.m + ' hotovo'}</small></p></div>`).join('')}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-ces]'), h = b && $(b.dataset.ces); if (h) scrollTo({ top: h.getBoundingClientRect().top + scrollY - 90, behavior: SET().motion && !SET().calm ? 'smooth' : 'auto' }); });
+/* studijní plán po dnech s časy: #plan (všechny předměty), #plan/<předmět> */
+let PLN = 7;
+const dayName = d => d === T() ? 'Dnes' : d === addD(T(), 1) ? 'Zítra' : parse(d).toLocaleDateString('cs-CZ', { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
+const hodin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+function schedRows(d, L, only) {
+  return daySched(d, L).rows.filter(x => !only || !x.pauza && (x.ex || x.s).id === only.id).map(x =>
+    x.ex ? `<li class="rzx"><time>${x.a ? toH(x.a) : ''}</time><span><b>${esc(cap(x.ex.kind || 'zkouška'))}: ${esc(x.ex.name)}</b>${x.ex.room ? `<br><span class="mute">${esc(x.ex.room)}</span>` : ''}</span></li>`
+    : x.pauza ? `<li class="rzp"><time>${toH(x.a)}</time><span class="mute">${x.pauza} do ${toH(x.b)}</span></li>`
+    : `<li class="${x.done ? 'done' : ''}"><time>${x.done ? '' : `${toH(x.a)}<small>–${toH(x.b)}</small>`}</time><a href="${learn(x)}"><b>${esc(x.it.t)}</b><br><span class="mute">${only ? '' : esc(x.s.short || x.s.name) + ' · '}${x.it.min || 10} min</span></a><button class="chk ${x.done ? 'on' : ''}" data-done="${x.s.id}|${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Hotovo: ${esc(x.it.t)}"></button></li>`).join('');
+}
+const cap = v => v.charAt(0).toUpperCase() + v.slice(1);
+function viewPlan(only) {
+  const t = T(), PD = planDays(), R = RZ(), ES = subjects().filter(s => s.exam && !passed(s) && s.exam.slice(0, 10) >= t && (!only || s.id === only.id)).sort((a, b) => a.exam.localeCompare(b.exam));
+  const last = ES.length ? ES.at(-1).exam.slice(0, 10) : t, D = []; for (let d = t; d <= last; d = addD(d, 1)) D.push(d);
+  const S = subjects().filter(s => planned(s) && !passed(s) && s.exam && s.exam.slice(0, 10) >= t), no = ES.filter(s => !planned(s));
+  const card = d => {
+    const L = PD[d] || [], mine = only ? L.filter(x => x.s.id === only.id) : L, ds = daySched(d, L), off = (P.volno || {})[d], rows = schedRows(d, L, only), todo = mine.filter(x => !isDone(x.s, x.id)), min = todo.reduce((a, x) => a + (x.it.min || 10), 0);
+    return `<section class="card rzd"><div class="rzh"><h2>${dayName(d)} <span class="mute">${parse(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span></h2><span class="mute">${todo.length ? `${todo.length} ${ukol(todo.length)} · ${hodin(min)}` : ''}</span></div>
+     ${rows ? `<ol class="rz">${rows}</ol>` : `<p class="mute">${off ? 'Volno. Úkoly jsou rozdělené do ostatních dnů.' : mine.length ? 'Hotovo.' : 'Nic v plánu.'}</p>`}
+     ${d === t && ds.to > 22 * 60 ? '<p class="hint">Do desíti večer se to nevejde. Udělej první úkol a zbytek se zítra sám rozdělí.</p>' : ''}
+     <div class="rzf">${todo.length ? `<label class="mute">Začít v <input type="time" class="f" data-rzd="${d}" value="${R.d[d] || R.od}" aria-label="Začátek učení, ${dayName(d)}"></label>` : ''}<button type="button" class="alink" data-volno="${d}">${off ? 'Zrušit volno' : 'Mám volno'}</button></div></section>`;
+  };
+  app.innerHTML = `${crumbs(only ? [['Zimní semestr', '#zimni'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Domů', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
+   <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
+   <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}">${esc(s.short || s.name)}</a>`).join('')}</div>
+   <div class="rzs"><label>Obvykle začínám v <input type="time" class="f" id="rzO" value="${R.od}"></label><label><input type="checkbox" id="rzB" ${R.ob ? 'checked' : ''}> Hodina na oběd</label></div>
+   ${no.length ? `<p class="hint">${no.map(s => esc(s.name)).join(', ')}: vidíš jen termín. K rozpisu úkolů mi chybí materiály.</p>` : ''}
+   ${D.slice(0, PLN).map(card).join('')}
+   ${D.length > PLN ? `<button class="btn" id="rzM">Ukázat celý plán do ${fmtD(last)}</button>` : ''}`;
+  const set = f => { P.rz = Object.assign({}, RZ()); P.rz.d = { ...P.rz.d }; f(P.rz); save(); rerender(); };
+  $('rzO').onchange = e => { if (e.target.value) set(r => { r.od = e.target.value; }); }; $('rzB').onchange = e => set(r => { r.ob = e.target.checked ? 1 : 0; });
+  app.querySelectorAll('[data-rzd]').forEach(e => e.onchange = () => set(r => { if (e.value) r.d[e.dataset.rzd] = e.value; else delete r.d[e.dataset.rzd]; Object.keys(r.d).forEach(k => { if (k < t) delete r.d[k]; }); }));
+  app.querySelectorAll('[data-volno]').forEach(e => e.onclick = () => { const v = P.volno || (P.volno = {}), k = e.dataset.volno; if (v[k]) delete v[k]; else v[k] = 1; Object.keys(v).forEach(x => { if (x < t) delete v[x]; }); save(); rerender(); toast(v[k] ? 'Máš volno. Úkoly jsou v ostatních dnech.' : 'Den je zpátky v plánu.'); });
+  if ($('rzM')) $('rzM').onclick = () => { PLN = 99; rerender(); };
+}
 function viewSubj(s) {
   const p = plan(s), t = T();
   const chs = (s.chapters || []).map(c => { const d = c.items.filter(i => isDone(s, i.id)).length;
@@ -727,7 +797,7 @@ function viewSubj(s) {
     <div class="row"><button class="abtn">Uložit termín</button>${!isOwn(s) && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${isOwn(s) ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form></details>
     ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
    </div>
-   ${s.built ? `<div class="card"><h2>${planned(s) ? 'Plán na další dny' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} ${ukol(ids.length)} · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : `<p class="mute" style="margin-top:0">${s.ai ? 'Hry fungují už teď. Plán přijde s materiály.' : 'Slovíčka si můžeš procvičit nebo najít ve Slovníčku.'}</p>`}
+   ${s.built ? `<div class="card ${planned(s) && !passed(s) ? 'plc' : ''}"><h2>${planned(s) ? 'Studijní plán' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? (PD => nextDays.filter(([d, ids]) => ids.length).slice(0, 2).map(([d]) => `<h3 class="rzt">${dayName(d)} <span class="mute">${fmtD(d)}</span></h3><ol class="rz">${schedRows(d, PD[d], s)}</ol>`).join(''))(planDays()) + `<a class="btn p" href="#plan/${s.id}">Celý plán po dnech až do zkoušky</a>` : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : `<p class="mute" style="margin-top:0">${s.ai ? 'Hry fungují už teď. Plán přijde s materiály.' : 'Slovíčka si můžeš procvičit nebo najít ve Slovníčku.'}</p>`}
      <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a>${Pom.list(s.id).length ? `<a class="btn s" href="#slabiny/${s.id}">Slabá místa (${Pom.list(s.id).length})</a>` : ''}</div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>

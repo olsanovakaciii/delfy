@@ -659,13 +659,13 @@ function render(){
 const DN=['Po','Út','St','Čt','Pá','So','Ne'];
 const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const monday=s=>{const d=parse(s);return addD(s,-((d.getDay()+6)%7))};
-function evOn(k){
+function evOn(k,full){
  const d=parse(k),wd=(d.getDay()+6)%7,out=[];
  if(k>=YR.ls)S.classes.filter(c=>c.d===wd).sort((a,b)=>a.t.localeCompare(b.t)).forEach(c=>out.push({c:'cls',t:c.n,s:c.t+(c.r?' · '+c.r:'')}));
  S.dls.filter(x=>x.d===k).forEach(x=>out.push({c:'dl',t:x.n,s:x.c==='o'?'osobní':'termín'}));
  (S.events||[]).filter(e=>occurs(e,k)).sort((a,b)=>(a.t||'').localeCompare(b.t||'')).forEach(e=>out.push({c:'os',t:e.n,s:evTime(e)+(e.p?' · '+e.p:'')}));
  (ST?.sum?.exams||[]).filter(x=>x.d.slice(0,10)===k).forEach(x=>out.push({c:'ex',t:x.n,s:(x.kind||'zkouška')+(x.d.length>10?' · '+x.d.slice(11,16):'')+(x.room?' · '+x.room:'')}));
- const sp=ST?.sum?.plan?.[k];if(sp&&sp.n)out.push({c:'st',t:'Studium: '+sp.n+' '+(sp.n===1?'úkol':sp.n<5?'úkoly':'úkolů'),s:'asi '+sp.min+' min'});
+ const sp=ST?.sum?.plan?.[k],rz=ST?.sum?.rz?.[k];if(rz&&rz.length){if(full)rz.forEach(x=>out.push({c:'st',t:x[1],s:x[0]+' · '+x[2]}));else out.push({c:'st',t:'Studium: '+rz.length+' '+(rz.length===1?'úkol':rz.length<5?'úkoly':'úkolů'),s:rz[0][0].split('–')[0]+'–'+rz[rz.length-1][0].split('–')[1]})}else if(!rz&&sp&&sp.n)out.push({c:'st',t:'Studium: '+sp.n+' '+(sp.n===1?'úkol':sp.n<5?'úkoly':'úkolů'),s:'asi '+sp.min+' min'});
  return out;
 }
 const evHtml=e=>`<div class="ev"><i class="ev-${e.c}"></i><span>${esc(e.t)}<small>${esc(e.s)}</small></span></div>`;
@@ -673,7 +673,7 @@ function renderCal(){
  document.querySelectorAll('[data-cv]').forEach(b=>{b.classList.toggle('on',b.dataset.cv===cv);b.setAttribute('aria-selected',b.dataset.cv===cv)});
  const t=T();let h='',title='';
  if(cv==='den'){
-  const E=evOn(cd);title=parse(cd).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
+  const E=evOn(cd,1);title=parse(cd).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
   h=E.map(evHtml).join('')||'<p class="mute">Na tenhle den nic nemáš.</p>';
  }else if(cv==='tyden'){
   const m=monday(cd);title=parse(m).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})+' – '+parse(addD(m,6)).toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'});
@@ -868,7 +868,7 @@ function renderExtra(){
   h+=`<button data-kday="${k}" class="${x.getMonth()!==m.getMonth()?'o':''} ${k===t?'t':''} ${k===kd?'sel':''}" aria-label="${x.toLocaleDateString('cs-CZ')}${E.length?', '+E.length+' události':''}">${x.getDate()}<span class="dots">${E.slice(0,4).map(e=>`<i class="ev-${e.c}"></i>`).join('')}</span></button>`}
  $('kMon').innerHTML=h;
  $('kDayT').textContent=kd===t?'Dnes':parse(kd).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'});
- const own=S.events.filter(e=>occurs(e,kd)).sort((a,b)=>(a.t||'').localeCompare(b.t||'')),oth=evOn(kd).filter(e=>e.c!=='os');
+ const own=S.events.filter(e=>occurs(e,kd)).sort((a,b)=>(a.t||'').localeCompare(b.t||'')),oth=evOn(kd,1).filter(e=>e.c!=='os');
  $('kDay').innerHTML=(own.map(e=>`<div class="ev"><i class="ev-os"></i><span style="flex:1">${esc(e.n)}<small>${evTime(e)}${e.p?' · '+esc(e.p):''}${e.r?' · opakuje se':''}</small></span><button class="x" data-dev="${e.id}" aria-label="Smazat ${esc(e.n)}">✕</button></div>`).join('')+oth.map(e=>`<div class="ev"><i class="ev-${e.c}"></i><span>${esc(e.t)}<small>${esc(e.s)}</small></span></div>`).join(''))||'<p class="mute" style="margin:0 0 8px">Nic naplánovaného.</p>';
  if(document.activeElement!==$('evD'))$('evD').value=kd;
  const L=[];for(let i=0;i<30;i++){const k=addD(t,i);S.events.filter(e=>occurs(e,k)).forEach(e=>L.push({k,e}))}
@@ -1113,7 +1113,7 @@ function ckCard(id,title,L,foot,empty){
  const rest=L.length-shown.length;
  return `<div class="card ck"><h2>${title}<span class="r mute">${L.length?dn+' z '+L.length:''}</span></h2>${L.length?`<div class="bar"><i style="width:${Math.round(dn/L.length*100)}%"></i></div>`:''}<ul class="chk">${shown.map(li).join('')||`<li class="mute">${L.length?'Všechno hotovo. Dobrá práce.':empty}</li>`}</ul>${rest>0||ckO[id]?`<button class="ckm" data-cko="${id}">${ckO[id]?'Ukázat jen to, co zbývá':'Ukázat všechno ('+L.length+')'}</button>`:''}${foot}</div>`}
 function renderCk(){const el=$('ckl');if(el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
- const k=skL(),A=(k?.L||[]).map(x=>({k:x.k,t:x.t,d:x.done,h:x.h,s:x.s+' · '+x.min+' min'+(x.d!=null?' · '+(x.d===0?'zkouška dnes':x.d===1?'zkouška zítra':'zkouška za '+x.d+(x.d<5?' dny':' dní')):'')})),U=A.filter(x=>!x.d);
+ const k=skL(),A=(k?.L||[]).map(x=>({k:x.k,t:x.t,d:x.done,h:x.h,s:(x.c&&!x.done?x.c+' · ':'')+x.s+' · '+x.min+' min'+(x.d!=null?' · '+(x.d===0?'zkouška dnes':x.d===1?'zkouška zítra':'zkouška za '+x.d+(x.d<5?' dny':' dní')):'')})),U=A.filter(x=>!x.d);
  if(U[0])U[0].tag='Nejdřív';if(U[1])U[1].tag='Pak';
  const go=(k?.go||[]).length?`<p class="mute" style="margin:12px 0 4px">Máš chuť pokračovat?</p><ul class="chk">${k.go.map(x=>`<li><span class="box go" aria-hidden="true">›</span><span class="t"><a href="${esc(x.h)}">${esc(x.t)}</a><small>${esc(x.s)} · ${x.min} min</small></span></li>`).join('')}</ul>`:'';
  el.innerHTML=ckCard('sk','Škola',A,go,ST?'Dnes nemáš v plánu žádné učení.':'Otevři Studium, ať se načte plán.')+ckCard('os','Osobní',osL(),`<form class="add" id="ckF"><input id="ckI" placeholder="Přidat na dnešek" aria-label="Přidat osobní úkol na dnešek"><button class="pill w">Přidat</button></form>`,'Zatím nic. Připiš si, co dnes chceš stihnout.');
