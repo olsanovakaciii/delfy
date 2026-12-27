@@ -250,3 +250,8 @@ html.emb[data-theme=papir][data-look=klid] .card{box-shadow:none}html.emb[data-t
 .anc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.anc b{font-weight:500;flex:1 1 220px}
 .anc span{display:flex;gap:6px}.anc button{min-height:44px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .anc button[aria-pressed=true]{font-weight:600}.anc .l0[aria-pressed=true]{background:var(--badbg);border-color:var(--bad)}.anc .l1[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}.anc .l2[aria-pressed=true]{background:var(--okbg);border-color:var(--ok)}
+.uzt{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0 12px}.fld textarea.f{width:100%;font:inherit}
+.buddy .apob{display:block;width:84px;flex:none;transform-origin:50% 50%}.buddy .apob svg{display:block;width:84px;height:84px}
+.dseg{margin-bottom:10px}.dict{margin:0;padding:6px 20px}.dict>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line)}.dict>div:last-child{border:0}.dict dt{font-weight:600;overflow-wrap:anywhere}.dict dd{margin:0}.dict dd small{display:block;font-size:14px}
+@media(max-width:560px){.dict>div{grid-template-columns:1fr}}
+#app>h1:has(+.card),#app>h1:has(+.now){margin-bottom:16px}

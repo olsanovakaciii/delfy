@@ -48,7 +48,7 @@ const sorted = () => [...subjects()].sort((a, b) => rank(a) - rank(b) || (a.exam
 /* plán jen pro předměty s nahraným materiálem: u výtahů podle sylabu (ai) čekáme na podklady;
    příprava na další termín (P.round) dělá plán vždycky, protože si o něj řekla */
 const round = s => (P.round || (P.round = {}))[s.id];
-const planned = s => s.built && (!s.ai || !!round(s));
+const planned = s => s.built && s.chapters.some(c => c.items.length) && (!s.ai || !!round(s));
 function items(s) {
   const m = {};
   (s.chapters || []).forEach(c => c.items.forEach(i => m[i.id] = { ...i, ch: c }));
@@ -233,6 +233,18 @@ function streak() {
   while (d[t]) { n++; t = addD(t, -1); }
   return n;
 }
+/* denní checklist školy pro plánovač: nejbližší zkouška první, opakování na konec; když je hotovo, co dál */
+function dayList() {
+  const t = T(), L = todayList().map(({ s, it }) => ({ k: key(s, it.id), t: it.t, s: s.short || s.name, d: s.exam ? between(t, s.exam) : null, min: it.min || 10, done: isDone(s, it.id), h: '#studium' + learn({ s, it }).replace('#', '/') }));
+  const n = Math.min(10, dueList().length);
+  if (n || P.opk === t) L.push({ k: '', t: n ? 'Zopakovat ' + n + ' ' + otaz(n) : 'Opakování', s: 'Všechny předměty', d: null, min: Math.max(1, Math.ceil(n / 2)), done: !n, h: '#studium/opak' });
+  const go = [];
+  if (L.length && L.every(x => x.done)) subjects().filter(s => planned(s) && !passed(s)).sort((a, b) => (a.exam || '9').localeCompare(b.exam || '9')).forEach(s => {
+    const D = plan(s).days, d = Object.keys(D).filter(x => x > t).sort().find(x => D[x].some(id => !isDone(s, id))), id = d && D[d].find(x => !isDone(s, x)), it = id && items(s)[id];
+    if (it && go.length < 2) go.push({ t: it.t, s: s.short || s.name, min: it.min || 10, h: '#studium' + learn({ s, it }).replace('#', '/') });
+  });
+  return { d: t, L, go };
+}
 function summary() {
   const t = T(), exams = [], pl = {}, today = [];
   subjects().forEach(s => {
@@ -248,7 +260,7 @@ function summary() {
   });
   todayList().forEach(({ s, it }) => today.push({ t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
   const nb = nextBit(), nx = nb && { t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
-  return { exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now() };
+  return { sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now() };
 }
 
 /* ---------- zvuky: jemný tón a šum na soustředění (Web Audio, funguje offline) ---------- */
@@ -443,7 +455,7 @@ function checkBadges() {
 const badgeHtml = nb => nb.length ? `<div class="badges">${nb.map(b => `<span class="badge on"><b>${b[1]}</b>Nový odznak: ${esc(bName(b))}</span>`).join('')}</div>` : '';
 function stamp(lv) { const t = T(); P.stamps = P.stamps || {}; P.stamps[t] = Math.max(P.stamps[t] || 0, lv); }
 const reward = () => { const r = SET().rew || []; return r.length ? `<p class="hint">🎁 Odměna z tvého menu: <b>${esc(pick(r))}</b></p>` : ''; };
-function celebrate(emoji, title, text, s, qi, nb) {
+function celebrate(emoji, title, text, s, qi, nb) { if (QUIET) return;
   confetti(); setTimeout(confetti, 600); chime(2);
   const J = SET().jokes;
   modal(`<div class="cel" aria-hidden="true">${emoji}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${badgeHtml(nb || [])}
@@ -488,7 +500,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'domu';
   const [r, a, b] = h.split('/');
@@ -503,6 +515,7 @@ function render() {
   else if (r === 'u' && subj(a)) viewItem(subj(a), b);
   else if (r === 'uc' && subj(a)) viewLesson(subj(a), b);
   else if (r === 'opak') viewRepeat(a);
+  else if (r === 'slovnik') viewDict();
   else if (r === 'rozbor' && subj(a)) viewAna(subj(a));
   else if (r === 'rocnik') viewYear();
   else if (r === 'zimni' || r === 'predmety') viewSemester();
@@ -522,6 +535,9 @@ function rerender() {
   if (sel) { const el = app.querySelector(sel); el && el.focus({ preventScroll: true }); }
 }
 addEventListener('hashchange', route);
+/* plánovač odškrtává školní checklist přímo */
+let QUIET = false;
+window.StudyApi = { toggle(k) { const i = k.indexOf(':'), s = subj(k.slice(0, i)), id = k.slice(i + 1); if (!s) return; if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); QUIET = true; try { onTaskDone(s, id); } finally { QUIET = false; } } save(); if (!LES && !ANA) rerender(); } };
 
 /* ---------- společné kousky ---------- */
 function countdown(s) {
@@ -538,7 +554,7 @@ function subjCard(s) {
     <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
     <h2 style="margin-top:8px">${esc(s.name)}</h2>
     <p style="margin:0 0 10px">${s.exam ? fmtD(s.exam) + ' · ' : ''}${countdown(s)}</p>
-    ${s.built ? `<div class="bar" style="--c:${col(s)}"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0 0">Hotovo ${p.d} z ${p.n} úkolů${s.ai && !planned(s) ? ' · čeká na tvoje materiály' : ''}</p>` : `<p class="mute" style="margin:0">${s.wait ? esc(s.wait) : 'Zatím jen termín – podklady k učení nemám'}</p>`}
+    ${s.built && p.n ? `<div class="bar" style="--c:${col(s)}"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0 0">Hotovo ${p.d} z ${p.n} úkolů${s.ai && !planned(s) ? ' · čeká na tvoje materiály' : ''}</p>` : `<p class="mute" style="margin:0">${s.wait ? esc(s.wait) : s.built ? 'Slovíčka, kartičky a spojovačky' : 'Zatím jen termín – podklady k učení nemám'}</p>`}
   </a>`;
 }
 function itemRow(s, it) {
@@ -696,7 +712,7 @@ function viewSubj(s) {
   <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
   <h1 style="margin-top:8px">${esc(s.name)}</h1>
   <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + (s.room ? ', ' + esc(s.room) : '') + ' · ' : ''}${countdown(s)}</p>
-  ${s.ai && round(s) ? `<p class="hint">Plán je zatím z výtahu podle sylabu. Pošli mi materiály a doplním ho o to, co chtějí u vás.</p>` : s.ai ? `<p class="hint">Tohle je zatím jen výtah k tématům podle sylabu ze STAGu. Plán učení nedělám, dokud mi nepošleš materiály (skripta, prezentace, poznámky). Můžeš si ale procházet témata a hrát.</p>` : ''}
+  ${s.ai && round(s) ? `<p class="hint">Plán je zatím z výtahu podle sylabu.</p>` : s.note ? `<p class="hint">${esc(s.note)}</p>` : s.ai ? `<p class="hint">Tohle je zatím jen výtah k tématům podle sylabu ze STAGu. Plán učení nedělám, dokud mi nepošleš materiály (skripta, prezentace, poznámky). Můžeš si ale procházet témata a hrát.</p>` : ''}
   <div class="grid">
    <div class="card"><h2>${passed(s) || rank(s) === 1 ? 'Zkouška' : 'Termín'}</h2>
     ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p><button type="button" class="alink" id="undo">${g('Klikla jsem omylem', 'Klikl jsem omylem', 'Omylem')} – vrátit</button>` : `${rank(s) === 1 ? '<p style="margin-top:0"><b>Jak to dopadlo?</b></p>' : ''}<div class="volba"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>
@@ -705,11 +721,11 @@ function viewSubj(s) {
     <div class="row"><button class="abtn">Uložit termín</button>${!isOwn(s) && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${isOwn(s) ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form></details>
     ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
    </div>
-   ${s.built ? `<div class="card"><h2>${planned(s) ? 'Plán na další dny' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} ${ukol(ids.length)} · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : '<p class="mute" style="margin-top:0">Hry fungují už teď. Plán přijde s materiály.</p>'}
+   ${s.built ? `<div class="card"><h2>${planned(s) ? 'Plán na další dny' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} ${ukol(ids.length)} · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : `<p class="mute" style="margin-top:0">${s.ai ? 'Hry fungují už teď. Plán přijde s materiály.' : 'Slovíčka si můžeš procvičit nebo najít ve Slovníčku.'}</p>`}
      <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a></div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
-  ${chs ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
+  ${chs && progress(s).n ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
   if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb); save(); rerender(); };
@@ -873,7 +889,7 @@ function endLes() {
   const res = Z.n ? `<b>${g('Věděla jsi', 'Věděl jsi', 'Správně')} ${Z.ok} z ${Z.n}</b>` : '<b>Hotovo</b>';
   const txt = back ? `Zbytek ti zítra vrátím k zopakování, ať to sedne.` : 'Za pár dní se tě na to zeptám znovu, ať to nezapomeneš.';
   if (Z.rep) {
-    stamp(1); save(); const more = dueList(Z.sid).length;
+    P.opk = T(); stamp(1); save(); const more = dueList(Z.sid).length;
     app.innerHTML = `<div class="les"><h1>Zopakováno</h1><div class="now"><div class="t">${res}<span>${txt}</span></div></div><div class="row">${more ? '<button class="btn p" id="lM">Ještě pár otázek</button>' : ''}<a class="btn ${more ? '' : 'p'}" href="#domu">Domů</a></div></div>`;
     if ($('lM')) $('lM').onclick = () => { LES = null; viewRepeat(Z.sid); };
     return;
@@ -886,7 +902,7 @@ function endLes() {
 }
 
 /* ---------- fokus režim ---------- */
-const BUDDY = ['Učím se s tebou. Jsem tady.', 'Pořád tu jsem. Jedeme dál.', 'Jeden krok po druhém.', 'Nemusí to být dokonalé. Stačí pokračovat.', 'Klidně se napij. Počkám.'];
+const BUDDY = ['Jsem tady s tebou. Jedeme.', 'Svítím ti na papír. Pokračuj.', 'Jeden krok po druhém.', 'Nemusí to být dokonalé. Stačí pokračovat.', 'Klidně se napij. Počkám.', 'Když se ztratíš, vrať se na poslední větu, které rozumíš.', 'Zkus si říct nahlas, co jsi teď četla.'.replace('jsi teď četla', g('jsi teď četla', 'jsi teď četl', 'bylo v textu'))];
 function viewFocus(s, id) {
   const it = s && items(s)[id], S = SET();
   const tl = it ? it.t : (P.focusT || '');
@@ -904,8 +920,8 @@ function viewFocus(s, id) {
      <div id="fPark">${parkList()}</div>
     </div>
    </div>
-   ${S.buddy ? `<div class="buddy" aria-live="polite"><svg viewBox="0 0 120 80" width="120" height="80" aria-hidden="true"><g class="br"><circle cx="60" cy="24" r="13" fill="var(--acc)"/><path d="M38 70c0-16 10-28 22-28s22 12 22 28z" fill="var(--acc)" opacity=".8"/></g><rect x="20" y="62" width="80" height="6" rx="3" fill="var(--ink)" opacity=".5"/><rect x="46" y="52" width="28" height="12" rx="2" fill="#fff" stroke="var(--ink)"/></svg>
-     <p id="bTx">${pick(BUDDY)}</p></div>` : ''}
+   ${S.buddy ? `<div class="buddy" aria-live="polite"><span class="br apob">${window.Vzory ? Vzory.apollo() : ''}</span>
+     <div><b>Apollo</b><p id="bTx">${TM ? pick(BUDDY) : 'Vyber si délku bloku a já budu svítit, dokud neskončíš.'}</p></div></div>` : ''}
   </div>`;
   timerDraw();
   inc('focusVisit', 0);
@@ -932,11 +948,44 @@ setInterval(() => { const b = $('bTx'); if (b) b.textContent = pick(BUDDY); }, 1
 
 /* ---------- hry ---------- */
 let QI = 0;
+/* ---------- slovníček: kartičky všech předmětů, latina a právnická angličtina na jednom místě ---------- */
+let DI = { q: '', s: '', l: '' };
+const LANG = { cs: 'čeština', la: 'latina', en: 'angličtina' };
+function dict() {
+  const O = [];
+  subjects().forEach(s => (s.chapters || []).forEach(c => (c.cards || []).forEach(x => O.push({ a: x[0], b: plain(x[1]), s: s.id, l: s.id === 'le' ? 'en' : 'cs' }))));
+  (window.RP_LAT || []).forEach(x => O.push({ a: x[1], b: plain(x[2]), s: 'rp', l: 'la' }));
+  (window.LE_LAT || []).forEach(x => O.push({ a: x[0], b: x[1], s: 'le', l: 'la' }));
+  const seen = new Set();
+  return O.filter(x => { const k = flat(x.a) + '|' + x.s; if (seen.has(k)) return false; seen.add(k); return true; }).sort((x, y) => x.a.localeCompare(y.a, 'cs'));
+}
+function viewDict() {
+  const D = dict(), ids = [...new Set(D.map(x => x.s))].map(subj).filter(Boolean);
+  const seg = (k, L) => `<div class="row dseg" role="group">${L.map(([v, t]) => `<button class="btn s ${DI[k] === v ? 'p' : ''}" data-di="${k}|${v}" aria-pressed="${DI[k] === v}">${esc(t)}</button>`).join('')}</div>`;
+  app.innerHTML = `${crumbs([['Domů', '#domu'], ['Slovníček']])}<h1>Slovníček</h1><p class="sub">Pojmy ze všech předmětů na jednom místě.</p>
+   <input class="f" id="dQ" type="search" value="${esc(DI.q)}" placeholder="Hledat pojem nebo význam" aria-label="Hledat" style="width:100%;margin-bottom:12px">
+   ${seg('s', [['', 'Všechny předměty'], ...ids.map(s => [s.id, s.short || s.name])])}${seg('l', [['', 'Všechny jazyky'], ...Object.entries(LANG)])}
+   <p class="mute" id="dN" role="status"></p><dl class="dict card" id="dL"></dl><div class="row"><button class="btn" id="dM" hidden>Ukázat další</button></div>`;
+  let max = 60;
+  const list = () => {
+    const q = flat(DI.q.trim()), L = D.filter(x => (!DI.s || x.s === DI.s) && (!DI.l || x.l === DI.l) && (!q || flat(x.a).includes(q) || flat(x.b).includes(q)));
+    if (q) L.sort((x, y) => !flat(x.a).startsWith(q) - !flat(y.a).startsWith(q));
+    $('dN').textContent = L.length ? 'Pojmů: ' + L.length : 'Nic jsem nenašla. Zkus kratší slovo nebo jiný filtr.';
+    $('dL').hidden = !L.length; $('dM').hidden = L.length <= max;
+    $('dL').innerHTML = L.slice(0, max).map(x => `<div><dt lang="${x.l}">${esc(x.a)}</dt><dd>${esc(x.b)}<small class="mute">${esc(subj(x.s)?.short || '')}${x.l === 'cs' ? '' : ' · ' + LANG[x.l]}</small></dd></div>`).join('');
+  };
+  $('dQ').oninput = e => { DI.q = e.target.value; max = 60; list(); };
+  $('dM').onclick = () => { max += 100; list(); };
+  app.querySelectorAll('[data-di]').forEach(b => b.onclick = () => { const [k, v] = b.dataset.di.split('|'); DI[k] = v; viewDict(); });
+  list();
+}
+
 function viewGames() {
   const S = subjects().filter(s => s.built), J = SET().jokes, Q = P.quotes;
   QI = Math.min(QI, Q.length - 1);
   app.innerHTML = `${crumbs([['Domů', '#domu'], ['Hry']])}<h1>🎮 Hry</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
   ${J ? `<div id="qSlot">${quoteCard(Q[QI])}</div><div class="row" style="margin:10px 0 24px"><button class="btn" id="qP">← Předchozí</button><button class="btn p" id="qN">Další hláška →</button><span class="mute">Sbírka: ${Q.length} z ${CHARS.length} · další se odemykají za úkoly a hry</span></div>` : ''}
+  <a class="card tile" href="#slovnik" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Slovníček</h2><p class="mute" style="margin:0">Pojmy ze všech předmětů, česky, latinsky i anglicky.</p></a>
   <div class="grid">${S.map(s => { const A = window.Hry ? Hry.acts(s) : [];
     return `<a class="card tab tile" style="--c:${col(s)}" href="#h/${s.id}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0">${A.map(a => a[1].replace(/^[^\wÁ-ž]+ ?/, '')).join(' · ')}</p></a>`; }).join('')}</div>`;
   if (J) { const mv = d => { QI = (QI + d + Q.length) % Q.length; $('qSlot').innerHTML = quoteCard(Q[QI]); }; $('qP').onclick = () => mv(-1); $('qN').onclick = () => mv(1); }

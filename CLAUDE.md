@@ -37,7 +37,11 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 - Vzory složek (`vzory.js`) jen v růžovo-vínové paletě, žádná zelená, oranžová ani hnědá.
 - `prefs.js` (kořen, načítá plánovač i portál) – osobní nastavení: profil `P.me` {name, call (oslovení), g: f/m/n → `Prefs.g()` pro rod}, `P.set` (písmo pro dyslexii = preset Lexend + mezery, pokročilé: font/velikost/řádkování/mezery/šířka řádku/pozadí, vysoký kontrast, jiné barvy pro správně/špatně, klidný režim, pohyb, zvuky, vibrace, hlášky, rychlost a hlas předčítání). Tlačítko `.say` přečte nejbližší `[data-read]`. Písma lokálně ve `fonts/`.
 - Portál (2. verze): `#vitej` (založení profilu, 3 kroky), `#domu` (energie 1–5, „Dnes mám málo sil“ = 2 úkoly, vyber si ze dvou, jen 2 minuty, „Příště začni tady“, co tě dnes čeká, razítka), `#rocnik` → `#zimni` (letní zamčený do zkouškového), `#hry` (hlášky postav CHARS, sbírka se odemyká), `#odmeny` (razítka, odznaky BADGES, menu odměn), `#nastaveni`, `#fokus[/předmět/úkol]` (velký kruhový časovač, šum hnědý/déšť/kavárna přes Web Audio, parťák, 💭 parkoviště myšlenek → plánovač je importuje do Poznámek/Nápady). Pauzy: připomínka po `brk` min, pojistka proti hyperfokusu po `hyper` min. Hry navíc: rychlovka, pexeso, kapitola jako video (snímky z `ex`, čtené nahlas). Odškrtnutí překresluje na místě (`rerender`), nahoru skáče jen při navigaci.
-- **Plán učení se nedělá pro předměty `ai: true` (TP, ÚVP, OSP), dokud majitelka nepošle materiály.** Pak doplnit kapitoly z materiálu a `ai` odstranit.
+- Materiály jsou v jejím počítači na ploše, složka `PF UPOL/prvák - zimák` (veřejko, teorka, soukromko, legal english, úvod, říman, dějiny). TP, ÚVP a Soukromé právo jsou podle nich doplněné v `studium/data/data-doplnky.js` (načítá se poslední, vypíná `ai`, takže plán běží). **Do veřejného repozitáře nekopírovat přednášky, zadání zkoušek ani seminární příklady – vždy vlastní formulace.** Předmětu „soukromko“ neříkat OSP, v UI je „Soukromé právo 1“ (id zůstává `osp`).
+- `PRIPADY` (data-doplnky.js) = příklady ze života, hra `#h/<předmět>/pripady`; `#h/<předmět>/ustni` = ústní zkoušení (losování, příprava, mluvení, osnova, doplňující otázka; `P.uz`). `#slovnik` = slovníček (kartičky + RP_LAT + LE_LAT + Legal English, filtr předmět/jazyk). Parťák ve fokusu je Apollo.
+- **Domů: checklist `#ckl`** (Škola z `P.sum.sk` = `dayList()`, s „Nejdřív/Pak“ a „Máš chuť pokračovat?“; Osobní = `S.todo`, Top 3, tři věci na týden, návyky). Školu odškrtává přes `StudyApi.toggle` v rámu. Vždy jen 3 položky, zbytek pod „Ukázat všechno“.
+- `#skola`: kredity `S.kred` = **obyčejné počítadlo, přidává si je sama**; „Přidat zkoušky do kalendáře“ = `.ics` (upozornění 7, 3 a 1 den předem). `#nedele` (`S.week[pondělí]`), `#baleni` (`S.pack.ol/dom`, `k` = pokaždé), `#knihy` = Moje knihovna (`S.books` + own, r, rv, d; anotace z `knihy.js` podle názvu – nové psát tam, ale neuvádět, co vlastní). Záloha v Nastavení. Načítání údajů o knihách z cizích webů nechtěla.
+- **Nic placeného** – AI klíč pro Apolla nechce, nenabízet.
 - **Žádné „Bez cukru“ ani jiné dietní/váhové počítadlo – majitelka nechce toxicitu.**
 - `config.js` – `supabaseUrl` a `supabaseKey` (anon/publishable – veřejné). Prázdné = jen lokální ukládání.
 - `supabase.sql` – tabulka `planner` (user_id, data jsonb, updated_at) s RLS „každý jen svůj řádek“.
@@ -53,7 +57,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
 - **Apollo** = majitelčin vymyšlený AI asistent (`#asistent`, na Domů i v menu). `apLocal()` umí bez AI zapsat událost/úkol/nákup, zkoušky, plán na 3 věci, „nevím kde začít“. Zbytek jde do Edge Function; bez klíče slušně řekne, co umí. Klíč do Supabase si vkládá majitelka sama.
 - Rozvrh LS: majitelka chce **vždy volný pátek**. Bartoň (MZP1) učí seminář jen v pátek → zatím vyřazen; kdyby přidal jiný termín, doplnit do `STAG27`. Výběr se ukládá tlačítkem Uložit (`S.sem2.saved`), nové varianty nikdy nepřepíšou výběr samy.
-- [ ] Legal English: sylabus + termín (`SUBJ_LE` v data-osp.js zatím prázdný).
-- [ ] Materiály k TP, ÚVP, OSP (pak zapnout plán).
+- [x] Legal English: slovíčka podle 4 témat (termín není).
+- [ ] TP kapitoly 3–10 (nemá k nim zápisky) a přednášky ÚVP 2, 6, 7 ověřit, až přibudou.
 - [x] Akce LS 2026/27 ze STAGu + varianty rozvrhu (MPDSP, MÚZOS, MZP1 zatím jen zkratky – doplnit plné názvy a kredity).
 - [ ] Rozvrh výuky na letní semestr (až si vybere), skutečné cíle a návyky (až je pošle). Sylabus k Úvodu do studia.

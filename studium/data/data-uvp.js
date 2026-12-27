@@ -213,7 +213,7 @@ extra: {
 examMin: 30,
 examNote: "Zkouška je ústní. Vylosuj si 3 okruhy a každý si nahlas povídej 5 minut, pak zkontroluj podle řešení.",
 exams: [
- {id:"x1", t:"Ústní zkouška nanečisto", src:"vybrané zkouškové okruhy", min:30,
+ {id:"x1", t:"Přehledová zkouška nanečisto", src:"vybrané zkouškové okruhy", min:30,
   q:["Okruh 3: Stát – pojem, znaky, funkce.","Okruh 8: Pojem ústavy – klasifikace.","Okruh 15: Dělba moci.","Okruh 17: Formy vlády.","Okruh 21: Unitární stát, federace, konfederace.","Okruh 26: Volební systémy.","Okruh 35: Ústavní soudnictví."],
   s:["Politická organizace společnosti se svrchovanou mocí; území, obyvatelstvo, moc (Jellinek); funkce vnitřní a vnější.","Materiální × formální; psaná × nepsaná; rigidní × flexibilní; oktrojovaná × smluvní × lidová; jedno- × vícelistinná.","Locke, Montesquieu; horizontální (zákonodárná, výkonná, soudní; checks and balances) a vertikální (stát × územní celky × EU).","Parlamentní (ČR), prezidentská (USA), poloprezidentská (Francie), kancléřská (Německo); monarchie × republika.","Unitární: jeden systém orgánů; federace: členské státy s ústavami, suverénní celek; konfederace: svaz suverénních států na základě smlouvy.","Většinový (relativní/absolutní, jednomandátové obvody – Senát), poměrný (vícemandátové obvody, klauzule – Sněmovna); Duvergerův zákon.","Americký difuzní × evropský koncentrovaný model; abstraktní × konkrétní, a priori × a posteriori; ÚS ČR 15 soudců na 10 let."]}
 ]

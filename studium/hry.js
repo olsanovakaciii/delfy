@@ -18,7 +18,9 @@ window.Hry = (() => {
     if (qn) L.push(['kviz', 'Kvíz', `${qn} otázek z celého předmětu, 10 náhodně`]);
     if (rpool(s).length >= 6) L.push(['rych', '⚡ Rychlovka 60 s', `kolik trefíš za minutu? rekord: ${A.P.best?.[s.id + ':rych'] || 0}`]);
     if (mpool(s).length >= 6) L.push(['pex', '🧩 Pexeso', 'otáčej karty a hledej dvojice']);
-    L.push(['karticky', 'Kartičky', 'otoč, řekni, označ jestli umíš']);
+    const pn = cases(s).length; if (pn) L.unshift(['pripady', '⚖️ Příklady ze života', `${pn} krátkých příběhů – rozhodni, jak to dopadne · vyřešeno ${cases(s).filter(x => A.P.prip?.[x.id]).length}`]);
+    if (topics(s).length) L.splice(pn ? 1 : 0, 0, ['ustni', '🎤 Ústní zkoušení', 'vylosuj si otázku, připrav se a mluv nahlas']);
+    if ((s.chapters || []).some(c => c.cards?.length)) L.push(['karticky', 'Kartičky', 'otoč, řekni, označ jestli umíš']);
     if (mn) L.push(['spoj', 'Spojovačky', `${mn} kapitol – spoj pojem s vysvětlením`]);
     if (s.exams?.length) L.push(['zk', 'Cvičné ' + (s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'), `${s.exams.length}× nanečisto s časomírou`]);
     if (M) {
@@ -199,7 +201,7 @@ window.Hry = (() => {
     };
     nx();
   }
-  function stop() { if (SP) SP.on = false; SP = null; if (VD) { VD.on = false; clearTimeout(VD.to); VD = null; } clearInterval(RQ?.iv); try { speechSynthesis.cancel(); } catch (e) {} }
+  function stop() { if (SP) SP.on = false; SP = null; if (VD) { VD.on = false; clearTimeout(VD.to); VD = null; } clearInterval(RQ?.iv); clearInterval(UZ?.iv); try { speechSynthesis.cancel(); } catch (e) {} }
 
   /* ---------- příběhy ---------- */
   function pribehy(s, id) {
@@ -308,6 +310,62 @@ window.Hry = (() => {
     if ($('sol')) $('sol').onclick = () => { EX.phase = 1; zk(s, id); };
     A.app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const [i, v] = b.dataset.mk.split('|'); EX.marks[i] = +v; zk(s, id); });
     if ($('fin')) $('fin').onclick = () => { R[k] = { ok, n: x.q.length, d: new Date().toISOString().slice(0, 10) }; A.save(); EX = null; A.end('zk', { ok, n: x.q.length }, true); location.hash = '#h/' + s.id + '/zk'; };
+  }
+
+  /* ---------- příklady ze života ---------- */
+  const cases = s => (window.PRIPADY || []).filter(x => x.s === s.id);
+  function pripady(s) {
+    const R = A.P.prip || (A.P.prip = {}), all = cases(s); let ok = 0, n = 0;
+    const Q = [...shuf(all.filter(x => !R[x.id])), ...shuf(all.filter(x => R[x.id]))];
+    const draw = () => {
+      const x = Q[n];
+      if (!x) { A.app.innerHTML = head(s, 'Příklady hotové', '') + `<div class="now"><div class="t"><b>Správně ${ok} z ${n}</b><span>Co nevyšlo, přijde příště jako první.</span></div><button class="btn p" id="again">Znovu</button></div>${A.end('pripady', { ok, n })}`; $('again').onclick = () => pripady(s); return; }
+      A.app.innerHTML = head(s, A.esc(x.t), `Příklad ${n + 1} z ${Q.length}`) + `<div class="card" data-read><p class="qq" style="margin:0;font-size:19px;line-height:1.6">${A.esc(x.p)}</p>${A.sayBtn()}</div><div id="pb" style="margin-top:14px"></div>`;
+      mcq($('pb'), { q: A.esc(x.q), right: x.o[0], wrong: x.o.slice(1), why: x.v + ' (' + x.par + ')', next: g => { if (g) { ok++; R[x.id] = 1; } else delete R[x.id]; A.save(); n++; draw(); scrollTo(0, 0); } });
+    };
+    draw();
+  }
+
+  /* ---------- ústní zkoušení ---------- */
+  const topics = s => (s.chapters || []).flatMap(c => c.items.filter(i => i.k === 'b' && i.ex?.length >= 2 && i.q?.length).map(i => ({ ...i, c })));
+  let UZ = null;
+  const mmss = t => Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+  function ustni(s) {
+    const T = topics(s), last = UZ?.it?.id; UZ = { s, ph: 0, prep: A.P.uzp || 3, note: '', said: {}, iv: 0 };
+    // častěji padají témata, která ještě nešla
+    const w = shuf(T).sort((a, b) => ((A.P.uz || {})[s.id + ':' + a.id] ?? -1) - ((A.P.uz || {})[s.id + ':' + b.id] ?? -1)).filter(x => x.id !== last);
+    UZ.it = pick(w.slice(0, Math.max(5, Math.ceil(w.length / 3))), 1)[0] || T[0]; uDraw();
+  }
+  function uDraw() {
+    const U = UZ, { s, it } = U; clearInterval(U.iv);
+    const tick = (up, end) => { const t0 = Date.now(); const f = () => { const e = $('uT'); if (!e) return clearInterval(U.iv); const d = Math.floor((Date.now() - t0) / 1000), v = up ? d : end - d; if (v < 0) { clearInterval(U.iv); U.ph = 2; uDraw(); return; } e.textContent = mmss(v); U.t = d; }; f(); U.iv = setInterval(f, 500); };
+    const top = `<p class="mute" style="margin:0">Tvoje otázka</p><h2 style="margin:4px 0 12px;font-size:24px" data-read>${A.esc(it.t)}</h2>`;
+    if (U.ph === 0) {
+      A.app.innerHTML = head(s, '🎤 Ústní zkoušení', 'Vylosuješ si otázku, chvíli se připravíš a pak mluvíš nahlas, jako u zkoušky.') + `<div class="card">${top}<p style="margin:0 0 8px">Jak dlouho se chceš připravovat?</p><div class="row">${[1, 3, 5, 10].map(m => `<button class="btn ${m === U.prep ? 'p' : ''}" data-um="${m}">${m} min</button>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="uR">Vylosovat jinou</button><button class="btn" id="uS">Jdu rovnou mluvit</button></div></div>`;
+      A.app.querySelectorAll('[data-um]').forEach(b => b.onclick = () => { U.prep = A.P.uzp = +b.dataset.um; A.save(); U.ph = 1; uDraw(); });
+      $('uR').onclick = () => ustni(s); $('uS').onclick = () => { U.ph = 2; uDraw(); };
+    } else if (U.ph === 1) {
+      A.app.innerHTML = head(s, 'Příprava', '') + `<div class="card">${top}<div class="uzt" id="uT"></div><label class="fld"><span>Osnova v heslech</span><textarea id="uN" rows="5" class="f" placeholder="definice, znaky, příklad…">${A.esc(U.note)}</textarea></label><button class="btn p" id="uG" style="margin-top:12px">Můžu mluvit</button></div>`;
+      $('uN').oninput = e => { U.note = e.target.value; }; $('uG').onclick = () => { U.ph = 2; uDraw(); }; tick(false, U.prep * 60);
+    } else if (U.ph === 2) {
+      A.app.innerHTML = head(s, 'Mluv nahlas', '') + `<div class="card">${top}<div class="uzt" id="uT"></div>${U.note.trim() ? `<div class="cmp">${nl(U.note)}</div>` : ''}<p class="mute">Začni definicí, pak vyjmenuj znaky nebo druhy a skonči příkladem. Dvě až čtyři minuty stačí.</p><button class="btn p" id="uG">Domluvila jsem</button></div>`.replace('Domluvila jsem', A.g('Domluvila jsem', 'Domluvil jsem', 'Hotovo'));
+      $('uG').onclick = () => { U.ph = 3; U.tt = U.t; uDraw(); }; tick(true);
+    } else if (U.ph === 3) {
+      A.app.innerHTML = head(s, 'Co všechno zaznělo?', 'Mluveno ' + mmss(U.tt || 0) + '. Odškrtni, co ' + A.g('jsi řekla', 'jsi řekl', 'zaznělo') + '.') + `<div class="card">${top}<ul class="list">${it.ex.map((e, i) => `<li><button class="chk ${U.said[i] ? 'on' : ''}" data-us="${i}" aria-pressed="${!!U.said[i]}" aria-label="Zaznělo"></button><span style="flex:1">${e}</span></li>`).join('')}</ul><button class="btn p" id="uG" style="margin-top:12px">Doplňující otázka</button></div>`;
+      A.app.querySelectorAll('[data-us]').forEach(b => b.onclick = () => { const i = b.dataset.us; U.said[i] = !U.said[i]; b.classList.toggle('on', U.said[i]); b.setAttribute('aria-pressed', U.said[i]); });
+      $('uG').onclick = () => { U.ph = 4; U.qi = Math.floor(Math.random() * it.q.length); uDraw(); };
+    } else if (U.ph === 4) {
+      const [q, a] = it.q[U.qi];
+      A.app.innerHTML = head(s, 'Doplňující otázka', 'Zkoušející se ještě ptá:') + `<div class="card qz"><p class="qq" data-read>${nl(q)}${A.sayBtn()}</p>${U.open ? `<div class="cmp v" data-read>${nl(a)}</div><div class="row"><button class="btn" id="u0">${A.g('Nevěděla', 'Nevěděl', 'Nevím')}</button><button class="btn p" id="u2">${A.g('Věděla', 'Věděl', 'Vím')}</button></div>` : '<button class="btn p" id="uO">Ukázat odpověď</button>'}</div>`;
+      if ($('uO')) $('uO').onclick = () => { U.open = 1; uDraw(); };
+      [0, 2].forEach(v => { if ($('u' + v)) $('u' + v).onclick = () => { A.rate({ s: s.id, id: it.id, i: U.qi }, v); U.v = v; U.ph = 5; uDraw(); }; });
+    } else {
+      const n = it.ex.length, k = Object.values(U.said).filter(Boolean).length, r = k / n, miss = it.ex.filter((e, i) => !U.said[i]);
+      A.P.uz = A.P.uz || {}; A.P.uz[s.id + ':' + it.id] = Math.round(r * 100); A.save();
+      A.app.innerHTML = head(s, r >= .75 && U.v ? 'Tohle by prošlo' : r >= .5 ? 'Dobrý základ' : 'Teď víš, co doplnit', '') + `<div class="now"><div class="t"><b>${k} z ${n} bodů osnovy</b><span>${miss.length ? 'Zkus tu samou otázku ještě jednou zítra.' : 'Nic podstatného nechybělo.'}</span></div><button class="btn p" id="uA">Další otázka</button></div>${miss.length ? `<div class="card"><h2>Příště přidej</h2><ul class="ex">${miss.map(e => `<li>${e}</li>`).join('')}</ul><a class="btn s" href="#uc/${s.id}/${encodeURIComponent(it.id)}">Naučit se to krok za krokem</a></div>` : ''}${A.end('ustni', {})}`;
+      $('uA').onclick = () => ustni(s);
+    }
+    scrollTo(0, 0);
   }
 
   /* ---------- rychlovka a pexeso ---------- */
@@ -428,7 +486,7 @@ window.Hry = (() => {
   function route(sid, g, a) {
     stop();
     const s = A.subj(sid); if (!s) return false;
-    const F = { kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video }[g];
+    const F = { kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video, pripady, ustni }[g];
     if (F) F(s, a); else hub(s);
     return true;
   }
