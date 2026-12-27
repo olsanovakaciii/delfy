@@ -11,13 +11,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Můj rok">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
-<link rel="alternate icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/sova-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/sova-64.png">
+<link rel="apple-touch-icon" href="icons/sova-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff4f9;--bg2:#ffd9ea;--hot:#7a1a43;--glass:rgb(var(--hr) / .07);--glass2:rgb(var(--hr) / .12);--line:rgba(160,30,100,.18);--ink:#3d0a2e;--mute:rgba(61,10,46,.66);--acc:#7a5cc9;--ok:#7a1a43;--field:#fff;--card:rgba(255,255,255,.82);--hr:122 26 67;--ir:61 10 46;--hotd:#4f0d2a;--tint:#f8e2ea;--onhot:#f7dbe6}
+:root{color-scheme:light;--bg:#fff4f9;--bg2:#ffd9ea;--hot:#a8326a;--glass:rgb(var(--hr) / .07);--glass2:rgb(var(--hr) / .12);--line:rgba(160,30,100,.18);--ink:#3d0a2e;--mute:rgba(61,10,46,.66);--acc:#7a5cc9;--ok:#a8326a;--field:#fff;--card:rgba(255,255,255,.82);--hr:168 50 106;--ir:61 10 46;--hotd:#842450;--tint:#f8e2ea;--onhot:#fde6ef}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%;background:#fbeff4}body{min-height:100%}
@@ -168,7 +168,8 @@ h1,.card h2,.brand span,.pf,dialog h2{font-family:"Playfair Display",Georgia,ser
 nav{background:linear-gradient(180deg,var(--hot),var(--hotd));border:0;color:#fff;backdrop-filter:none}
 nav a,.brand small,nav .ng{color:var(--onhot)}nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--hot);box-shadow:none}
 #syncB{background:rgba(255,255,255,.14);color:#fff}#syncB small{color:var(--onhot)}nav :focus-visible{outline-color:#fff}
-.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
+header.top{position:relative}#masle{position:absolute;top:0;right:0;width:64px;height:52px;padding:4px;transition:transform .2s}#masle svg{width:100%;height:100%;display:block}#masle:hover{transform:rotate(-6deg) scale(1.08)}header.top>div{padding-right:72px}
+html[data-look=ozdobny] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:18px}
 .hero h1{font-size:clamp(34px,5vw,56px)}.afi{background:linear-gradient(135deg,var(--hot),var(--hotd));color:#fff;border-radius:14px;padding:18px 20px;outline:1px solid rgba(255,255,255,.35);outline-offset:-7px}
 .afi p{margin:0 0 6px;font:italic 500 19px/1.35 "Playfair Display",Georgia,serif}.afi button{text-decoration:underline;font-size:14px;min-height:36px;color:#fbe3ec}
@@ -270,6 +271,7 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
+  <button id="masle" type="button" aria-pressed="false" aria-label="Růžový režim" title="Růžový režim"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#e88bb0"/><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22ZM34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f7a8c6"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#d9709a" stroke-width="2" stroke-linecap="round"/><rect x="26" y="13" width="12" height="14" rx="5" fill="#e88bb0"/></svg></button>
   <span class="sample" id="sampleNote">Ukázková data — přepiš si je na svoje</span>
  </header>
 
@@ -1081,6 +1083,7 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
+$('masle').onclick=()=>{const on=document.documentElement.dataset.look!=='ozdobny';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
 $('syncB').onclick=()=>Cloud.show();
 addEventListener('storage',e=>{if(e.key==='studium'){try{ST=JSON.parse(e.newValue)}catch(x){}importPark();render()}});
 

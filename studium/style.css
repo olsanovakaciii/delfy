@@ -218,7 +218,7 @@ details.adv{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}d
 /* ---------- uvnitř plánovače: stejné barvy a písmo, bez vlastní hlavičky navíc ---------- */
 html.emb .logo,html.emb #accB,html.emb .btn.plan,html.emb .tabs a.only{display:none}
 html.emb .tabs{margin-left:0}
-html.emb[data-theme=papir]{--paper:#fbeff4;--card:#fff;--ink:#3d0a2e;--mute:#6f4763;--line:#efd3df;--rule:#f3dfe7;--acc:#7a1a43;--acc2:#f8dbe7;--nowbg:#641235;--hl:#fbe6ef;--hlb:#eec3d4}
+html.emb[data-theme=papir]{--paper:#fbeff4;--card:#fff;--ink:#3d0a2e;--mute:#6f4763;--line:#efd3df;--rule:#f3dfe7;--acc:#a8326a;--acc2:#f8dbe7;--nowbg:#a8326a;--hl:#fbe6ef;--hlb:#eec3d4}
 html.emb[data-theme=papir] .bar{background:#f6dcea}
 html.emb h1,html.emb h2,html.emb h3,html.emb .serif,html.emb .big,html.emb .now .t b{font-family:"Playfair Display",Georgia,serif}
 html.emb main{padding-top:24px;padding-bottom:80px}

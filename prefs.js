@@ -66,6 +66,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
     c.toggle('nomo', !s.motion || !!s.calm);
     h.dataset.look = s.look === 'ozdobny' ? 'ozdobny' : 'klid';
     const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = h.dataset.look === 'klid' ? '#ffffff' : '#fbeff4';
+    const mb = document.getElementById('masle'); if (mb) mb.setAttribute('aria-pressed', h.dataset.look !== 'klid');
     h.dataset.theme = s.hc ? 'hc' : (s.theme || 'papir');
     if (s.bg) h.dataset.bg = s.bg; else delete h.dataset.bg;
   }
@@ -131,7 +132,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
        <button type="button" class="pp-b" data-ppreset="1">Vrátit čtení na výchozí</button>
       </details>
       <h3>🎨 Zobrazení</h3>
-      <label class="pp-f"><span>Vzhled</span><select data-pp="look"><option value="klid" ${S.look !== 'ozdobny' ? 'selected' : ''}>Klidný (bílá a modrá)</option><option value="ozdobny" ${S.look === 'ozdobny' ? 'selected' : ''}>Ozdobný (růžová a složky se vzory)</option></select></label>
+      <label class="pp-f"><span>Vzhled</span><select data-pp="look"><option value="klid" ${S.look !== 'ozdobny' ? 'selected' : ''}>Klidný (bílá a modrá)</option><option value="ozdobny" ${S.look === 'ozdobny' ? 'selected' : ''}>Růžový (složky se vzory)</option></select></label>
       ${TG('hc', 'Vysoký kontrast', 'Výrazné okraje a tmavší text', S.hc)}
       ${TG('cb', 'Jiné barvy pro správně a špatně', 'Modrá a oranžová místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}
       ${TG('calm', 'Klidný režim', 'Bez animací a odpočtů, tlumené barvy', S.calm)}
