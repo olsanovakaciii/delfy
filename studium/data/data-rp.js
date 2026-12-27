@@ -25,8 +25,8 @@ fixedPlan: {
 chapters: [
 {id:"c1", n:"1", t:"Jak se z materiálu naučit na zápočet", p:"str. 5–7", items:[
  {id:"k1", k:"b", t:"Kapitola 1: jak na zápočet", p:"str. 5–7", min:4,
-  task:"Prolistuj kapitolu 1. Hlavně co víme o zápočtu (1.2) a plán učení na šest dní (1.4).",
-  ex:["Zápočet je <b>út 15. 12.</b>: jeden fragment z pramene, latinsky a česky, a <b>4 otázky</b>.","Projdeš se <b>3 ze 4</b>. Otázka 1 je vždy stejná: pramen slovy, doba vzniku, kdo celý pramen přeložil.","Otázky 2–4 jsou o obsahu fragmentu: vyčteš z textu, nebo z přednášek."],
+  task:"Prolistuj kapitolu 1. Hlavně co víme o zápočtu (1.2) a jak se učit (1.4).",
+  ex:["Zápočet: jeden fragment z pramene, latinsky a česky, a <b>4 otázky</b>.","Projdeš se <b>3 ze 4</b>. Otázka 1 je vždy stejná: pramen slovy, doba vzniku, kdo celý pramen přeložil.","Otázky 2–4 jsou o obsahu fragmentu: vyčteš z textu, nebo z přednášek."],
   q:[["Kolik otázek ze čtyř musíš mít správně?","Tři ze čtyř."],["Co je vždycky v první otázce?","Identifikovat pramen slovy (přesně, včetně části), určit dobu vzniku a uvést, zda byl celý oficiálně přeložen do češtiny a kým."],["Jsou Digesta celá přeložena do češtiny?","Ne. Vyšel jen výbor (Digesta I–III, Karolinum, prof. M. Skřejpek a kol.), proto u fragmentu z Digest nelze napsat, kdo ho přeložil."]]}
 ],
  cards:[["Zápočet: kolik otázek a kolik na projití?","4 otázky, stačí 3 správně."],["Otázka 1 zápočtu","Pramen slovy (kniha, titul, fragment, paragraf), doba vzniku, zda celý oficiálně přeložen a kým."]]

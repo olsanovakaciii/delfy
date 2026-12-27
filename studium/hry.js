@@ -64,7 +64,7 @@ window.Hry = (() => {
   /* ---------- kvíz z otázek u úkolů ---------- */
   function qpool(s) {
     const out = [];
-    (s.chapters || []).forEach(c => c.items.forEach(it => (it.q || []).forEach(q => Array.isArray(q) && q[1] && out.push({ q: q[0], a: q[1], c: c.n + '. ' + c.t }))));
+    (s.chapters || []).forEach(c => c.items.forEach(it => (it.q || []).forEach((q, i) => Array.isArray(q) && q[1] && out.push({ s: s.id, id: it.id, i, q: q[0], a: q[1], c: c.n + '. ' + c.t }))));
     return out;
   }
   function kviz(s) {
@@ -81,7 +81,7 @@ window.Hry = (() => {
         `<div class="card qz"><div class="row" style="justify-content:space-between"><span class="mute">Otázka ${i + 1} z ${Q.length} · kap. ${A.esc(x.c)}</span>${score(ok, i)}</div>
         <p class="qq" data-read>${nl(x.q)}${A.sayBtn()}</p>${open ? `<div class="q" data-read><div class="a" style="margin:0;padding:0;border:0">${nl(x.a)}</div>${A.sayBtn('Přečíst odpověď')}</div>
         <div class="row"><button class="btn" id="no">${A.g('Nevěděla', 'Nevěděl', 'Nevím')}${A.g(' jsem', ' jsem', '')}</button><button class="btn p" id="yes">${A.g('Věděla jsem', 'Věděl jsem', 'Vím')}</button></div>` : '<button class="btn p" id="show">Ukázat odpověď</button>'}</div>`;
-      if (open) { $('yes').onclick = () => { ok++; i++; open = false; draw(); }; $('no').onclick = () => { miss.push(x); i++; open = false; draw(); }; }
+      if (open) { $('yes').onclick = () => { A.rate(x, 2); ok++; i++; open = false; draw(); }; $('no').onclick = () => { A.rate(x, 0); miss.push(x); i++; open = false; draw(); }; }
       else $('show').onclick = () => { open = true; draw(); };
     };
     draw();

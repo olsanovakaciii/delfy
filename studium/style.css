@@ -233,3 +233,14 @@ html.emb main{padding-top:24px;padding-bottom:80px}
 html.emb[data-theme=papir][data-look=klid]{--paper:#fff;--card:#fff;--ink:#0f1d2b;--mute:#4f6172;--line:#d6e0ea;--rule:#d6e0ea;--acc:#1f4e79;--acc2:#eaf1f8;--nowbg:#1f4e79;--hl:#f3f7fb;--hlb:#d6e0ea}
 html.emb[data-theme=papir][data-look=klid] body{font-family:Inter,system-ui,sans-serif}html.emb[data-theme=papir][data-look=klid] :is(h1,h2,h3,.serif,.big,.big2,.now .t b){font-family:Archivo,Inter,sans-serif;font-weight:700}
 html.emb[data-theme=papir][data-look=klid] .card{box-shadow:none}html.emb[data-theme=papir][data-look=klid] .bar{background:#eaf1f8}html.emb[data-theme=papir][data-look=klid] .now .btn.p{background:#c8431c;border-color:#c8431c;color:#fff}html.emb[data-theme=papir][data-look=klid] .tabs a.on{background:#eaf1f8;color:#1f4e79}
+
+/* volba po zkoušce, lekce krok za krokem, opakování */
+.volba{display:grid;gap:8px;margin-bottom:12px}.volba .abtn{width:100%}
+.revc{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:0;text-decoration:none;color:var(--ink)}
+.les{max-width:680px;margin:0 auto}.les .lt{display:flex;align-items:center;gap:14px;margin-bottom:18px}.les .lt .bar{flex:1}
+.les .card{padding:22px}.les h1{font-size:24px;margin:4px 0 12px;outline:0}.les .ex{font-size:18px;line-height:1.6}.les .ex li+li{margin-top:12px}
+.les textarea{width:100%;min-height:92px;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink)}
+.les .row{margin-top:16px}.les .cmp{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:12px 0}.les .cmp.v{border-color:var(--ok)}
+.les mark{background:var(--okbg);color:inherit;border-radius:4px;padding:0 2px}.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--acc)}
+.les .vote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:480px){.les .vote{grid-template-columns:1fr}}
+.now.col .t{flex:none}

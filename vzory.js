@@ -1,4 +1,5 @@
 // Obrázky pro domovskou stránku: složky se vzory a Apollo (vlastní kresby, SVG bez obrázků).
+// Vzory složek drží jednu paletu (růžová → vínová), ať k sobě ladí.
 window.Vzory = (() => {
   const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const f = n => n.toFixed(1);
@@ -8,13 +9,13 @@ window.Vzory = (() => {
   const croc = (r, a, b, c) => { let o = `<rect width="120" height="100" fill="${a}"/>`; for (let y = 10, j = 0; y < 98; j++) { const h = 8 + (j % 3) * 1.5; for (let x = -4 - r() * 6; x < 122;) { const w = 9 + r() * 7 + (Math.abs(x - 58) < 30 ? 4 : 0); o += `<rect x="${f(x)}" y="${f(y)}" width="${f(w - 1.4)}" height="${f(h - 1.4)}" rx="3" fill="${b}"/><path d="M${f(x + 2.5)} ${f(y + 2)}h${f(w - 7)}" stroke="${c}" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>`; x += w; } y += h; } return o; };
   const leo = (r, bg, mid, dk) => `<rect width="120" height="100" fill="${bg}"/>` + spots(r, 17, 12, (x, y) => `<path fill="${mid}" d="${blob(r, x, y, 5, 4)}"/><path fill="none" stroke="${dk}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${f(6 + r() * 4)} 3.2" d="${blob(r, x, y, 5.6, 4.4)}"/>`);
   const PAT = {
-    zebra: r => '<rect width="120" height="100" fill="#fbf6ef"/>' + stripes(r, '#1d1719', 13, 6),
-    tygr: r => '<rect width="120" height="100" fill="#d99a52"/><rect y="60" width="120" height="40" fill="#efd3a6" opacity=".55"/>' + stripes(r, '#2a1812', 11, 5),
-    leorose: r => leo(r, '#f08fb4', '#d95f8f', '#7a1a43'), leo: r => leo(r, '#dcb27a', '#a8703a', '#2d1a12'),
-    krokvin: r => croc(r, '#2c0716', '#6a1535', '#c9708f'), kroklesk: r => croc(r, '#1f120c', '#5a3521', '#c49567'), krokzel: r => croc(r, '#1b2d12', '#4b7030', '#a9c98a'), krokcer: r => croc(r, '#0b0b0d', '#2a282d', '#77727d'),
-    krava: r => '<rect width="120" height="100" fill="#fdf8f2"/>' + spots(r, 15, 12, (x, y) => `<path fill="#221b1d" d="${blob(r, x, y, 2 + r() * 3.4, 2 + r() * 2.6)}"/>`),
-    srna: r => '<rect width="120" height="100" fill="#9a5a2b"/><rect y="12" width="120" height="18" fill="#6e3b1a" opacity=".5"/>' + spots(r, 14, 11, (x, y) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(1.8 + r() * 1.4)}" ry="${f(1.6 + r())}" fill="#fbe6cd"/>`),
-    puntik: () => '<rect width="120" height="100" fill="#241a1e"/>' + spots(() => .5, 14, 9, (x, y) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff4f8"/>`),
+    zebra: r => '<rect width="120" height="100" fill="#fff3f6"/>' + stripes(r, '#7a1a43', 13, 6),
+    tygr: r => '<rect width="120" height="100" fill="#ee9dbb"/><rect y="60" width="120" height="40" fill="#fbdce9" opacity=".55"/>' + stripes(r, '#8d2c58', 11, 5),
+    leorose: r => leo(r, '#f08fb4', '#d95f8f', '#7a1a43'), leo: r => leo(r, '#fae3e4', '#e3a3b4', '#842450'),
+    krokvin: r => croc(r, '#2c0716', '#6a1535', '#c9708f'), kroklesk: r => croc(r, '#6a1535', '#a8436f', '#efb0c8'), krokzel: r => croc(r, '#cf6d93', '#efa9c2', '#fff0f5'), krokcer: r => croc(r, '#2c0716', '#4a1030', '#b0587d'),
+    krava: r => '<rect width="120" height="100" fill="#fff6f8"/>' + spots(r, 15, 12, (x, y) => `<path fill="#d0608c" d="${blob(r, x, y, 2 + r() * 3.4, 2 + r() * 2.6)}"/>`),
+    srna: r => '<rect width="120" height="100" fill="#c25f87"/><rect y="12" width="120" height="18" fill="#8d2c58" opacity=".5"/>' + spots(r, 14, 11, (x, y) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(1.8 + r() * 1.4)}" ry="${f(1.6 + r())}" fill="#ffe9f0"/>`),
+    puntik: () => '<rect width="120" height="100" fill="#5a1233"/>' + spots(() => .5, 14, 9, (x, y) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#fff4f8"/>`),
     kytky: r => '<rect width="120" height="100" fill="#fbdce9"/>' + spots(r, 22, 16, (x, y) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(r() * 70)})" fill="#a8325f">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-3.6" rx="2.2" ry="3.4" transform="rotate(${a})"/>`).join('')}<circle r="1.7" fill="#ffe3a3"/></g>`),
     vichy: () => { let o = '<rect width="120" height="100" fill="#fff"/>'; for (let i = 0; i < 120; i += 16) o += `<rect x="${i}" width="8" height="100" fill="#b52f5f" opacity=".5"/>`; for (let i = 0; i < 100; i += 16) o += `<rect y="${i}" width="120" height="8" fill="#b52f5f" opacity=".5"/>`; return o; }
   };
