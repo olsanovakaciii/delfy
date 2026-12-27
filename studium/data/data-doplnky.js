@@ -116,7 +116,7 @@ U.exams.push({ id: 'x2', t: 'Dvě otevřené otázky: varianta 1', src: 'vlastn�
 U.planOrder.push('x2', 'x3');
 
 /* ===== Soukromé právo 1 ===== */
-const O = window.SUBJ_OSP; O.ai = false; O.name = 'Soukromé právo 1';
+const O = window.SUBJ_OSP; O.ai = false; O.name = 'Soukromé právo 1 (MOSP1)'; O.short = 'Soukromko';
 O.note = 'Prošla jsem témata přednášek ve tvé složce a přidala postup řešení příkladů ze seminářů.';
 add(O, 'c1', 'o1', { id: 'o14', t: 'Tři teorie: jak odlišit soukromé a veřejné právo', p: 'přednáška 1', min: 15,
   task: 'Vezmi příklad: stát kupuje počítače pro soud. Zkus na něj všechny tři teorie.',

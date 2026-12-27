@@ -486,7 +486,7 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
   <div class="card" style="margin-bottom:16px"><h2>Moje knihovna</h2>
    <input class="f" id="knQ" type="search" placeholder="Hledat název nebo autora" aria-label="Hledat v knihovně"><div class="tabs" id="knT" style="margin:12px 0"></div><div id="knL"></div></div>
   <div class="card"><h2>Přidat knihu</h2>
-   <form class="add" id="bkF" style="flex-wrap:wrap"><input id="bkT" placeholder="Název knihy" aria-label="Název knihy" required><input id="bkA" placeholder="Autor" aria-label="Autor"><select id="bkS" aria-label="Kam"><option value="w">Chci číst</option><option value="r">Právě čtu</option><option value="d">Přečteno</option></select><label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="bkO" checked> Mám doma</label><button class="pill w">Přidat knihu</button></form>
+   <form class="add" id="bkF" style="flex-wrap:wrap"><input id="bkT" placeholder="Název knihy" aria-label="Název knihy" required><input id="bkA" placeholder="Autor" aria-label="Autor"><select id="bkS" aria-label="Kam"><option value="k">Na poličce</option><option value="w">Chci číst</option><option value="r">Právě čtu</option><option value="d">Přečteno</option></select><label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="bkO" checked> Mám doma</label><button class="pill w">Přidat knihu</button></form>
    <details class="viac" style="margin-top:14px"><summary>Přidat víc knih najednou</summary><form id="knM" style="padding:0 0 10px"><label class="mute" for="knA">Každou knihu na nový řádek: Název – Autor</label><textarea class="f" id="knA" rows="6" placeholder="Pýcha a předsudek – Jane Austenová"></textarea><div class="row" style="margin-top:10px"><button class="pill w">Přidat všechny</button><span class="mute" id="knX" role="status"></span></div></form></details></div>
  </section>
 
@@ -1119,7 +1119,7 @@ function renderCk(){const el=$('ckl');if(el.contains(document.activeElement)&&do
  el.innerHTML=ckCard('sk','Škola',A,go,ST?'Dnes nemáš v plánu žádné učení.':'Otevři Studium, ať se načte plán.')+ckCard('os','Osobní',osL(),`<form class="add" id="ckF"><input id="ckI" placeholder="Přidat na dnešek" aria-label="Přidat osobní úkol na dnešek"><button class="pill w">Přidat</button></form>`,'Zatím nic. Připiš si, co dnes chceš stihnout.');
  $('ckF').onsubmit=e=>{e.preventDefault();const v=$('ckI').value.trim();if(!v)return;S.todo.push({id:uid(),t:v,d:''});$('ckI').blur();save();render();$('ckI').focus()}}
 /* kredity: obyčejné počítadlo; u povinných předmětů 1. ročníku se počet nabídne sám (studijní plán PF UP 2026/27) */
-const KRP={'Úvod do studia':5,'Římské právo 1':5,'Teorie práva 1':4,'Přehled ústavních dějin novověku':4,'Úvod do veřejného práva':4,'Soukromé právo 1':5,'Legal English 1':3,'Přehled dějin soukromého práva':4,'Římské právo 2':4,'Teorie práva 2':4,'Ústavní základy organizace státu':6,'Základní práva 1':5,'Soukromé právo 2':6,'Legal English 2':3};
+const KRP={'Úvod do studia':5,'Římské právo 1':5,'Teorie práva 1':4,'Přehled ústavních dějin novověku':4,'Úvod do veřejného práva':4,'Soukromé právo 1 (MOSP1)':5,'Legal English 1':3,'Přehled dějin soukromého práva':4,'Římské právo 2':4,'Teorie práva 2':4,'Ústavní základy organizace státu':6,'Základní práva 1':5,'Soukromé právo 2 (MOSP2)':6,'Legal English 2':3};
 function renderKr(){const n=S.kred.reduce((a,x)=>a+x.k,0);
  $('krN').innerHTML=`<b>${n}</b> ${n===1?'kredit':n>1&&n<5?'kredity':'kreditů'}<small>do 300 na konci studia zbývá ${Math.max(0,300-n)}</small>`;$('krB').style.width=Math.min(100,n/3)+'%';
  $('krL').innerHTML=S.kred.map(x=>`<li><span class="t">${esc(x.n)}</span><b style="margin-left:auto">${x.k}</b><button class="x" style="margin-left:0" data-krx="${x.id}" aria-label="Smazat ${esc(x.n)}">✕</button></li>`).join('')||'<li class="mute">Až něco splníš, přidej si to sem.</li>';
@@ -1164,8 +1164,10 @@ $('pkF').onsubmit=e=>{e.preventDefault();$('pkI').value.split(/[,;]\s*/).map(t=>
 /* moje knihovna */
 let bf='',bq='';const nk=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const kat=t=>(window.KNIHY||[]).find(k=>nk(k.t)===nk(t)||nk(k.e)===nk(t));
-const addBook=(t,a,s,own)=>{const o=S.books.find(b=>nk(b.t)===nk(t));if(o){if(own)o.own=1;return}const k=kat(t);S.books.unshift({id:uid(),t,a:a||k?.a||'',s:s||'w',p:0,n:0,own:own?1:0})};
-const BST={w:'Chci číst',r:'Čtu',d:'Přečteno'};
+const addBook=(t,a,s,own)=>{const k=kat(t),o=S.books.find(b=>nk(b.t)===nk(t)||(k&&kat(b.t)===k));if(o){if(own)o.own=1;return}S.books.unshift({id:uid(),t,a:a||k?.a||'',s:s||'w',p:0,n:0,own:own?1:0})};
+const BST={k:'Na poličce',w:'Chci číst',r:'Čtu',d:'Přečteno'};
+/* série vložené jednou (S.kn1); neukládá se hned, aby nepřepsaly novější data z účtu */
+function seedKn(){if(S.sample||S.kn1)return;S.kn1=1;[['Harry Potter',7],['Percy Jackson a Olympané',6],['Bohové Olympu',4],['Selekce',6]].forEach(([r,n])=>(window.KNIHY||[]).filter(k=>k.sr===r&&k.n<=n).forEach(k=>addBook(k.t,k.a,'k',1)))}
 function renderKn(){if($('knL').contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
  const q=nk(bq),op=new Set([...document.querySelectorAll('#knL details[open]')].map(x=>x.dataset.b));
  const L=S.books.filter(b=>(!bf||(bf==='own'?b.own:b.s===bf))&&(!q||nk(b.t+' '+b.a).includes(q))).map(b=>({b,k:kat(b.t)})).sort((x,y)=>(x.b.s!=='r')-(y.b.s!=='r')||nk(x.k?.sr||x.b.a||'zz').localeCompare(nk(y.k?.sr||y.b.a||'zz'))||(x.k?.n||0)-(y.k?.n||0)||x.b.t.localeCompare(y.b.t,'cs'));
@@ -1178,7 +1180,7 @@ function renderKn(){if($('knL').contains(document.activeElement)&&/INPUT|TEXTARE
   <div class="row" style="margin-top:10px"><button class="pill" data-kne="${b.id}">Upravit popis</button><button class="pill" data-bkx="${b.id}">Smazat</button></div></details>`}).join('')||'<p class="mute">Tady nic není. Přidej první knihu.</p>'}
 $('knQ').oninput=()=>{bq=$('knQ').value;renderKn()};
 $('knL').addEventListener('change',e=>{const D=e.target.dataset,id=D.kns||D.kno||D.knv,b=S.books.find(x=>x.id===id);if(!b)return;if(D.kns)b.s=e.target.value;else if(D.kno)b.own=e.target.checked?1:0;else b.rv=e.target.value.trim();e.target.blur();save();render()});
-$('knM').onsubmit=e=>{e.preventDefault();const L=$('knA').value.split('\n').map(x=>x.trim()).filter(Boolean);L.reverse().forEach(l=>{const[t,...a]=l.split(/\s+[–-]\s+/);addBook(t,a.join(' - '),'w',1)});$('knA').value='';$('knA').blur();save();render();$('knX').textContent='Přidáno: '+L.length};
+$('knM').onsubmit=e=>{e.preventDefault();const L=$('knA').value.split('\n').map(x=>x.trim()).filter(Boolean);L.reverse().forEach(l=>{const[t,...a]=l.split(/\s+[–-]\s+/);addBook(t,a.join(' - '),'k',1)});$('knA').value='';$('knA').blur();save();render();$('knX').textContent='Přidáno: '+L.length};
 /* záloha */
 $('zaB').onclick=async()=>{let P={};try{P=JSON.parse(localStorage.getItem('studium')||'{}')}catch(e){}if(await giveFile('muj-rok-zaloha-'+T()+'.json','application/json',JSON.stringify({app:'muj-rok',v:1,at:new Date().toISOString(),planovac:S,studium:P}))){try{localStorage.setItem('zaloha',T())}catch(e){}renderZa('Záloha je uložená. Dej si ji někam, kde ji najdeš.')}};
 $('zaI').onchange=async()=>{const f=$('zaI').files[0];$('zaI').value='';if(!f)return;let Z;try{Z=JSON.parse(await f.text())}catch(e){}
@@ -1188,7 +1190,7 @@ $('zaI').onchange=async()=>{const f=$('zaI').files[0];$('zaI').value='';if(!f)re
  if(window.Cloud&&Cloud.user&&Cloud.user())try{await Cloud.putTo('planner',S);await Cloud.putTo('studium',ST)}catch(e){}
  location.hash='prehled';location.reload()};
 function renderZa(m){let l='';try{l=localStorage.getItem('zaloha')||''}catch(e){}$('zaS').textContent=m||(l?'Poslední záloha: '+parse(l).toLocaleDateString('cs-CZ'):'Zatím žádná záloha z tohoto zařízení.')}
-function renderNew(){fix2();renderCk();renderKr();renderNe();renderPk();renderKn();if(!$('zaS').textContent)renderZa()}
+function renderNew(){fix2();seedKn();renderCk();renderKr();renderNe();renderPk();renderKn();if(!$('zaS').textContent)renderZa()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset,P=S.pack?.[pk];
  if(D.cko){ckO[D.cko]=!ckO[D.cko];renderCk();return}
  if(D.ck){const[k,i]=[D.ck.slice(0,D.ck.search(/[|:]/)),D.ck.split('|')[1]],t=T();
