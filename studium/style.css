@@ -240,7 +240,13 @@ html.emb[data-theme=papir][data-look=klid] .card{box-shadow:none}html.emb[data-t
 .les{max-width:680px;margin:0 auto}.les .lt{display:flex;align-items:center;gap:14px;margin-bottom:18px}.les .lt .bar{flex:1}
 .les .card{padding:22px}.les h1{font-size:24px;margin:4px 0 12px;outline:0}.les .ex{font-size:18px;line-height:1.6}.les .ex li+li{margin-top:12px}
 .les textarea{width:100%;min-height:92px;font:inherit;font-size:17px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--field);color:var(--ink)}
-.les .row{margin-top:16px}.les .cmp{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:12px 0}.les .cmp.v{border-color:var(--ok)}
+.les .row{margin-top:16px}
 .les mark{background:var(--okbg);color:inherit;border-radius:4px;padding:0 2px}.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--acc)}
 .les .vote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(max-width:480px){.les .vote{grid-template-columns:1fr}}
 .now.col .t{flex:none}
+/* rozbor po zkoušce */
+.les .opt[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);font-weight:600}.les .opt[aria-pressed=true]::after{content:" ✓"}
+.cmp{border-left:3px solid var(--line);padding:4px 0 4px 14px;margin:12px 0}.cmp.v{border-color:var(--ok)}
+.anc{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.anc b{font-weight:500;flex:1 1 220px}
+.anc span{display:flex;gap:6px}.anc button{min-height:44px;padding:0 13px;border-radius:99px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.anc button[aria-pressed=true]{font-weight:600}.anc .l0[aria-pressed=true]{background:var(--badbg);border-color:var(--bad)}.anc .l1[aria-pressed=true]{background:var(--acc2);border-color:var(--acc)}.anc .l2[aria-pressed=true]{background:var(--okbg);border-color:var(--ok)}
