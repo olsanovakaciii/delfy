@@ -135,6 +135,7 @@ window.Skr = (() => {
     const L = [], q = (it.q || []).map((_, i) => i).filter(i => it.q[i][1]);
     if (q.length) L.push({ t: 'tip', i: q[0] });
     c.S.forEach((x, j) => { L.push({ t: 'sk', c, x, n: j + 1, all: c.S.length }); const k = check(c, x, j % 2); if (k) L.push({ t: 'dopln', c: k }); });
+    const pp = window.Pom && Pom.step(s, c.n); if (pp) L.push(pp);
     if (c.U) { L.push({ t: 'trid', u: c.U }); if (c.U.so) L.push({ t: 'sera', u: c.U }); }
     L.push({ t: 'nakr', c });
     q.slice(0, 3).forEach(i => L.push({ t: 'q', s, it, i }));
@@ -144,7 +145,7 @@ window.Skr = (() => {
   const words = t => new Set((A.flat(A.plain(t)).match(/[a-z0-9]{4,}/g) || []).map(x => x.slice(0, 5)));
   /* jeden krok lekce; H = hlavička kroku, nxt = tlačítko dál (id lN), draw = překreslení */
   function draw(Z, x, H, nxt) {
-    const s = Z.s;
+    const s = x.s || Z.s;
     if (x.t === 'sk') return H(`Část ${x.n} z ${x.all}`, x.x.t, `${A.sayBtn('Přečíst část').replace('class="say"', 'class="say" style="float:right"')}${sec(s, x.x)}${nxt('Mám to')}`);
     if (x.t === 'trid') {
       x.o = x.o || shuf(x.u.i); x.a = x.a || []; const i = x.a.length, cur = x.o[i], last = i && !x.go ? x.o[i - 1] : null, ok = x.a.filter((v, j) => v === x.o[j][1]).length;
@@ -157,6 +158,7 @@ window.Skr = (() => {
       return H('Seřaď', A.esc(x.u.sq), `<p class="fbl" role="status">${x.n >= R.length ? 'Hotovo, máš to seřazené.' : x.bad ? 'Tohle ještě ne. Co je před tím?' : x.n ? '✓ Ano. Co je dál?' : 'Klepni na to, co je první.'}</p>
         <ol class="ser">${R.slice(0, x.n).map(v => `<li>${A.esc(v)}</li>`).join('')}</ol>${x.n >= R.length ? nxt('Další') : `<div class="opts">${x.o.filter(v => !R.slice(0, x.n).includes(v)).map(v => `<button class="opt ${x.bad === v ? 'bad' : ''}" data-se="${A.esc(v)}">${A.esc(v)}</button>`).join('')}</div>`}`);
     }
+    if (x.t === 'pop') return H('Popiš schéma', A.esc(x.pic.t), `${Pom.board(x)}${x.k.length === x.pic.b.length ? nxt('Další') : ''}`);
     if (x.t === 'nakr') return H('Zpaměti', 'Nakresli si schéma', `${paras(x.c.nakresli)}<p class="mute">Stačí tužka a papír, na kráse nezáleží.</p>${img(s, x.v ? x.c.an : x.c.blank, x.v ? 'Hotové schéma k porovnání' : 'Prázdná předloha')}${x.v ? nxt(A.g('Porovnala jsem to', 'Porovnal jsem to', 'Porovnáno')) : `<div class="row"><button class="btn p" id="nkV">Ukázat hotové</button><button class="btn" id="lN">Přeskočit</button></div>`}`);
     if (x.t === 'pis') {
       const K = Z.k; if (!Z.txt && A.P.draft?.[K]) Z.txt = A.P.draft[K];
@@ -168,20 +170,32 @@ window.Skr = (() => {
     if (x.t === 'kost') return H('Poslední krok', 'V kostce', `<div class="skb kost" data-read>${paras(x.c.kostka)}${A.sayBtn()}</div><p class="mute">Zakryj si to a zkus body říct jednou nahlas.</p>${nxt('Hotovo')}`);
   }
   function bind(Z, x, re, go) {
-    const q = v => A.app.querySelectorAll(v);
-    q('[data-tr]').forEach(b => b.onclick = () => { x.a.push(+b.dataset.tr); re(); (A.app.querySelector('[data-tr]') || $('lN'))?.focus({ preventScroll: true }); });
-    q('[data-se]').forEach(b => b.onclick = () => { if (b.dataset.se === x.u.so[x.n]) { x.n++; x.bad = ''; } else x.bad = b.dataset.se; re(); (A.app.querySelector('[data-se]') || $('lN'))?.focus({ preventScroll: true }); });
+    const q = v => A.app.querySelectorAll(v), S = x.s || Z.s, I = x.it || Z.it, log = (v, w) => { if (window.Pom && S && I) Pom.log(S.id, I.id, v, w); };
+    if (x.t === 'pop') Pom.bindBoard(x, re, (ok, w) => log(ok ? 1 : 0, 'Schéma: ' + w));
+    q('[data-tr]').forEach(b => b.onclick = () => { const o = x.o[x.a.length], v = +b.dataset.tr; x.a.push(v); log(v === o[1] ? 1 : 0, o[0] + ' → ' + x.u.c[o[1]]); re(); (A.app.querySelector('[data-tr]') || $('lN'))?.focus({ preventScroll: true }); });
+    q('[data-se]').forEach(b => b.onclick = () => { if (b.dataset.se === x.u.so[x.n]) { x.n++; x.bad = ''; } else { if (!x.err) log(.5, 'Pořadí: ' + x.u.sq); x.err = 1; x.bad = b.dataset.se; } re(); (A.app.querySelector('[data-se]') || $('lN'))?.focus({ preventScroll: true }); });
     if ($('nkV')) $('nkV').onclick = () => { x.v = 1; re(); $('lN').focus({ preventScroll: true }); };
     if ($('pisT')) { let t; const keep = () => { const d = A.P.draft || (A.P.draft = {}); if (Z.txt.trim()) d[Z.k] = Z.txt.slice(0, 6000); else delete d[Z.k]; A.save(); };
       $('pisT').oninput = () => { Z.txt = $('pisT').value; clearTimeout(t); t = setTimeout(keep, 700); };
       $('pisV').onclick = () => { clearTimeout(t); Z.txt = $('pisT').value; keep(); x.v = 1; re(); scrollTo(0, 0); }; }
     q('[data-zz]').forEach(b => b.onclick = () => { const i = +b.dataset.zz; x.m[i] = x.m[i] ? 0 : 1; b.classList.toggle('on', !!x.m[i]); b.setAttribute('aria-pressed', !!x.m[i]); });
-    if ($('pisU')) $('pisU').onclick = () => { const P = A.P, ok = x.m.filter(Boolean).length; (P.pis = P.pis || {})[Z.k] = { ok, n: x.m.length, d: A.T() }; if (P.draft) delete P.draft[Z.k]; Z.txt = ''; A.save(); go(); };
+    if ($('pisU')) $('pisU').onclick = () => { const P = A.P, ok = x.m.filter(Boolean).length; (P.pis = P.pis || {})[Z.k] = { ok, n: x.m.length, d: A.T() }; if (P.draft) delete P.draft[Z.k];
+      x.c.zazni.forEach((z, i) => { if (!x.m[i]) log(.5, 'V odpovědi chybělo: ' + A.plain(z)); }); if (ok / x.m.length >= .8) log(1, ''); Z.txt = ''; A.save(); go(); };
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-zoom]'); if (!b) return;
     const d = document.createElement('dialog'); d.className = 'zoom'; d.innerHTML = `<button type="button" class="btn s">Zavřít</button><div><img src="${b.dataset.zoom}" alt="${A.esc(b.querySelector('img').alt)}"></div>`;
     document.body.append(d); d.onclick = () => d.close(); d.onclose = () => { d.remove(); b.focus({ preventScroll: true }); }; d.showModal();
   });
-  return { check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
+  /* pro slabá místa, popisování a Apolla (pomoc.js) */
+  const pics = s => D[s.id]?.P || [];
+  function extra(s, it, n) {
+    const c = ch(s, forItem(s, it)); if (!c) return [];
+    const L = shuf(c.S.map((x, j) => check(c, x, j % 2)).filter(Boolean)).slice(0, n).map(k => ({ t: 'dopln', c: k, s, it }));
+    if (n > 2) { const p = Pom.step(s, c.n); if (c.U) L.unshift({ t: 'trid', u: c.U, s, it }); if (p) L.splice(1, 0, { ...p, s, it }); }
+    return L;
+  }
+  const simple = (s, n) => { const c = ch(s, n), B = c.S.flatMap(x => x.B.filter(b => b.k === 'box' && ['lidsky', 'priklad'].includes(b.b))).sort((a, b) => (a.b !== 'lidsky') - (b.b !== 'lidsky')).slice(0, 2); return `<b>Hlavní body</b>${paras(c.kostka.slice(0, 3))}${B.map(b => block(s, b)).join('')}`; };
+  const find = (s, q) => (s && D[s.id]?.C || []).flatMap(c => { const l = c.S.flatMap(x => x.B.flatMap(b => b.k === 'p' ? b.t : b.k === 'box' ? b.P : [])).map(A.plain).filter(t => A.flat(t).includes(q)).sort((a, b) => A.flat(a).indexOf(q) - A.flat(b).indexOf(q))[0]; return l ? [{ n: c.n, t: c.t, l: l.replace(/^• /, '').slice(0, 220) }] : []; });
+  return { pics, extra, simple, find, chapter: ch, check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
 })();

@@ -174,6 +174,7 @@ function rate(s, id, i, v) { // v: 2 věděla, 1 napůl, 0 nevěděla
   let due = addD(t, GAP[nb]); const ex = s.exam && s.exam.slice(0, 10), last = ex && addD(ex, -1);
   if (last && due > last && last > t) due = last;
   R[k] = [nb, due];
+  const q = qs(items(s)[id])[i]; window.Pom && Pom.log(s.id, id, v === 2 ? 1 : v ? .5 : 0, q ? plain(q[0]) : '');
 }
 function dueList(only) {
   const t = T(), M = {}, out = [];
@@ -500,7 +501,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 function render() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'domu';
   const [r, a, b] = h.split('/');
@@ -516,6 +517,9 @@ function render() {
   else if (r === 'uc' && subj(a)) viewLesson(subj(a), b);
   else if (r === 'opak') viewRepeat(a);
   else if (r === 'slovnik') viewDict();
+  else if (r === 'slabiny') Pom.viewWeak(a);
+  else if (r === 'trenink') viewTrain(a, b);
+  else if (r === 'popis') Pom.viewPic(a, b);
   else if (r === 'skripta' && window.Skr) Skr.view(subj(a), b);
   else if (r === 'rozbor' && subj(a)) viewAna(subj(a));
   else if (r === 'rocnik') viewYear();
@@ -526,7 +530,7 @@ function render() {
   else if (r === 'nastaveni') viewSettings();
   else if (r === 'fokus') viewFocus(subj(a), b);
   else viewHome();
-  timerDraw();
+  timerDraw(); Pom.buddy();
 }
 function route() { LES = null; ANA = null; render(); scrollTo(0, 0); }
 /* překreslení na místě – po odškrtnutí stránka nikam neskáče */
@@ -626,6 +630,7 @@ function viewHome() {
   ${now}
   ${soon.filter(s => ana(s)?.next && between(t, s.exam) <= 2).map(s => `<div class="card" style="margin-bottom:12px"><span class="mute">Tvoje věta k předmětu ${esc(s.short || s.name)}</span><br><b>${esc(ana(s).next)}</b></div>`).join('')}
   ${dueN ? `<a class="card revc" href="#opak"><b>🔁 Zopakuj si ${Math.min(10, dueN)} ${otaz(Math.min(10, dueN))}</b><span class="mute">ať to nezapomeneš · asi ${Math.ceil(Math.min(10, dueN) / 2)} min</span></a>` : ''}
+  ${Pom.list().length ? `<a class="card revc" style="margin-top:12px" href="#slabiny"><b>Slabá místa: ${Pom.list().length}</b><span class="mute">krátký trénink toho, co se plete</span></a>` : ''}
   <div class="card" style="margin-top:16px"><h2>Zkoušky</h2><ul class="list">${sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0).map(x => `<li><a href="#p/${x.id}"><b>${esc(x.short || x.name)}</b><br><span class="mute">${fmtD(x.exam)}${x.exam.length > 10 ? ' v ' + x.exam.slice(11, 16) : ''}</span></a><b>${between(t, x.exam) ? between(t, x.exam) + ' ' + dny(between(t, x.exam)) : 'dnes'}</b></li>`).join('') || '<li class="mute">Žádná zkouška před tebou není.</li>'}</ul></div>
   <details class="viac" id="hMore" ${HM ? 'open' : ''}><summary>Ukázat víc: energie, fokus, razítka</summary>
   ${en == null ? `<div class="card en"><h2>Kolik máš dnes energie?</h2><p class="mute" style="margin-top:0">Podle toho ti upravím plán. Žádná odpověď není špatně.</p>
@@ -723,7 +728,7 @@ function viewSubj(s) {
     ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
    </div>
    ${s.built ? `<div class="card"><h2>${planned(s) ? 'Plán na další dny' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? '<ul class="list">' + nextDays.map(([d, ids]) => `<li><b style="flex:1;font-weight:500">${d === t ? 'Dnes' : fmtD(d)}</b><span class="mute">${ids.length} ${ukol(ids.length)} · ${ids.reduce((a, id) => a + (M[id]?.min || 0), 0)} min</span></li>`).join('') + '</ul>' : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : `<p class="mute" style="margin-top:0">${s.ai ? 'Hry fungují už teď. Plán přijde s materiály.' : 'Slovíčka si můžeš procvičit nebo najít ve Slovníčku.'}</p>`}
-     <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a></div></div>` : ''}
+     <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a>${Pom.list(s.id).length ? `<a class="btn s" href="#slabiny/${s.id}">Slabá místa (${Pom.list(s.id).length})</a>` : ''}</div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
   ${window.Skr && Skr.has(s) ? `<div class="card" style="margin-top:16px"><h2>Skripta</h2><p style="margin-top:0">Celý text ke všem 36 okruhům se schématy, hledáním a tahákem.</p><div class="row"><a class="btn p" href="#skripta/${s.id}">Otevřít skripta</a><a class="btn" href="#skripta/${s.id}/tahak">Tahák</a></div></div>` : ''}
@@ -837,6 +842,15 @@ function viewLesson(s, id) {
   if (!LES) { const L = lesSteps(s, it), k = key(s, id); LES = { k, s, it, L, i: Math.min(P.les?.[k] || 0, L.length - 1), ok: 0, n: 0, txt: '', shown: 0 }; }
   drawLes();
 }
+/* krátký trénink slabých míst: jedno téma, nebo výběr z nejslabších */
+function viewTrain(sid, id) {
+  if (LES) return drawLes();
+  const s = subj(sid), sks = (s ? [s] : subjects()).filter(x => window.Skr && Skr.has(x) && !Skr.ready(x));
+  const go = () => { const L = Pom.trainSteps(s && s.id, id); if (!L.length) { location.replace('#slabiny'); return; } LES = { rep: 1, tr: 1, s: L[0].s, it: L[0].it, L, i: 0, ok: 0, n: 0, txt: '', shown: 0, sid: s && s.id }; drawLes(); };
+  if (!sks.length) return go();
+  const h = location.hash; app.innerHTML = '<p class="mute">Připravuju trénink…</p>';
+  Promise.all(sks.map(x => Skr.load(x.id).catch(() => {}))).then(() => { if (location.hash === h) go(); });
+}
 function viewRepeat(sid) {
   if (!LES) {
     const L = dueList(sid).slice(0, 10).map(x => ({ t: 'q', s: x.s, it: x.it, i: x.i, top: 1 }));
@@ -877,7 +891,7 @@ function drawLes() {
   }
   if (x.t === 'slova') b = H('Poslední krok', 'Řekni to vlastními slovy', `<p>Vysvětli to jednou nebo dvěma větami tak, aby to pochopil i někdo, kdo práva nestuduje.</p><textarea id="lT" aria-label="Vlastními slovy" placeholder="Jde o to, že…">${esc(Z.txt || P.words?.[Z.k] || '')}</textarea><div class="row"><button class="btn p" id="lW">Uložit a dokončit</button><button class="btn" id="lN">${g('Řekla jsem', 'Řekl jsem', 'Řečeno')}${g(' to', ' to', '')} nahlas</button></div>`);
   if (window.Skr) b = b || Skr.draw(Z, x, H, nxt);
-  app.innerHTML = `<div class="les ${x.t === 'sk' || x.t === 'nakr' ? 'skw' : ''}"><div class="lt"><div class="bar" style="--c:${col(s)}" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${Z.L.length}" aria-valuenow="${Z.i}"><i style="width:${Math.round(Z.i / Z.L.length * 100)}%"></i></div><a class="alink" href="${out}">Skončit</a></div><div class="card">${b}</div>
+  app.innerHTML = `<div class="les ${['sk', 'nakr', 'pop'].includes(x.t) ? 'skw' : ''}"><div class="lt"><div class="bar" style="--c:${col(s)}" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${Z.L.length}" aria-valuenow="${Z.i}"><i style="width:${Math.round(Z.i / Z.L.length * 100)}%"></i></div><a class="alink" href="${out}">Skončit</a></div><div class="card">${b}</div>
     <p class="mute" style="text-align:center">${Z.rep ? '' : 'Můžeš kdykoliv skončit, pokračovat budeš tady.'}</p></div>`;
   const go = () => { Z.i++; Z.txt = ''; Z.shown = 0; Z.hint = 0; if (!Z.rep) { P.les = P.les || {}; P.les[Z.k] = Z.i; save(); } drawLes(); scrollTo(0, 0); $('lH')?.focus({ preventScroll: true }); };
   const T_ = $('lT'); if (T_) T_.oninput = () => { Z.txt = T_.value; };
@@ -886,7 +900,7 @@ function drawLes() {
   if ($('lW')) $('lW').onclick = () => { const v = T_.value.trim().slice(0, 600); P.words = P.words || {}; if (v) P.words[Z.k] = v; go(); };
   if ($('lS')) $('lS').onclick = () => { Z.txt = T_.value; Z.shown = 1; drawLes(); $('lH').focus({ preventScroll: true }); };
   if ($('lH2')) $('lH2').onclick = () => { Z.txt = T_.value; Z.hint = 1; drawLes(); $('lT').focus(); };
-  app.querySelectorAll('[data-lo]').forEach(o => o.onclick = () => { x.a = +o.dataset.lo; drawLes(); $('lN').focus(); });
+  app.querySelectorAll('[data-lo]').forEach(o => o.onclick = () => { if (x.a != null) return; x.a = +o.dataset.lo; const S = x.s || Z.s, I = x.it || Z.it; if (S && I) Pom.log(S.id, I.id, x.o[x.a] === x.c.w ? 1 : 0, (x.c.h && x.c.h !== 'Co platí?' ? '' : plain(x.c.html).replace(/\s+/g, ' ').slice(0, 60) + ' … ') + x.c.w); save(); drawLes(); $('lN').focus(); });
   app.querySelectorAll('[data-lv]').forEach(o => o.onclick = () => {
     const v = +o.dataset.lv;
     if (!x.again) { rate(s, it.id, x.i, v); Z.n++; if (v === 2) Z.ok++; }
@@ -899,6 +913,11 @@ function endLes() {
   const Z = LES, back = Z.n - Z.ok;
   const res = Z.n ? `<b>${g('Věděla jsi', 'Věděl jsi', 'Správně')} ${Z.ok} z ${Z.n}</b>` : '<b>Hotovo</b>';
   const txt = back ? `Zbytek ti zítra vrátím k zopakování, ať to sedne.` : 'Za pár dní se tě na to zeptám znovu, ať to nezapomeneš.';
+  if (Z.tr) {
+    stamp(1); save(); const w = Pom.list(Z.sid).length;
+    app.innerHTML = `<div class="les"><h1>Trénink hotový</h1><div class="now"><div class="t"><b>Dobrá práce</b><span>${w ? 'Co se povedlo, ze seznamu ubývá. Zbytek počká na příště.' : 'Seznam slabých míst je prázdný.'}</span></div></div><div class="row"><a class="btn p" href="#slabiny${Z.sid ? '/' + Z.sid : ''}">Zpátky na seznam</a><a class="btn" href="#domu">Pro teď stačí</a></div></div>`;
+    return;
+  }
   if (Z.rep) {
     P.opk = T(); stamp(1); save(); const more = dueList(Z.sid).length;
     app.innerHTML = `<div class="les"><h1>Zopakováno</h1><div class="now"><div class="t">${res}<span>${txt}</span></div></div><div class="row">${more ? '<button class="btn p" id="lM">Ještě pár otázek</button>' : ''}<a class="btn ${more ? '' : 'p'}" href="#domu">Domů</a></div></div>`;
@@ -996,6 +1015,7 @@ function viewGames() {
   QI = Math.min(QI, Q.length - 1);
   app.innerHTML = `${crumbs([['Domů', '#domu'], ['Hry']])}<h1>🎮 Hry</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
   ${J ? `<div id="qSlot">${quoteCard(Q[QI])}</div><div class="row" style="margin:10px 0 24px"><button class="btn" id="qP">← Předchozí</button><button class="btn p" id="qN">Další hláška →</button><span class="mute">Sbírka: ${Q.length} z ${CHARS.length} · další se odemykají za úkoly a hry</span></div>` : ''}
+  <a class="card tile" href="#popis" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Popisování obrázků</h2><p class="mute" style="margin:0">Vracej popisky do schémat, nebo si nahraj vlastní obrázek.</p></a>
   <a class="card tile" href="#slovnik" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Slovníček</h2><p class="mute" style="margin:0">Pojmy ze všech předmětů, česky, latinsky i anglicky.</p></a>
   <div class="grid">${S.map(s => { const A = window.Hry ? Hry.acts(s) : [];
     return `<a class="card tab tile" style="--c:${col(s)}" href="#h/${s.id}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0">${A.map(a => a[1].replace(/^[^\wÁ-ž]+ ?/, '')).join(' · ')}</p></a>`; }).join('')}</div>`;
@@ -1073,6 +1093,7 @@ function viewSettings() {
     ${tgl('vib', 'Vibrace', 'Na mobilu při konci bloku', S.vib)}
     ${tgl('jokes', 'Hlášky postav a vtipy', 'Když vypneš, texty budou jen věcné a jednoznačné', S.jokes)}
     ${tgl('two', 'Vyber si ze dvou', 'Místo jednoho úkolu nabídnu dva na výběr', S.two)}
+    ${tgl('bud', 'Apollo po ruce', 'Plovoucí parťák, který vysvětluje, zkouší a poradí, čím začít', S.bud !== false)}
     ${tgl('buddy', 'Parťák ve fokusu', 'Tichá postavička, jako by se někdo učil s tebou', S.buddy)}</div>
     <label class="fld"><span>Zvuk na soustředění ve fokusu</span><select class="f" data-set="noise">${Object.entries(NOISES).map(([k, v]) => `<option value="${k}" ${S.noise === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     ${rng('vol', 'Hlasitost', 0.05, 1, 0.05, S.vol, FMT.vol)}
@@ -1185,6 +1206,7 @@ Cloud.init({ table: 'studium', get: () => P, status: t => { $('accL').textConten
   set: R => { const me = P.me, st = P.set; P = Object.assign(FRESH(), R); if (!P.me && me) P.me = me; if ((!P.set || !Object.keys(P.set).length) && st) P.set = st; if (!P.quotes || !P.quotes.length) P.quotes = [0, 1, 3]; try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {} Prefs.apply(SET()); rerender(); } });
 $('accB').onclick = () => Cloud.show();
 
+window.Pom && Pom.init({ app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
 window.Skr && Skr.init({ app, esc, plain, flat, bolds, crumbs, sayBtn: say, g, save, T, isDone, get P() { return P; } });
 window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
 /* plánovač ve stejném okně mění nastavení a profil → převzít, ať je další uložení nepřepíše */
