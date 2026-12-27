@@ -63,7 +63,7 @@ add(TP, 'c2', 't2b', { id: 't2c', t: 'Platnost a účinnost předpisu, normativn
 /* ===== Úvod do veřejného práva ===== */
 const U = window.SUBJ_UVP; U.ai = false;
 U.pass = 'Písemná zkouška, otevřené otázky, známka A–F. Rozsah učiva = 36 zkouškových okruhů.';
-U.note = 'Okruhy jsou porovnané s tvými prezentacemi. Přednášky 2, 6 a 7 (vznik ústavy, volby, dělba moci v detailu) ve složce chybí, u nich platí učebnice.';
+U.note = 'Učíš se podle svých skript: 36 okruhů krok za krokem, tahák a cvičné zkoušky.';
 Object.assign(get(U, 'u12'), { ex: ['Státní občanství je <b>trvalý právní svazek fyzické osoby se státem</b>, ze kterého plynou vzájemná práva a povinnosti. Znaky: trvalost, výlučnost, bezprostřednost, osobní povaha, efektivita, rovnost.',
   '<b>Originární</b> (původní) nabytí: občanství není odvozené od jiné osoby, dává ho přímo stát. Typicky <b>ius soli</b>, nalezení na území státu nebo udělení na žádost.',
   '<b>Derivativní</b> (odvozené) nabytí: občanství získám přes jinou osobu. Typicky <b>ius sanguinis</b> po rodičích, osvojení nebo v některých státech sňatek.',
@@ -113,7 +113,11 @@ U.exams.push({ id: 'x2', t: 'Dvě otevřené otázky: varianta 1', src: 'vlastn�
   q: ['Porovnejte většinový a poměrný volební systém: jak se rozdělují mandáty, jaké mají výhody a nevýhody a kde se v ČR používají.', 'Co je územní samospráva? Vysvětlete rozdíl mezi samostatnou a přenesenou působností obce a ke každé uveďte dva příklady.'],
   s: ['Většinový: v jednomandátovém obvodu vyhrává kandidát s většinou (relativní nebo absolutní). Vytváří stabilní vlády a vazbu na voliče, ale hodně hlasů propadne. V ČR Senát a prezident, dvoukolově. Poměrný: mandáty podle podílu hlasů ve vícemandátových obvodech. Lépe odráží názory voličů, ale vede ke koalicím a tříštění, proto uzavírací klauzule. V ČR Sněmovna, kraje a obce.',
     'Právo územního společenství občanů spravovat vlastní záležitosti (čl. 8 a 100 Ústavy). Samostatná působnost: vlastní věci, vydává obecně závazné vyhlášky, stát hlídá jen zákonnost. Příklady: prodej obecního pozemku, zřízení školky. Přenesená: státní správa svěřená zákonem, vydává nařízení obce. Příklady: vydávání občanských průkazů, projednávání přestupků.'] });
-U.planOrder.push('x2', 'x3');
+// skripta (studium/skripta.js): pořadí podle nich, délka úkolu podle délky kapitoly, vlastní cvičné zkoušky
+U.exams.push(...(window.UVP_ZK || []));
+U.planOrder = ["u1", "u2", "u3", "u4", "u5", "u37", "u6", "u7", "u8", "u9", "u10", "u11", "u12", "u13", "u14", "ru1", "u16", "u15", "u17", "u18", "u19", "u20", "u21", "u22", "u23", "u24", "u25", "u26", "ru2", "u27", "u28", "u29", "u31", "u30", "u32", "u33", "u34", "u35", "u36", "ru3", "tah", "x2", "x3", "z2", "z3", "z4", "z5"];
+Object.entries({u1: 25, u2: 20, u3: 25, u4: 25, u5: 25, u6: 25, u7: 20, u8: 25, u9: 20, u10: 20, u11: 20, u12: 25, u13: 20, u14: 20, u16: 25, u15: 25, u17: 20, u18: 20, u19: 20, u20: 20, u21: 25, u22: 25, u23: 20, u24: 20, u25: 25, u26: 25, u27: 25, u28: 20, u29: 20, u31: 20, u30: 20, u32: 20, u33: 20, u34: 20, u35: 25, u36: 25}).forEach(([k, m]) => { get(U, k).min = m; });
+U.extra.tah = { k: 'r', t: 'Tahák: dvojice, čísla, články, letopočty', p: 'skripta', min: 25, task: 'Projdi tahák. Odpovědi jsou zakryté: řekni si je a teprve pak odkryj.', go: '#skripta/uvp/tahak' };
 
 /* ===== Soukromé právo 1 ===== */
 const O = window.SUBJ_OSP; O.ai = false; O.name = 'Soukromé právo 1 (MOSP1)'; O.short = 'Soukromko';
