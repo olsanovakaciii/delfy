@@ -10,55 +10,9 @@ const get = (S, id) => S.chapters.flatMap(c => c.items).find(x => x.id === id);
 
 /* ===== Teorie práva 1 ===== */
 const TP = window.SUBJ_TP; TP.ai = false;
-TP.note = 'Kapitoly 1–2 jsou doplněné podle tvých přednášek a seminářů. Ke kapitolám 3–10 ve složce žádné zápisky nemáš, tam je jen můj výtah podle sylabu: ověř si je v učebnici (Osina).';
-add(TP, 'c1', 't1a', { id: 't1c', t: 'Pět pohledů na právo a tři přístupy k němu', p: 'přednáška 1', min: 15,
-  task: 'Nakresli si uprostřed slovo PRÁVO a kolem něj pět stránek, ze kterých se na něj dá dívat.',
-  ex: ['Právo má víc stránek: <b>normativní</b> (systém norem), <b>sociální</b> (skutečné právní vztahy), <b>hodnotovou</b>, <b>psychickou</b> (právní vědomí lidí) a <b>politickou</b> (nástroj moci).',
-    'Od ostatních pravidel se právo liší <b>obecnou závazností</b>, <b>zvláštní formou</b>, tím, že je zveřejněné, a možností <b>státního donucení</b>.',
-    'Přirozenoprávní přístup je <b>dualistický</b>: nad platným právem stojí ještě vyšší, neměnné právo. Pozitivismus je <b>monistický</b>: právem je jen to, co vytvořil stát.',
-    '<b>Sociologický přístup</b> zkoumá, jak právo skutečně funguje mezi lidmi: ne „law in books“, ale <b>„law in action“</b>.'],
-  q: [['Vyjmenuj pět stránek práva.', 'Normativní, sociální, hodnotová, psychická a politická (někdy se přidává ekonomická).'],
-    ['Čím se právo liší od jiných normativních systémů?', 'Obecnou závazností, zvláštní formou, zveřejněním a možností státního donucení.'],
-    ['Proč je přirozenoprávní přístup dualistický a pozitivismus monistický?', 'Přirozenoprávní přístup uznává dvě práva: přirozené a nad ním měřené pozitivní. Pozitivismus uznává jen jedno, a to právo vytvořené státem.'],
-    ['Co znamená „law in action“?', 'Právo tak, jak skutečně působí ve společnosti, ne jen jak je napsané v zákonech. Tím se zabývá sociologický přístup.']] });
-add(TP, 'c1', 't1b', { id: 't1d', t: 'Objektivní × subjektivní, heteronomní × autonomní právo', p: 'přednáška 1, seminář 1', min: 15,
-  task: 'Ke každému ze čtyř pojmů napiš jeden vlastní příklad.',
-  ex: ['<b>Objektivní právo</b> = právní řád: soubor norem platných k určitému datu. Je to otevřený systém, který se mění.',
-    '<b>Subjektivní právo</b> = oprávnění konkrétního člověka, jeho nárok (třeba na zaplacení dluhu). Protějškem je <b>subjektivní povinnost</b>.',
-    '<b>Heteronomní právo</b>: pravidla tvoří někdo jiný než adresát a platí vůči všem (zákon).',
-    '<b>Autonomní právo</b>: pravidla si tvoří sami adresáti (smlouva, stanovy). Musí být v souladu s heteronomním právem.'],
-  q: [['Zařaď: občanský zákoník, právo na vzdělání, petiční právo, Ústava ČR.', 'Objektivní právo: občanský zákoník a Ústava ČR. Subjektivní právo: právo na vzdělání a petiční právo.'],
-    ['Jaký je rozdíl mezi heteronomním a autonomním právem?', 'U heteronomního je tvůrce odlišný od adresáta (zákon). U autonomního si pravidla tvoří sami adresáti (smlouva, stanovy) a nesmí odporovat heteronomnímu právu.'],
-    ['Uveď příklad subjektivní povinnosti.', 'Například povinnost zaplatit kupní cenu, platit daně nebo vrátit půjčku.']] });
-add(TP, 'c1', 't1d', { id: 't1e', t: 'Veřejné × soukromé, hmotné × procesní právo', p: 'přednáška 1, seminář 1', min: 15,
-  task: 'Rozděl papír na dvě půlky, veřejné a soukromé, a zařaď do nich pět odvětví každého.',
-  ex: ['<b>Veřejné právo</b>: chrání veřejný zájem, stát je v nadřazeném postavení. Patří sem ústavní, správní, trestní, finanční a procesní právo.',
-    '<b>Soukromé právo</b>: soukromé zájmy, <b>rovnost účastníků</b>, dohoda. Patří sem občanské, obchodní, rodinné, pracovní a autorské právo.',
-    'Hranice není ostrá, obě části se prolínají. I stát může v soukromém vztahu vystupovat jako rovný účastník.',
-    '<b>Hmotné právo</b> říká, co smím, musím a nesmím. <b>Procesní právo</b> stanoví postup, kterým se práva domáhám (občanský soudní řád, trestní řád, správní řád).'],
-  q: [['Podle čeho poznáš veřejnoprávní vztah?', 'Je v něm veřejný zájem a nositel veřejné moci v nadřazeném postavení, který může jednostranně rozhodnout o právech a povinnostech.'],
-    ['Zařaď: trestní zákoník, trestní řád, občanský zákoník, správní řád.', 'Hmotné: trestní zákoník a občanský zákoník. Procesní: trestní řád a správní řád.'],
-    ['Je smluvní pokuta sankce soukromoprávní, nebo veřejnoprávní? A pokuta za přestupek?', 'Smluvní pokuta je soukromoprávní, protože vychází z dohody stran. Pokuta za přestupek je veřejnoprávní.']] });
-add(TP, 'c1', 't1e', { id: 't1f', t: 'Vnitrostátní, mezinárodní a evropské právo; církevní × konfesní', p: 'přednáška 1', min: 15,
-  task: 'Řekni si nahlas, kdo to které právo tvoří a kdo ho může vynutit.',
-  ex: ['<b>Vnitrostátní právo</b> vynucuje stát. <b>Mezinárodní právo veřejné</b> upravuje vztahy mezi státy, hlavně smlouvami, a jeho vynucení závisí na vůli států.',
-    '<b>Mezinárodní právo soukromé</b> (kolizní) je přes svůj název součást vnitrostátního práva: určuje, který právní řád se použije u vztahu s cizím prvkem.',
-    '<b>Evropské právo</b> má <b>nadnárodní povahu</b>: je bezprostředně závazné, přímo použitelné a má <b>přednost</b> před vnitrostátním právem.',
-    '<b>Církevní právo</b> jsou vnitřní pravidla církve (např. kanonické právo). <b>Konfesní právo</b> tvoří stát a upravuje v něm svůj vztah k církvím.'],
-  q: [['Jaký je rozdíl mezi mezinárodním právem veřejným a soukromým?', 'Veřejné upravuje vztahy mezi státy. Soukromé určuje, kterým právním řádem se řídí soukromý vztah s cizím prvkem, například manželství s cizincem.'],
-    ['Čím je zvláštní evropské právo?', 'Je nadnárodní: bezprostředně závazné, přímo použitelné a má přednost před vnitrostátním právem členských států.'],
-    ['Církevní, nebo konfesní právo: zákon o církvích a náboženských společnostech?', 'Konfesní. Vydal ho stát a upravuje jím svůj vztah k církvím.']] });
-add(TP, 'c2', 't2b', { id: 't2c', t: 'Platnost a účinnost předpisu, normativní × individuální akt', p: 'semináře 2 a 3', min: 15,
-  task: 'Vymysli si datum vyhlášení zákona a spočítej, kdy začne být účinný, když to v něm není napsané.',
-  ex: ['<b>Platnost</b> začíná vyhlášením ve sbírce: předpis je součástí právního řádu. <b>Účinnost</b> znamená, že se podle něj už musíme řídit.',
-    'Když předpis účinnost nestanoví, začíná <b>patnáctým dnem</b> následujícím po dni vyhlášení. Doba mezi platností a účinností je <b>legisvakance</b>.',
-    'Předpis pozbývá platnosti hlavně <b>derogací</b>, tedy zrušením předpisem stejné nebo vyšší právní síly. Tím, že se nepoužívá, nezaniká.',
-    'Účinnost nastavená před vyhlášením je <b>zpětná (retroaktivní)</b> a odporuje <b>právní jistotě</b>.',
-    '<b>Normativní akt</b> platí pro neurčitý okruh lidí (vyhláška), <b>individuální akt</b> pro konkrétní osobu a věc (pokuta, vydání pasu).'],
-  q: [['Jaký je rozdíl mezi platností a účinností?', 'Platný předpis je vyhlášený a je součástí právního řádu. Účinný předpis je ten, podle kterého už se musíme chovat.'],
-    ['Zákon byl vyhlášen 14. června a účinnost nestanoví. Od kdy je účinný?', 'Od 29. června, počátkem patnáctého dne následujícího po dni vyhlášení.'],
-    ['Zanikne zákon tím, že se dlouho nepoužívá?', 'Ne. Zaniká zrušením (derogací), uplynutím doby, na kterou byl vydán, nebo zánikem státu bez recepce.'],
-    ['Je udělení pokuty řidiči normativní, nebo individuální akt?', 'Individuální: týká se konkrétního člověka a konkrétního skutku.']] });
+Object.assign(TP, window.TP_SKR); // 27 lekcí a cvičné testy, texty ve skripta-tp.json
+TP.note = 'Učíš se podle svého studijního materiálu: 27 krátkých lekcí, tahák a testy po 10 otázkách. Texty jsou zkrácené, podrobnosti najdeš ve svém PDF.';
+TP.extra.tah = { k: 'r', t: 'Tahák: vyjmenuj čtyři, dvojice, latina', p: 'skripta', min: 25, task: 'Projdi tahák. Odpovědi jsou zakryté: řekni si je a teprve pak odkryj.', go: '#skripta/tp/tahak' };
 
 /* ===== Úvod do veřejného práva ===== */
 const U = window.SUBJ_UVP; U.ai = false;
@@ -153,7 +107,7 @@ window.PRIPADY = [
  { id: 'sp8', s: 'osp', t: 'Vdova v sedmnácti', p: 'Lucie se se souhlasem soudu vdala v sedmnácti a tím nabyla plné svéprávnosti. Po třech měsících manžel zemře. Lucii je pořád sedmnáct.', q: 'Je dál plně svéprávná?', o: ['Ano, zánikem manželství se svéprávnost neztrácí', 'Ne, svéprávnost skončila s manželstvím', 'Ne, vrátí se pod rodičovskou odpovědnost', 'Ano, ale jen když to potvrdí soud'], v: 'Svéprávnost nabytá uzavřením manželství se neztrácí jeho zánikem, ani kdyby bylo prohlášeno za neplatné.', par: '§ 30 odst. 2 OZ' },
  { id: 'sp9', s: 'osp', t: 'Podepsal, ale nečetl', p: 'Dospělý Tomáš podepíše smlouvu a pak tvrdí, že neplatí, protože obyčejný člověk takovým věcem nerozumí. Text byl krátký a jasný.', q: 'Jak se na Tomáše dívá zákon?', o: ['Jako na člověka s průměrným rozumem a běžnou opatrností', 'Jako na slabší stranu, která smlouvou není vázaná', 'Podle toho, co o svých znalostech sám prohlásí', 'Jako na osobu s omezenou svéprávností'], v: 'O každé svéprávné osobě se má za to, že má rozum průměrného člověka a umí ho používat s běžnou péčí a opatrností.', par: '§ 4 OZ' },
 
- { id: 'tp1', s: 'tp', t: 'Zákon bez data', p: 'Zákon vyjde ve Sbírce zákonů 3. března. O účinnosti v něm není ani slovo.', q: 'Od kdy se podle něj musíme řídit?', o: ['Od 18. března', 'Od 3. března', 'Od 1. dubna', 'Od 1. ledna příštího roku'], v: 'Není-li účinnost stanovená, začíná patnáctým dnem následujícím po dni vyhlášení. Platný je zákon už od 3. března.', par: 'platnost × účinnost' },
+ { id: 'tp1', s: 'tp', t: 'Zákon bez data', p: 'Zákon vyjde ve Sbírce zákonů 3. března. O účinnosti v něm není ani slovo.', q: 'Od kdy se podle něj musíme řídit?', o: ['Od 1. července', 'Od 18. března', 'Od 3. března', 'Od 1. ledna příštího roku'], v: 'Není-li účinnost stanovená, začíná k nejbližšímu 1. lednu nebo 1. červenci. Patnáctý den po vyhlášení platil jen do konce roku 2019. Platný je zákon už od 3. března.', par: 'platnost × účinnost' },
  { id: 'tp2', s: 'tp', t: 'Vyhláška proti zákonu', p: 'Vyhláška ministerstva ukládá poplatek, který zákon vůbec nezná. Soudce podle ní má rozhodnout.', q: 'Co soudce udělá?', o: ['Vyhlášku nepoužije, protože odporuje zákonu', 'Použije ji, dokud ji ministerstvo nezruší', 'Sám ji zruší s účinky pro všechny', 'Použije ji, je novější než zákon'], v: 'Soudce je vázán zákonem a u jiných předpisů smí posoudit, zda jsou s ním v souladu. Rozpornou vyhlášku v dané věci nepoužije. Zrušit ji může až Ústavní soud.', par: 'čl. 95 odst. 1 Ústavy' },
  { id: 'tp3', s: 'tp', t: 'Nový obecný, starý zvláštní', p: 'Starší zákon má zvláštní pravidlo pro lékaře. Novější zákon upravuje stejnou věc obecně pro všechny a o lékařích mlčí.', q: 'Co platí pro lékaře?', o: ['Starší zvláštní pravidlo', 'Novější obecné pravidlo', 'Žádné, protože se navzájem ruší', 'To, které je pro lékaře výhodnější'], v: 'Zvláštní pravidlo má přednost před obecným a pozdější obecný zákon dřívější zvláštní zpravidla neruší: lex posterior generalis non derogat legi priori speciali.', par: 'lex specialis' },
  { id: 'tp4', s: 'tp', t: 'Podobné, ale nenapsané', p: 'Muž udělá něco škodlivého, co žádný trestný čin přesně nepopisuje. Státní zástupce navrhne použít podobný paragraf.', q: 'Je to možné?', o: ['Ne, analogie k tíži pachatele je v trestním právu zakázaná', 'Ano, mezery v zákoně se analogií vyplňují vždy', 'Ano, pokud s tím souhlasí soud', 'Ne, protože analogie v českém právu neexistuje'], v: 'Bez zákona není trestný čin: nullum crimen sine lege. V soukromém právu se naopak analogie běžně používá.', par: 'čl. 39 Listiny' },

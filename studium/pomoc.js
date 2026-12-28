@@ -86,7 +86,7 @@ window.Pom = (() => {
   const step = (s, n) => { const L = Skr.pics(s).filter(p => p.n === n); const p = L.sort((a, b) => b.b.length - a.b.length)[0]; return p ? { t: 'pop', pic: PIC(s, p), n } : null; };
   async function viewPic(sid, f) {
     if (sid === 'moje') return f === 'nove' ? editor() : f ? own(f) : picHub();
-    const s = A.subj(sid); if (!s || !window.Skr || !Skr.has(s)) return picHub();
+    const s = A.subj(sid); if (!s || !window.Skr || s.id !== 'uvp') return picHub();
     const h = location.hash; if (!Skr.ready(s)) { A.app.innerHTML = '<p class="mute">Načítám schémata…</p>'; try { await Skr.load(s.id); } catch (e) { return fail(); } if (location.hash !== h) return; }
     const L = Skr.pics(s), p = L.find(x => x.f === f);
     if (!p) return picList(s, L);
@@ -94,7 +94,7 @@ window.Pom = (() => {
     const draw = () => {
       A.app.innerHTML = `<div class="les skw">${A.crumbs([['Popisování', '#popis'], [s.short || s.name, '#popis/' + s.id], ['Okruh ' + p.n]])}<h1>${A.esc(p.t)}</h1>${board(X)}
        ${X.k.length === p.b.length ? `<div class="row"><a class="btn p" id="ppN" href="#popis/${s.id}/${nx.f}">Další obrázek</a><button class="btn" id="ppA">Znovu</button><a class="btn" href="#skripta/${s.id}/${p.n}">Přečíst okruh ${p.n}</a></div>` : ''}</div>`;
-      bindBoard(X, () => { draw(); if (X.k.length === p.b.length) { D[s.id + ':' + p.f] = [p.b.length - new Set(X.bad).size, p.b.length]; A.stamp(1); A.save(); } }, (ok, w) => log(s.id, 'u' + p.n, ok ? 1 : 0, 'Schéma: ' + w));
+      bindBoard(X, () => { draw(); if (X.k.length === p.b.length) { D[s.id + ':' + p.f] = [p.b.length - new Set(X.bad).size, p.b.length]; A.stamp(1); A.save(); } }, (ok, w) => log(s.id, Skr.iid(s, p.n), ok ? 1 : 0, 'Schéma: ' + w));
       if ($('ppA')) $('ppA').onclick = () => { delete X.o; X.k = []; X.a = null; X.bad = []; X.e = 0; X.msg = ''; draw(); };
     };
     draw();
@@ -113,7 +113,7 @@ window.Pom = (() => {
   async function picHub() {
     const h = location.hash; let O = []; try { O = await dbDo('readonly', o => o.getAll()); } catch (e) {}
     if (location.hash !== h) return;
-    const S = A.subjects().filter(s => window.Skr && Skr.has(s));
+    const S = A.subjects().filter(s => window.Skr && s.id === 'uvp');
     A.app.innerHTML = `${A.crumbs([['Hry', '#hry'], ['Popisování obrázků']])}<h1>Popisování obrázků</h1><p class="sub">Doplňuješ popisky na správná místa ve schématu nebo v obrázku.</p>
      <div class="grid">${S.map(s => `<a class="card tab tile" style="--c:${A.col(s)}" href="#popis/${s.id}"><h2>${A.esc(s.name)}</h2><p class="mute" style="margin:0">Schémata ze skript po okruzích</p></a>`).join('')}</div>
      <div class="card" style="margin-top:16px"><h2>Moje obrázky</h2>${O.length ? `<ul class="list">${O.sort((a, b) => b.at - a.at).map(o => `<li><a href="#popis/moje/${o.id}"><b>${A.esc(o.t)}</b> <span class="mute">${o.b.length} ${o.b.length < 5 ? 'popisky' : 'popisků'}</span></a><button class="btn s" data-odel="${o.id}" aria-label="Smazat ${A.esc(o.t)}">Smazat</button></li>`).join('')}</ul>` : '<p class="mute" style="margin-top:0">Nahraj mapu, schéma z přednášky nebo fotku tabule a označ v ní, co se chceš naučit.</p>'}
@@ -169,7 +169,7 @@ window.Pom = (() => {
   /* kde právě je: předmět, úkol, okruh */
   function here() {
     const [r, a, b] = decodeURIComponent(location.hash.slice(1)).split('/'), s = a && A.subj(a); if (!s) return {};
-    const id = r === 'skripta' && +b ? 'u' + b : /^(u|uc|trenink|fokus)$/.test(r) ? b : r === 'popis' ? 'u' + (Skr.pics(s).find(p => p.f === b)?.n || '') : '';
+    const id = r === 'skripta' && +b ? Skr.iid(s, b) : /^(u|uc|trenink|fokus)$/.test(r) ? b : r === 'popis' ? Skr.iid(s, Skr.pics(s).find(p => p.f === b)?.n || '') : '';
     return { r, s, it: id && A.items(s)[id] };
   }
   function buddy() {
@@ -179,6 +179,7 @@ window.Pom = (() => {
       el = document.createElement('div'); el.id = 'apoB';
       el.innerHTML = `<div class="apP" id="apP" role="dialog" aria-label="Apollo, parťák na učení" hidden></div><div class="apS" id="apS" role="status"></div><button type="button" class="apI" id="apI" aria-expanded="false" aria-controls="apP" aria-label="Apollo: pomoc při učení">${window.Vzory ? Vzory.apollo() : 'A'}</button>`;
       document.body.append(el); drag(el);
+      document.addEventListener('click', e => { if (!e.target.closest('#apoB') && $('apN') && Date.now() - B.nd > 400) say(''); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && B.open) { toggle(0); $('apI').focus(); } });
     }
     if (B.h !== location.hash) { B.h = location.hash; toggle(0); say(''); }
@@ -194,8 +195,8 @@ window.Pom = (() => {
   }
   const say = t => { const s = $('apS'); if (s) { s.innerHTML = t || ''; s.hidden = !t; } };
   function nudge() {
-    if (!$('apoB') || B.nh === location.hash || B.open) return; B.nh = location.hash;
-    say('Nevadí, zrovna tohle se plete. <button type="button" class="alink" id="apN">Vysvětlit jednodušeji</button>'); $('apN').onclick = () => { toggle(1); jednoduse(); };
+    if (!$('apoB') || B.nh === location.hash || B.open) return; B.nh = location.hash; B.nd = Date.now();
+    say('Nevadí, zrovna tohle se plete. <button type="button" class="alink" id="apN">Vysvětlit jednodušeji</button>'); $('apN').onclick = () => { toggle(1); jednoduse(); }; clearTimeout(B.nt); B.nt = setTimeout(() => say(''), 7000);
   }
   function toggle(v) { B.open = v ? 1 : 0; const p = $('apP'); if (!p) return; p.hidden = !v; $('apI').setAttribute('aria-expanded', !!v); if (v) { say(''); menu(); } }
   const panel = (h, b, back = 1) => { $('apP').innerHTML = `<div class="aph"><b>${h}</b><button type="button" class="apx" id="apX" aria-label="Zavřít">×</button></div><div class="apb">${b}</div>${back ? '<button type="button" class="alink" id="apBk">← Zpátky</button>' : ''}`; $('apX').onclick = () => { toggle(0); $('apI').focus(); }; if ($('apBk')) $('apBk').onclick = menu; $('apP').scrollTop = 0; };
@@ -230,11 +231,11 @@ window.Pom = (() => {
   }
   function pojem() {
     panel('Co znamená…', '<input class="f" id="apQ" type="search" placeholder="Napiš pojem" aria-label="Pojem" style="width:100%" autocomplete="off"><div id="apR" role="status"></div>');
-    const D = A.dict(); $('apQ').focus({ preventScroll: true });
+    const D = A.dict(), SK = A.subjects().filter(s => Skr.has(s)); $('apQ').focus({ preventScroll: true });
     $('apQ').oninput = () => { const q = A.flat($('apQ').value.trim()); if (q.length < 2) { $('apR').innerHTML = ''; return; }
-      const L = D.filter(x => A.flat(x.a).includes(q)).sort((a, b) => (!A.flat(a.a).startsWith(q)) - (!A.flat(b.a).startsWith(q)) || a.a.length - b.a.length).slice(0, 4), sk = !L.length || L.length < 2 ? Skr.find(A.subj('uvp'), q).slice(0, 2) : [];
-      $('apR').innerHTML = L.map(x => `<p><b>${A.esc(x.a)}</b><br>${A.esc(x.b)}</p>`).join('') + sk.map(x => `<p><a href="#skripta/uvp/${x.n}">${A.esc(x.t)} (okruh ${x.n})</a><br>${A.esc(x.l)}</p>`).join('') || '<p>Tohle slovo tu nemám. Zkus kratší tvar.</p>'; };
-    if (Skr.has(A.subj('uvp') || { id: '' })) Skr.load('uvp').catch(() => {});
+      const L = D.filter(x => A.flat(x.a).includes(q)).sort((a, b) => (!A.flat(a.a).startsWith(q)) - (!A.flat(b.a).startsWith(q)) || a.a.length - b.a.length).slice(0, 4), sk = !L.length || L.length < 2 ? SK.flatMap(s => Skr.find(s, q).slice(0, 2).map(x => ({ ...x, sid: s.id }))) : [];
+      $('apR').innerHTML = L.map(x => `<p><b>${A.esc(x.a)}</b><br>${A.esc(x.b)}</p>`).join('') + sk.map(x => `<p><a href="#skripta/${x.sid}/${x.n}">${A.esc(x.t)} (okruh ${x.n})</a><br>${A.esc(x.l)}</p>`).join('') || '<p>Tohle slovo tu nemám. Zkus kratší tvar.</p>'; };
+    SK.forEach(s => Skr.load(s.id).catch(() => {}));
   }
   document.addEventListener('change', e => { if (e.target.dataset?.set === 'bud') setTimeout(buddy); });
   return { init: a => { A = a; }, log, list, viewWeak: a => { MORE = 0; viewWeak(a); }, trainSteps, viewPic, board, bindBoard, step, buddy };

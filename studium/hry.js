@@ -21,7 +21,7 @@ window.Hry = (() => {
     const pn = cases(s).length; if (pn) L.unshift(['pripady', '⚖️ Příklady ze života', `${pn} krátkých příběhů – rozhodni, jak to dopadne · vyřešeno ${cases(s).filter(x => A.P.prip?.[x.id]).length}`]);
     if (topics(s).length) L.splice(pn ? 1 : 0, 0, ['ustni', '🎤 Ústní zkoušení', 'vylosuj si otázku, připrav se a mluv nahlas']);
     if ((s.chapters || []).some(c => c.cards?.length)) L.push(['karticky', 'Kartičky', 'otoč, řekni, označ jestli umíš']);
-    if (window.Skr && Skr.has(s)) L.push(['popis', 'Popisování schémat', 'vrať zakryté popisky na správné místo']);
+    if (s.id === 'uvp') L.push(['popis', 'Popisování schémat', 'vrať zakryté popisky na správné místo']);
     if (mn) L.push(['spoj', 'Spojovačky', `${mn} kapitol – spoj pojem s vysvětlením`]);
     if (s.exams?.length) L.push(['zk', 'Cvičné ' + (s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'), `${s.exams.length}× nanečisto s časomírou`]);
     if (M) {
@@ -310,7 +310,7 @@ window.Hry = (() => {
     if ($('go')) $('go').onclick = () => A.timerStart(min, x.t);
     if ($('sol')) $('sol').onclick = () => { EX.phase = 1; zk(s, id); };
     A.app.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => { const [i, v] = b.dataset.mk.split('|'); EX.marks[i] = +v; zk(s, id); });
-    if ($('fin')) $('fin').onclick = () => { if (window.Pom) x.q.forEach((q, i) => { const m = (x.s?.[i] || '').match(/\(okruh (\d+)\)/); if (m && EX.marks[i] != null) Pom.log(s.id, 'u' + m[1], EX.marks[i], 'Cvičná zkouška: ' + q); }); R[k] = { ok, n: x.q.length, d: new Date().toISOString().slice(0, 10) }; A.save(); EX = null; A.end('zk', { ok, n: x.q.length }, true); location.hash = '#h/' + s.id + '/zk'; };
+    if ($('fin')) $('fin').onclick = () => { if (window.Pom) x.q.forEach((q, i) => { const m = (x.s?.[i] || '').match(/\(okruh (\d+)\)/); if (m && EX.marks[i] != null) Pom.log(s.id, Skr.iid(s, m[1]), EX.marks[i], 'Cvičná zkouška: ' + q); }); R[k] = { ok, n: x.q.length, d: new Date().toISOString().slice(0, 10) }; A.save(); EX = null; A.end('zk', { ok, n: x.q.length }, true); location.hash = '#h/' + s.id + '/zk'; };
   }
 
   /* ---------- příklady ze života ---------- */

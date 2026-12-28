@@ -535,7 +535,14 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 /* ---------- směrování ---------- */
 const app = $('app');
 const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+/* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
+function moveTp() {
+  if (P.tpk) return; const M = { t1a: 1, t1c: 2, t1d: 3, t1e: 4, t1f: 5, t2a: 6, t2b: 8, t3b: 9, t3c: 10, t4a: 13, t5b: 18, t6b: 21, t7a: 22, t8a: 23, t10a: 24, t9a: 25 }; let n = 0;
+  Object.entries(M).forEach(([o, k]) => { const v = P.done['tp:' + o]; if (v && !P.done['tp:k' + k]) { P.done['tp:k' + k] = v; n++; } });
+  if (n || Object.keys(P.done).length) P.tpk = 1;
+}
 function render() {
+  moveTp();
   const h = decodeURIComponent(location.hash.slice(1)) || 'domu';
   const [r, a, b] = h.split('/');
   if (!P.me && r !== 'vitej') { location.replace('#vitej'); return; }
@@ -801,7 +808,7 @@ function viewSubj(s) {
      <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a>${Pom.list(s.id).length ? `<a class="btn s" href="#slabiny/${s.id}">Slabá místa (${Pom.list(s.id).length})</a>` : ''}</div></div>` : ''}
    ${s.links?.length ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
-  ${window.Skr && Skr.has(s) ? `<div class="card" style="margin-top:16px"><h2>Skripta</h2><p style="margin-top:0">Celý text ke všem 36 okruhům se schématy, hledáním a tahákem.</p><div class="row"><a class="btn p" href="#skripta/${s.id}">Otevřít skripta</a><a class="btn" href="#skripta/${s.id}/tahak">Tahák</a></div></div>` : ''}
+  ${window.Skr && Skr.has(s) ? `<div class="card" style="margin-top:16px"><h2>Skripta</h2><p style="margin-top:0">${s.id === 'uvp' ? 'Celý text ke všem 36 okruhům se schématy, hledáním a tahákem.' : 'Zkrácený text ke všem lekcím s hledáním a tahákem.'}</p><div class="row"><a class="btn p" href="#skripta/${s.id}">Otevřít skripta</a><a class="btn" href="#skripta/${s.id}/tahak">Tahák</a></div></div>` : ''}
   ${chs && progress(s).n ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;

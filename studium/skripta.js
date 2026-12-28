@@ -3,11 +3,11 @@
 // Kapitola: n číslo okruhu, t název, d oddíl, S části s bloky B, kostka, otazka/odpoved/zazni, blank+an = prázdné a hotové schéma, U = roztřiď / seřaď.
 window.Skr = (() => {
   let A; const D = {}, WAIT = {};
-  const HAS = ['uvp'], has = s => HAS.includes(s.id);
+  const HAS = { uvp: 'u', tp: 'k' }, has = s => !!(s && HAS[s.id]), iid = (s, n) => HAS[s.id] + n; // předpona úkolu, ke kterému patří kapitola
   const load = id => D[id] ? Promise.resolve(D[id]) : WAIT[id] || (WAIT[id] = fetch('data/skripta-' + id + '.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => D[id] = d).finally(() => { delete WAIT[id]; }));
   const ch = (s, n) => D[s.id]?.C.find(c => c.n === +n);
-  /* k úkolu u<číslo okruhu> patří kapitola téhož čísla */
-  const forItem = (s, it) => has(s) && /^u\d+$/.test(it?.id || '') && +it.id.slice(1) <= 36 ? +it.id.slice(1) : 0;
+  /* k úkolu <předpona><číslo okruhu> patří kapitola téhož čísla */
+  const forItem = (s, it) => has(s) && new RegExp('^' + HAS[s.id] + '\\d+$').test(it?.id || '') && +it.id.slice(1) <= (s.id === 'uvp' ? 36 : 27) ? +it.id.slice(1) : 0;
   const $ = id => document.getElementById(id);
   const BOX = { pamatuj: 'Zapamatuj si', lidsky: 'Lidsky řečeno', priklad: 'Příklad', pramen: 'Co říká předpis', pozor: 'Pozor', overeno: 'Ověřeno' };
   /* nadpisy rámečků jsou ve skriptech verzálkami → běžné psaní, vlastní jména a zkratky zpátky velké */
@@ -44,18 +44,18 @@ window.Skr = (() => {
     const c = ch(s, a);
     return c ? chapter(s, c) : toc(s);
   }
-  const done = (s, c) => A.isDone(s, 'u' + c.n);
+  const done = (s, c) => A.isDone(s, iid(s, c.n));
   function toc(s) {
     const C = D[s.id].C, G = {}; C.forEach(c => (G[c.d] = G[c.d] || []).push(c));
     const nx = C.find(c => !done(s, c));
     A.app.innerHTML = `${crumbs(s, [['Skripta']])}<h1>Skripta: ${A.esc(s.name)}</h1>
      <p class="sub">${C.length} okruhů, ${C.filter(c => done(s, c)).length} hotových. Každý můžeš jen přečíst, nebo se ho naučit krok za krokem.</p>
-     ${nx ? `<div class="now"><div class="t"><b>${nx.n}. ${A.esc(nx.t)}</b><span>První okruh, který ještě nemáš hotový.</span></div><a class="btn p" href="#uc/${s.id}/u${nx.n}">Učit se</a><a class="btn" href="#skripta/${s.id}/${nx.n}">Jen číst</a></div>` : ''}
+     ${nx ? `<div class="now"><div class="t"><b>${nx.n}. ${A.esc(nx.t)}</b><span>První okruh, který ještě nemáš hotový.</span></div><a class="btn p" href="#uc/${s.id}/${iid(s, nx.n)}">Učit se</a><a class="btn" href="#skripta/${s.id}/${nx.n}">Jen číst</a></div>` : ''}
      <div class="row" style="margin-bottom:14px"><a class="btn" href="#skripta/${s.id}/tahak">Tahák: dvojice, čísla, články</a><a class="btn" href="#h/${s.id}/zk">Cvičné zkoušky</a></div>
      <input class="f" id="skQ" type="search" placeholder="Hledat ve skriptech, třeba kontrasignace" aria-label="Hledat ve skriptech" style="width:100%">
      <div id="skR" role="status"></div>
-     <div id="skL">${Object.entries(G).map(([d, L]) => `<div class="card" style="margin-top:14px"><h2>${A.esc(oddil(d))}</h2><ul class="list">${L.map(c => `<li class="${done(s, c) ? 'done' : ''}"><a href="#skripta/${s.id}/${c.n}" style="flex:1"><b>${c.n}. ${A.esc(c.t)}</b>${c.s ? `<br><span class="mute">${A.esc(c.s)}</span>` : ''}</a>${done(s, c) ? '<span class="tag done">✓</span>' : `<a class="btn s nf" href="#uc/${s.id}/u${c.n}" aria-label="Učit se okruh ${c.n}">Učit se</a>`}</li>`).join('')}</ul></div>`).join('')}</div>`;
-    const IX = C.map(c => ({ c, L: c.S.flatMap(x => x.B.flatMap(b => b.k === 'p' ? b.t : b.k === 'box' ? b.P : b.k === 'tab' ? b.R.map(r => r.filter(Boolean).join(' – ')) : [])).map(A.plain) }));
+     <div id="skL">${Object.entries(G).map(([d, L]) => `<div class="card" style="margin-top:14px"><h2>${A.esc(oddil(d))}</h2><ul class="list">${L.map(c => `<li class="${done(s, c) ? 'done' : ''}"><a href="#skripta/${s.id}/${c.n}" style="flex:1"><b>${c.n}. ${A.esc(c.t)}</b>${c.s ? `<br><span class="mute">${A.esc(c.s)}</span>` : ''}</a>${done(s, c) ? '<span class="tag done">✓</span>' : `<a class="btn s nf" href="#uc/${s.id}/${iid(s, c.n)}" aria-label="Učit se okruh ${c.n}">Učit se</a>`}</li>`).join('')}</ul></div>`).join('')}</div>`;
+    const IX = C.map(c => ({ c, L: c.S.flatMap(x => [x.t, ...x.B.flatMap(b => b.k === 'p' ? b.t : b.k === 'box' ? [cap1(b.h || ''), ...b.P] : b.k === 'tab' ? b.R.map(r => r.filter(Boolean).join(' – ')) : [])]).map(A.plain) }));
     $('skQ').oninput = () => {
       const q = A.flat($('skQ').value.trim()), on = q.length > 2; $('skL').hidden = on;
       if (!on) { $('skR').innerHTML = ''; return; }
@@ -65,10 +65,10 @@ window.Skr = (() => {
   }
   const oddil = d => { const [a, b] = d.split('|'); return a + '. ' + b.charAt(0) + b.slice(1).toLowerCase(); };
   function chapter(s, c) {
-    const C = D[s.id].C, i = C.indexOf(c), p = C[i - 1], n = C[i + 1], w = A.P.pis?.[s.id + ':u' + c.n];
+    const C = D[s.id].C, i = C.indexOf(c), p = C[i - 1], n = C[i + 1], w = A.P.pis?.[s.id + ':' + iid(s, c.n)];
     A.app.innerHTML = `<div class="les skw">${crumbs(s, [['Skripta', '#skripta/' + s.id], ['Okruh ' + c.n]])}
      <h1>${c.n}. ${A.esc(c.t)}</h1>${c.s ? `<p class="sub">${A.esc(c.s)}</p>` : ''}
-     <div class="row" style="margin-bottom:16px"><a class="btn p" href="#uc/${s.id}/u${c.n}">Učit se krok za krokem</a>${done(s, c) ? '<span class="tag done">Hotovo ✓</span>' : ''}</div>
+     <div class="row" style="margin-bottom:16px"><a class="btn p" href="#uc/${s.id}/${iid(s, c.n)}">Učit se krok za krokem</a>${done(s, c) ? '<span class="tag done">Hotovo ✓</span>' : ''}</div>
      <div class="skb kost" data-read><b class="skh">V kostce ${A.sayBtn()}</b>${paras(c.kostka)}</div>
      ${c.S.length > 2 ? `<details class="sko"><summary>Co tu najdeš</summary><ul>${c.S.map((x, j) => `<li><button type="button" class="alink" data-sc="${j}">${x.t}</button></li>`).join('')}</ul></details>` : ''}
      ${c.S.map((x, j) => `<section id="sk${j}"><h2>${x.t} ${A.sayBtn('Přečíst část')}</h2>${sec(s, x)}</section>`).join('')}
@@ -137,7 +137,7 @@ window.Skr = (() => {
     c.S.forEach((x, j) => { L.push({ t: 'sk', c, x, n: j + 1, all: c.S.length }); const k = check(c, x, j % 2); if (k) L.push({ t: 'dopln', c: k }); });
     const pp = window.Pom && Pom.step(s, c.n); if (pp) L.push(pp);
     if (c.U) { L.push({ t: 'trid', u: c.U }); if (c.U.so) L.push({ t: 'sera', u: c.U }); }
-    L.push({ t: 'nakr', c });
+    if (c.blank) L.push({ t: 'nakr', c });
     q.slice(0, 3).forEach(i => L.push({ t: 'q', s, it, i }));
     L.push({ t: 'pis', c }, { t: 'kost', c });
     return L;
@@ -197,5 +197,5 @@ window.Skr = (() => {
   }
   const simple = (s, n) => { const c = ch(s, n), B = c.S.flatMap(x => x.B.filter(b => b.k === 'box' && ['lidsky', 'priklad'].includes(b.b))).sort((a, b) => (a.b !== 'lidsky') - (b.b !== 'lidsky')).slice(0, 2); return `<b>Hlavní body</b>${paras(c.kostka.slice(0, 3))}${B.map(b => block(s, b)).join('')}`; };
   const find = (s, q) => (s && D[s.id]?.C || []).flatMap(c => { const l = c.S.flatMap(x => x.B.flatMap(b => b.k === 'p' ? b.t : b.k === 'box' ? b.P : [])).map(A.plain).filter(t => A.flat(t).includes(q)).sort((a, b) => A.flat(a).indexOf(q) - A.flat(b).indexOf(q))[0]; return l ? [{ n: c.n, t: c.t, l: l.replace(/^• /, '').slice(0, 220) }] : []; });
-  return { pics, extra, simple, find, chapter: ch, check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
+  return { iid, pics, extra, simple, find, chapter: ch, check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
 })();
