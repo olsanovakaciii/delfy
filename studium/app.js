@@ -793,19 +793,22 @@ function postup(s) {
   const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
    <ul class="list">
-    ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" id="poC">Zkopírovat zadání videa</button>')}
+    ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
     ${row('p', x.p, `2. Papír, strany ${c.pdf}`, 'Projdi je se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
     ${row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
     ${row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`)}
    </ul>
-   <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label></div>`;
+   <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
+   <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
+    <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
+    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: studijní materiál + ${esc(y.vs)}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
 }
 function bindPostup(s) {
   if (!$('postup')) return; const c = s.chapters.find(x => x.id === $('poS').value);
   $('poS').onchange = e => { PO = e.target.value; rerender(); };
   $('postup').querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const o = poK(s, c); o[b.dataset.po] = o[b.dataset.po] ? 0 : 1; save(); rerender(); });
-  $('poC').onclick = async () => { const t = `Udělej video v češtině jen ke kapitole „${c.t}“, strany ${c.pdf} v dokumentu. Jsem studentka prvního ročníku práv a budu si u videa listovat vytištěným materiálem. Jdi přesně v pořadí dokumentu a vždycky řekni název podkapitoly. Zaměř se na definice, výčty a rozdíly mezi pojmy, ke každému pojmu dej krátký příklad. Drž se jen dokumentu.`;
-    try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } };
+  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = async () => { const t = s.chapters.find(x => x.id === b.dataset.vz).vid;
+    try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } });
 }
 function viewSubj(s) {
   const p = plan(s), t = T();
