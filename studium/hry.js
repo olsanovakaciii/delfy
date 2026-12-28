@@ -70,17 +70,17 @@ window.Hry = (() => {
     (s.chapters || []).forEach(c => c.items.forEach(it => (it.q || []).forEach((q, i) => Array.isArray(q) && q[1] && out.push({ s: s.id, id: it.id, i, q: q[0], a: q[1], c: c.n + '. ' + c.t }))));
     return out;
   }
-  function kviz(s) {
-    const Q = pick(qpool(s), 10); let i = 0, ok = 0, open = false; const miss = [];
+  function kviz(s, ch) {
+    const C1 = ch && (s.chapters || []).find(c => c.id === ch), Q = pick(C1 ? qpool({ ...s, chapters: [C1] }) : qpool(s), 10); let i = 0, ok = 0, open = false; const miss = [];
     const draw = () => {
       if (i >= Q.length) {
         A.app.innerHTML = head(s, 'Kvíz hotový', '') + `<div class="now"><div class="t"><b>${A.g('Věděla jsi', 'Věděl jsi', 'Správně')} ${ok} z ${Q.length}</b><span>${ok >= 8 ? 'Skvělé, tohle umíš.' : ok >= 5 ? 'Dobrý základ. Projdi si, co nevyšlo.' : 'V pohodě – teď víš, na co se podívat.'}</span></div><button class="btn p" id="again">Znovu</button></div>${A.end('kviz', { ok, n: Q.length })}
         ${miss.length ? `<div class="card"><h2>Na tohle se podívej</h2>${miss.map(x => `<div class="q"><b>${nl(x.q)}</b><div class="a">${nl(x.a)}</div><span class="mute">kap. ${A.esc(x.c)}</span></div>`).join('')}</div>` : ''}`;
-        $('again').onclick = () => kviz(s);
+        $('again').onclick = () => kviz(s, ch);
         return;
       }
       const x = Q[i];
-      A.app.innerHTML = head(s, 'Kvíz', 'Odpověz nahlas nebo na papír, pak si odpověď ukaž a poctivě se ohodnoť.') +
+      A.app.innerHTML = head(s, C1 ? 'Kvíz: ' + C1.t : 'Kvíz', 'Odpověz nahlas nebo na papír, pak si odpověď ukaž a poctivě se ohodnoť.') +
         `<div class="card qz"><div class="row" style="justify-content:space-between"><span class="mute">Otázka ${i + 1} z ${Q.length} · kap. ${A.esc(x.c)}</span>${score(ok, i)}</div>
         <p class="qq" data-read>${nl(x.q)}${A.sayBtn()}</p>${open ? `<div class="q" data-read><div class="a" style="margin:0;padding:0;border:0">${nl(x.a)}</div>${A.sayBtn('Přečíst odpověď')}</div>
         <div class="row"><button class="btn" id="no">${A.g('Nevěděla', 'Nevěděl', 'Nevím')}${A.g(' jsem', ' jsem', '')}</button><button class="btn p" id="yes">${A.g('Věděla jsem', 'Věděl jsem', 'Vím')}</button></div>` : '<button class="btn p" id="show">Ukázat odpověď</button>'}</div>`;

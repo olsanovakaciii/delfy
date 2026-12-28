@@ -783,6 +783,30 @@ function viewPlan(only) {
   app.querySelectorAll('[data-volno]').forEach(e => e.onclick = () => { const v = P.volno || (P.volno = {}), k = e.dataset.volno; if (v[k]) delete v[k]; else v[k] = 1; Object.keys(v).forEach(x => { if (x < t) delete v[x]; }); save(); rerender(); toast(v[k] ? 'Máš volno. Úkoly jsou v ostatních dnech.' : 'Den je zpátky v plánu.'); });
   if ($('rzM')) $('rzM').onclick = () => { PLN = 99; rerender(); };
 }
+/* postup po kapitolách pro učení s vytištěným materiálem: video → papír → lekce → kvíz */
+let PO = null;
+const poK = (s, c) => ((P.po = P.po || {})[s.id + '|' + c.id] = P.po[s.id + '|' + c.id] || {});
+function postup(s) {
+  const L = (s.chapters || []).filter(c => c.pdf); if (!L.length || passed(s)) return '';
+  const st = c => P.po?.[s.id + '|' + c.id] || {}, un = c => c.items.filter(i => !isDone(s, i.id));
+  const c = L.find(x => x.id === PO) || L.find(x => un(x).length || !st(x).k) || L[L.length - 1], x = st(c), u = un(c), n = c.items.length;
+  const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
+  return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
+   <ul class="list">
+    ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" id="poC">Zkopírovat zadání videa</button>')}
+    ${row('p', x.p, `2. Papír, strany ${c.pdf}`, 'Projdi je se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
+    ${row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
+    ${row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`)}
+   </ul>
+   <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label></div>`;
+}
+function bindPostup(s) {
+  if (!$('postup')) return; const c = s.chapters.find(x => x.id === $('poS').value);
+  $('poS').onchange = e => { PO = e.target.value; rerender(); };
+  $('postup').querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const o = poK(s, c); o[b.dataset.po] = o[b.dataset.po] ? 0 : 1; save(); rerender(); });
+  $('poC').onclick = async () => { const t = `Udělej video v češtině jen ke kapitole „${c.t}“, strany ${c.pdf} v dokumentu. Jsem studentka prvního ročníku práv a budu si u videa listovat vytištěným materiálem. Jdi přesně v pořadí dokumentu a vždycky řekni název podkapitoly. Zaměř se na definice, výčty a rozdíly mezi pojmy, ke každému pojmu dej krátký příklad. Drž se jen dokumentu.`;
+    try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } };
+}
 function viewSubj(s) {
   const p = plan(s), t = T();
   const chs = (s.chapters || []).map(c => { const d = c.items.filter(i => isDone(s, i.id)).length;
@@ -796,6 +820,7 @@ function viewSubj(s) {
   <h1 style="margin-top:8px">${esc(s.name)}</h1>
   <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + (s.room ? ', ' + esc(s.room) : '') + ' · ' : ''}${countdown(s)}</p>
   ${s.ai && round(s) ? `<p class="hint">Plán je zatím z výtahu podle sylabu.</p>` : s.note ? `<p class="hint">${esc(s.note)}</p>` : s.ai ? `<p class="hint">Tohle je zatím jen výtah k tématům podle sylabu ze STAGu. Plán učení nedělám, dokud mi nepošleš materiály (skripta, prezentace, poznámky). Můžeš si ale procházet témata a hrát.</p>` : ''}
+  ${postup(s)}
   <div class="grid">
    <div class="card"><h2>${passed(s) || rank(s) === 1 ? 'Zkouška' : 'Termín'}</h2>
     ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p><button type="button" class="alink" id="undo">${g('Klikla jsem omylem', 'Klikl jsem omylem', 'Omylem')} – vrátit</button>` : `${rank(s) === 1 ? '<p style="margin-top:0"><b>Jak to dopadlo?</b></p>' : ''}<div class="volba"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>
@@ -812,6 +837,7 @@ function viewSubj(s) {
   ${chs && progress(s).n ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
   ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
+  bindPostup(s);
   if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb); save(); rerender(); };
   if ($('again')) $('again').onclick = () => askRound(s);
   if ($('rdU')) $('rdU').onclick = () => { if (confirm('Vrátit předmět do stavu před novou přípravou? Úkoly odškrtnuté od té doby se ztratí.')) { undoRound(s); rerender(); toast('Vráceno.'); } };

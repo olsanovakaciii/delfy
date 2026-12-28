@@ -12,6 +12,8 @@ const get = (S, id) => S.chapters.flatMap(c => c.items).find(x => x.id === id);
 const TP = window.SUBJ_TP; TP.ai = false;
 Object.assign(TP, window.TP_SKR); // 27 lekcí a cvičné testy, texty ve skripta-tp.json
 TP.note = 'Učíš se podle svého studijního materiálu: 27 krátkých lekcí, tahák a testy po 10 otázkách. Texty jsou zkrácené, podrobnosti najdeš ve svém PDF.';
+/* strany v majitelčině vytištěném materiálu */
+Object.entries({ kA: '6–11', kB: '12–19', kC: '20–27', kD: '28–44', kE: '45–59', kF: '60–74', kG: '75–95' }).forEach(([k, v]) => { const c = TP.chapters.find(x => x.id === k); c.pdf = v; c.p = 'papír str. ' + v; });
 TP.extra.tah = { k: 'r', t: 'Tahák: vyjmenuj čtyři, dvojice, latina', p: 'skripta', min: 25, task: 'Projdi tahák. Odpovědi jsou zakryté: řekni si je a teprve pak odkryj.', go: '#skripta/tp/tahak' };
 
 /* ===== Úvod do veřejného práva ===== */

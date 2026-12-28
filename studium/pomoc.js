@@ -206,7 +206,7 @@ window.Pom = (() => {
       ${it ? '<button class="btn p" data-ap="lid">Vysvětli to jednoduše</button><button class="btn" data-ap="zk">Zkus mě z toho</button>' : '<button class="btn p" data-ap="kde">Nevím, čím začít</button><button class="btn" data-ap="zk">Zkus mě</button>'}
       <button class="btn" data-ap="co">Co znamená…</button><button class="btn" data-ap="ti">Uč se se mnou 10 minut</button>
       <button class="alink" data-ap="hid">Schovat Apolla</button>`, 0);
-    const F = { lid: jednoduse, zk: zkus, kde, co: pojem, ti: () => { const h = here(); toggle(0); A.timerStart(10, h.it?.t || 'Učení s Apollem', 'work', h.it ? { s: h.s.id, id: h.it.id } : undefined); say('Jedeme. Budu tu s tebou.'); setTimeout(() => say(''), 5000); }, hid: () => { (A.P.set = A.P.set || {}).bud = false; A.save(); buddy(); A.toast('Apollo je schovaný. Zpátky ho zapneš v Nastavení.'); } };
+    const F = { lid: jednoduse, zk: zkus, kde, co: pojem, ti: () => { const h = here(); toggle(0); A.timerStart(10, h.it?.t || 'Učení s Apollem', 'work', h.it ? { s: h.s.id, id: h.it.id } : undefined); say('Jedeme. Budu tu s tebou.'); setTimeout(() => say(''), 5000); }, hid: () => { (A.P.set = A.P.set || {}).bud = false; A.save(); buddy(); A.toast('Apollo je schovaný. Zpátky: Vše → Nastavení → Apollo po ruce.'); } };
     $('apP').querySelectorAll('[data-ap]').forEach(b => b.onclick = F[b.dataset.ap]);
   }
   async function jednoduse() {
