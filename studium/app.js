@@ -774,7 +774,7 @@ function viewPlan(only) {
    <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
    <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}">${esc(s.short || s.name)}</a>`).join('')}</div>
    <div class="rzs"><label>Obvykle začínám v <input type="time" class="f" id="rzO" value="${R.od}"></label><label><input type="checkbox" id="rzB" ${R.ob ? 'checked' : ''}> Hodina na oběd</label></div>
-   ${no.length ? `<p class="hint">${no.map(s => esc(s.name)).join(', ')}: vidíš jen termín. K rozpisu úkolů mi chybí materiály.</p>` : ''}
+   ${no.length ? `<p class="hint">${no.map(s => esc(s.name) + ': ' + (s.note ? esc(s.note) : 'vidíš jen termín. K rozpisu úkolů mi chybí materiály.')).join('<br>')}</p>` : ''}
    ${D.slice(0, PLN).map(card).join('')}
    ${D.length > PLN ? `<button class="btn" id="rzM">Ukázat celý plán do ${fmtD(last)}</button>` : ''}`;
   const set = f => { P.rz = Object.assign({}, RZ()); P.rz.d = { ...P.rz.d }; f(P.rz); save(); rerender(); };
@@ -786,28 +786,29 @@ function viewPlan(only) {
 /* postup po kapitolách pro učení s vytištěným materiálem: video → papír → lekce → kvíz */
 let PO = null;
 const poK = (s, c) => ((P.po = P.po || {})[s.id + '|' + c.id] = P.po[s.id + '|' + c.id] || {});
+const postL = s => s.post || (s.chapters || []).filter(c => c.pdf);
 function postup(s) {
-  const L = (s.chapters || []).filter(c => c.pdf); if (!L.length || passed(s)) return '';
+  const L = postL(s); if (!L.length || passed(s)) return '';
   const st = c => P.po?.[s.id + '|' + c.id] || {}, un = c => c.items.filter(i => !isDone(s, i.id));
   const c = L.find(x => x.id === PO) || L.find(x => un(x).length || !st(x).k) || L[L.length - 1], x = st(c), u = un(c), n = c.items.length;
   const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
    <ul class="list">
     ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
-    ${row('p', x.p, `2. Papír, strany ${c.pdf}`, 'Projdi je se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
+    ${row('p', x.p, `2. Papír, ${esc(c.pap || 'strany ' + c.pdf)}`, 'Projdi ho se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
     ${row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
     ${row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`)}
    </ul>
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
     <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
-    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: studijní materiál + ${esc(y.vs)}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
+    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: ${esc(y.vs)}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
 }
 function bindPostup(s) {
-  if (!$('postup')) return; const c = s.chapters.find(x => x.id === $('poS').value);
+  if (!$('postup')) return; const c = postL(s).find(x => x.id === $('poS').value);
   $('poS').onchange = e => { PO = e.target.value; rerender(); };
   $('postup').querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const o = poK(s, c); o[b.dataset.po] = o[b.dataset.po] ? 0 : 1; save(); rerender(); });
-  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = async () => { const t = s.chapters.find(x => x.id === b.dataset.vz).vid;
+  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = async () => { const t = postL(s).find(x => x.id === b.dataset.vz).vid;
     try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } });
 }
 function viewSubj(s) {

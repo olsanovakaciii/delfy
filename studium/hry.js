@@ -71,7 +71,7 @@ window.Hry = (() => {
     return out;
   }
   function kviz(s, ch) {
-    const C1 = ch && (s.chapters || []).find(c => c.id === ch), Q = pick(C1 ? qpool({ ...s, chapters: [C1] }) : qpool(s), 10); let i = 0, ok = 0, open = false; const miss = [];
+    const C1 = ch && (s.post || s.chapters || []).find(c => c.id === ch), Q = pick(C1 ? qpool({ ...s, chapters: [C1] }) : qpool(s), 10); let i = 0, ok = 0, open = false; const miss = [];
     const draw = () => {
       if (i >= Q.length) {
         A.app.innerHTML = head(s, 'Kvíz hotový', '') + `<div class="now"><div class="t"><b>${A.g('Věděla jsi', 'Věděl jsi', 'Správně')} ${ok} z ${Q.length}</b><span>${ok >= 8 ? 'Skvělé, tohle umíš.' : ok >= 5 ? 'Dobrý základ. Projdi si, co nevyšlo.' : 'V pohodě – teď víš, na co se podívat.'}</span></div><button class="btn p" id="again">Znovu</button></div>${A.end('kviz', { ok, n: Q.length })}

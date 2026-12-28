@@ -286,3 +286,4 @@ ol.rz{list-style:none;padding:0;margin:6px 0 10px}ol.rz li{display:flex;gap:14px
 .plc{grid-column:1/-1;order:-1}
 /* bublina nesmí krýt tlačítka: dotyk jí projde, reaguje jen odkaz v ní */
 .apS{pointer-events:none}.apS .alink{pointer-events:auto}@media(max-width:560px){.apS{right:64px;bottom:6px;max-width:calc(100vw - 110px);padding:6px 12px;font-size:14px}.lf .apS{right:auto;left:64px}.tp .apS{top:6px;bottom:auto}}
+#postup .btn{white-space:normal;text-align:left}#postup select{max-width:100%}
