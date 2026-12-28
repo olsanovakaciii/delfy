@@ -41,6 +41,10 @@ function subjects() {
 }
 const subj = id => subjects().find(s => s.id === id);
 const col = s => COL[s.id] || 'var(--own)';
+/* štítek předmětu: barva + krátké jméno, aby bylo v plánu hned vidět, co kam patří */
+const NICK = { tp: 'Teorka', uvp: 'Veřejko', osp: 'Soukromko', uds: 'Úvod', le: 'Legal English', rp: 'Říman', mudn: 'Dějiny' };
+const nick = s => NICK[s.id] || s.short || s.name;
+const tagS = s => `<span class="stg" style="--c:${col(s)}">${esc(nick(s))}</span>`;
 const isOwn = s => P.own.some(o => o.id === s.id);
 const passed = s => (P.passed || (P.passed = {}))[s.id];
 const rank = s => passed(s) ? 2 : s.exam && between(T(), s.exam) < 0 ? 1 : 0;
@@ -268,13 +272,13 @@ function streak() {
 /* denní checklist školy pro plánovač: nejbližší zkouška první, opakování na konec; když je hotovo, co dál */
 function dayList() {
   const t = T(), C = {}; daySched(t, planDays()[t]).rows.forEach(x => { if (x.it && !x.done) C[key(x.s, x.id)] = toH(x.a); });
-  const L = todayList().map(({ s, it }) => ({ c: C[key(s, it.id)] || '', k: key(s, it.id), t: it.t, s: s.short || s.name, d: s.exam ? between(t, s.exam) : null, min: it.min || 10, done: isDone(s, it.id), h: '#studium' + learn({ s, it }).replace('#', '/') }));
+  const L = todayList().map(({ s, it }) => ({ c: C[key(s, it.id)] || '', k: key(s, it.id), id: s.id, t: it.t, s: s.short || s.name, d: s.exam ? between(t, s.exam) : null, min: it.min || 10, done: isDone(s, it.id), h: '#studium' + learn({ s, it }).replace('#', '/') }));
   const n = Math.min(10, dueList().length);
   if (n || P.opk === t) L.push({ k: '', t: n ? 'Zopakovat ' + n + ' ' + otaz(n) : 'Opakování', s: 'Všechny předměty', d: null, min: Math.max(1, Math.ceil(n / 2)), done: !n, h: '#studium/opak' });
   const go = [];
   if (L.length && L.every(x => x.done)) subjects().filter(s => planned(s) && !passed(s)).sort((a, b) => (a.exam || '9').localeCompare(b.exam || '9')).forEach(s => {
     const D = plan(s).days, d = Object.keys(D).filter(x => x > t).sort().find(x => D[x].some(id => !isDone(s, id))), id = d && D[d].find(x => !isDone(s, x)), it = id && items(s)[id];
-    if (it && go.length < 2) go.push({ t: it.t, s: s.short || s.name, min: it.min || 10, h: '#studium' + learn({ s, it }).replace('#', '/') });
+    if (it && go.length < 2) go.push({ id: s.id, t: it.t, s: s.short || s.name, min: it.min || 10, h: '#studium' + learn({ s, it }).replace('#', '/') });
   });
   return { d: t, L, go };
 }
@@ -291,9 +295,9 @@ function summary() {
       x.n += left.length; x.min += left.reduce((a, id) => a + (M[id]?.min || 0), 0);
     });
   });
-  todayList().forEach(({ s, it }) => today.push({ t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
-  const nb = nextBit(), nx = nb && { t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
-  const rz = {}, PD = planDays(); Object.keys(PD).filter(d => d >= t && between(t, d) <= 21).forEach(d => { rz[d] = daySched(d, PD[d]).rows.filter(x => x.it && !x.done).map(x => [toH(x.a) + '–' + toH(x.b), x.it.t, x.s.short || x.s.name]); });
+  todayList().forEach(({ s, it }) => today.push({ id: s.id, t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
+  const nb = nextBit(), nx = nb && { id: nb.s.id, t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
+  const rz = {}, PD = planDays(); Object.keys(PD).filter(d => d >= t && between(t, d) <= 21).forEach(d => { rz[d] = daySched(d, PD[d]).rows.filter(x => x.it && !x.done).map(x => [toH(x.a) + '–' + toH(x.b), x.it.t, nick(x.s), x.s.id]); });
   return { sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now(), rz };
 }
 
@@ -534,7 +538,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 /* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
 function moveTp() {
   if (P.tpk) return; const M = { t1a: 1, t1c: 2, t1d: 3, t1e: 4, t1f: 5, t2a: 6, t2b: 8, t3b: 9, t3c: 10, t4a: 13, t5b: 18, t6b: 21, t7a: 22, t8a: 23, t10a: 24, t9a: 25 }; let n = 0;
@@ -558,6 +562,7 @@ function render() {
   else if (r === 'opak') viewRepeat(a);
   else if (r === 'slovnik') viewDict();
   else if (r === 'plan') viewPlan(subj(a));
+  else if (r === 'videa') viewVyr();
   else if (r === 'slabiny') Pom.viewWeak(a);
   else if (r === 'trenink') viewTrain(a, b);
   else if (r === 'popis') Pom.viewPic(a, b);
@@ -754,15 +759,15 @@ const dayName = d => d === T() ? 'Dnes' : d === addD(T(), 1) ? 'Zítra' : parse(
 const hodin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
 function schedRows(d, L, only) {
   return daySched(d, L).rows.filter(x => !only || !x.pauza && (x.ex || x.s).id === only.id).map(x =>
-    x.ex ? `<li class="rzx"><time>${x.a ? toH(x.a) : ''}</time><span><b>${esc(cap(x.ex.kind || 'zkouška'))}: ${esc(x.ex.name)}</b>${x.ex.room ? `<br><span class="mute">${esc(x.ex.room)}</span>` : ''}</span></li>`
+    x.ex ? `<li class="rzx" style="--c:${col(x.ex)}"><time>${x.a ? toH(x.a) : ''}</time><span><b>${esc(cap(x.ex.kind || 'zkouška'))}: ${esc(x.ex.name)}</b>${x.ex.room ? `<br><span class="mute">${esc(x.ex.room)}</span>` : ''}</span></li>`
     : x.pauza ? `<li class="rzp"><time>${toH(x.a)}</time><span class="mute">${x.pauza} do ${toH(x.b)}</span></li>`
-    : `<li class="${x.done ? 'done' : ''}"><time>${x.done ? '' : `${toH(x.a)}<small>–${toH(x.b)}</small>`}</time><a href="${learn(x)}"><b>${esc(x.it.t)}</b><br><span class="mute">${only ? '' : esc(x.s.short || x.s.name) + ' · '}${x.it.min || 10} min</span></a><button class="chk ${x.done ? 'on' : ''}" data-done="${x.s.id}|${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Hotovo: ${esc(x.it.t)}"></button></li>`).join('');
+    : `<li class="${x.done ? 'done' : ''} rzc" style="--c:${col(x.s)}"><time>${x.done ? '' : `${toH(x.a)}<small>–${toH(x.b)}</small>`}</time><a href="${learn(x)}">${only ? '' : tagS(x.s)}<b>${esc(x.it.t)}</b><br><span class="mute">${x.it.min || 10} min</span></a><button class="chk ${x.done ? 'on' : ''}" data-done="${x.s.id}|${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Hotovo: ${esc(x.it.t)}"></button></li>`).join('');
 }
 const cap = v => v.charAt(0).toUpperCase() + v.slice(1);
 function viewPlan(only) {
   const t = T(), PD = planDays(), R = RZ(), ES = subjects().filter(s => s.exam && !passed(s) && s.exam.slice(0, 10) >= t && (!only || s.id === only.id)).sort((a, b) => a.exam.localeCompare(b.exam));
   const last = ES.length ? ES.at(-1).exam.slice(0, 10) : t, D = []; for (let d = t; d <= last; d = addD(d, 1)) D.push(d);
-  const S = subjects().filter(s => planned(s) && !passed(s) && s.exam && s.exam.slice(0, 10) >= t), no = ES.filter(s => !planned(s));
+  const S = subjects().filter(s => planned(s) && !passed(s) && s.exam && s.exam.slice(0, 10) >= t), no = ES.filter(s => !planned(s) && s.id !== 'uds');
   const card = d => {
     const L = PD[d] || [], mine = only ? L.filter(x => x.s.id === only.id) : L, ds = daySched(d, L), off = (P.volno || {})[d], rows = schedRows(d, L, only), todo = mine.filter(x => !isDone(x.s, x.id)), min = todo.reduce((a, x) => a + (x.it.min || 10), 0);
     return `<section class="card rzd"><div class="rzh"><h2>${dayName(d)} <span class="mute">${parse(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span></h2><span class="mute">${todo.length ? `${todo.length} ${ukol(todo.length)} · ${hodin(min)}` : ''}</span></div>
@@ -772,7 +777,8 @@ function viewPlan(only) {
   };
   app.innerHTML = `${crumbs(only ? [['Zimní semestr', '#zimni'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Domů', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
    <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
-   <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}">${esc(s.short || s.name)}</a>`).join('')}</div>
+   <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}"><i class="sdot" style="--c:${col(s)}"></i>${esc(nick(s))}</a>`).join('')}</div>
+   ${only ? '' : `<p style="margin:0 0 12px"><a href="#videa">Plán výroby videí a materiálů</a></p>`}
    <div class="rzs"><label>Obvykle začínám v <input type="time" class="f" id="rzO" value="${R.od}"></label><label><input type="checkbox" id="rzB" ${R.ob ? 'checked' : ''}> Hodina na oběd</label></div>
    ${no.length ? `<p class="hint">${no.map(s => esc(s.name) + ': ' + (s.note ? esc(s.note) : 'vidíš jen termín. K rozpisu úkolů mi chybí materiály.')).join('<br>')}</p>` : ''}
    ${D.slice(0, PLN).map(card).join('')}
@@ -802,14 +808,28 @@ function postup(s) {
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
     <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
-    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: ${esc(y.vs)}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
+    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: ${esc(y.vs)}${y.fo ? '<br>Kde to je: ' + esc(y.fo) : ''}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
 }
+/* plán výroby videí a studijních materiálů přes všechny předměty (VYROBA v data-doplnky.js, hotové v P.vy) */
+function viewVyr() {
+  const t = T(), V = P.vy = P.vy || {}, W = window.VYROBA.map(([d, n, L]) => ({ d, n, R: L.flatMap(([id, x]) => { const s = subj(id), m = /^v:(\d+)-(\d+)$/.exec(x); if (!s) return [];
+    return m ? postL(s).slice(m[1] - 1, m[2]).map(c => ({ k: id + '|' + c.id, s, c, t: `Video ${c.n}: ${c.t}` })) : [{ k: id + '|' + x, s, t: x }]; }) }));
+  const all = W.flatMap(w => w.R), dn = all.filter(r => V[r.k]).length;
+  app.innerHTML = `${crumbs([['Studijní plán', '#plan'], ['Výroba']])}<h1>Videa a materiály</h1>
+   <p class="sub">Co kdy připravit, aby bylo z čeho se učit. Hotovo ${dn} z ${all.length}. Co nestihneš, udělej příští večer.</p>
+   ${W.map(w => { const L = w.R, z = L.filter(r => !V[r.k]).length; if (w.d < t && !z) return '';
+    return `<section class="card rzd"><div class="rzh"><h2>${dayName(w.d)} <span class="mute">${parse(w.d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span></h2>${w.d < t ? '<span class="mute">zbylo z dřívějška</span>' : ''}</div>${w.n ? `<p class="mute">${esc(w.n)}</p>` : ''}
+     ${L.length ? `<ol class="rz">${L.map(r => `<li class="rzc ${V[r.k] ? 'done' : ''}" style="--c:${col(r.s)}"><div style="flex:1;min-width:0">${tagS(r.s)}<b>${esc(r.t)}</b>${r.c ? `<br><span class="mute">Zaškrtni: ${esc(r.c.vs)}</span><div class="row" style="margin-top:6px"><button type="button" class="btn s" data-vz="${r.s.id}|${r.c.id}">Zkopírovat zadání</button></div>` : ''}</div><button type="button" class="chk ${V[r.k] ? 'on' : ''}" data-vy="${esc(r.k)}" aria-pressed="${!!V[r.k]}" aria-label="Hotovo: ${esc(r.t)}"></button></li>`).join('')}</ol>` : ''}</section>`; }).join('')}
+   <p class="hint">Legal English zatím nemá termín, proto tu není. Zadání videí k teorce najdeš na stránce Teorie práva v kartě Můj postup.</p>`;
+  app.querySelectorAll('[data-vy]').forEach(b => b.onclick = () => { const k = b.dataset.vy; if (V[k]) delete V[k]; else V[k] = 1; save(); rerender(); });
+  app.querySelectorAll('[data-vz]').forEach(b => b.onclick = () => { const [i, c] = b.dataset.vz.split('|'); copyVz(postL(subj(i)).find(x => x.id === c).vid); });
+}
+async function copyVz(t) { try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } }
 function bindPostup(s) {
   if (!$('postup')) return; const c = postL(s).find(x => x.id === $('poS').value);
   $('poS').onchange = e => { PO = e.target.value; rerender(); };
   $('postup').querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const o = poK(s, c); o[b.dataset.po] = o[b.dataset.po] ? 0 : 1; save(); rerender(); });
-  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = async () => { const t = postL(s).find(x => x.id === b.dataset.vz).vid;
-    try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } });
+  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = () => copyVz(postL(s).find(x => x.id === b.dataset.vz).vid));
 }
 function viewSubj(s) {
   const p = plan(s), t = T();
