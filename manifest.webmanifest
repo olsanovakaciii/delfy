@@ -1,6 +1,6 @@
 {
-  "name": "Můj rok – plánovač 2027",
-  "short_name": "Můj rok",
+  "name": "Delfy – studium a plánovač",
+  "short_name": "Delfy",
   "lang": "cs",
   "id": "./",
   "start_url": "./",
@@ -9,8 +9,8 @@
   "background_color": "#ffffff",
   "theme_color": "#1f4e79",
   "icons": [
-    {"src": "icons/sova-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/sova-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/sova-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "icons/delfy-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/delfy-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/delfy-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

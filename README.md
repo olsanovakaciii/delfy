@@ -1,4 +1,4 @@
-# Můj rok – studentský plánovač 2027
+# Delfy – studentský plánovač 2027
 
 Osobní plánovač jako webová aplikace: spánek, kroky, voda, nálada, návyky, doplňky, rozvrh, termíny, poznámky a cíle.
 Jde přidat na plochu telefonu i počítače a funguje i offline.

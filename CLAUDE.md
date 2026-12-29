@@ -1,4 +1,6 @@
-# Můj rok – studentský plánovač 2027
+# Delfy – studentský plánovač (dřív „Můj rok“)
+
+Jméno **Delfy** (v Delfách, do Delf; nekomolit na Delfi/Delphi) vybrala majitelka 29. 12. 2026. Adresa a repozitář zůstávají `muj-rok-planovac`, změnit nejdřív po zkouškovém a jen na její přání.
 
 Osobní plánovač (PWA) majitelky repozitáře. Běží na GitHub Pages:
 https://olsanovakaciii.github.io/muj-rok-planovac/
@@ -54,7 +56,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 - `config.js` – `supabaseUrl` a `supabaseKey` (anon/publishable – veřejné). Prázdné = jen lokální ukládání.
 - `supabase.sql` – tabulka `planner` (user_id, data jsonb, updated_at) s RLS „každý jen svůj řádek“.
 - Synchronizace: přihlášení e-mailem a heslem (cloud.js), novější verze vyhrává podle `ts`.
-- Logo `icons/logo.svg` (z něj PNG ikony): sova Athény (univerzita, moudrost) před sluncem Apolla (asistent) na otevřené knize. Vlastní kresba, ne znak univerzity (ten je chráněný).
+- Logo `icons/logo.svg` (z něj PNG ikony): sova Athény (univerzita, moudrost) před sluncem Apolla (asistent) na otevřené knize, dole vlny Poseidona. PNG `icons/delfy-*.png` se generují z SVG, `logo-ruzove.svg` měnit zároveň. Vlastní kresba, ne znak univerzity (ten je chráněný).
 - `manifest.webmanifest`, `sw.js`, `icons/` – instalace na plochu, offline.
 
 ## Stav / co zbývá

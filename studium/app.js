@@ -642,7 +642,7 @@ const BAT = n => '▮'.repeat(n) + '▯'.repeat(5 - n);
 function viewWelcome(step) {
   const m = P.me || {}, S = SET();
   if (step === 1) {
-    app.innerHTML = `<div class="welcome card"><span class="tag">Krok 1 z 5</span><h1>Ahoj! Vítej ve svém studiu.</h1>
+    app.innerHTML = `<div class="welcome card"><span class="tag">Krok 1 z 5</span><h1>Ahoj! Vítej v Delfách.</h1>
       <p>Tady se učíš, procvičuješ a sbíráš razítka. Nejdřív se představ – podle toho ti budu psát.</p>
       ${Cloud.user && Cloud.user() ? '' : '<p class="hint">Už máš účet z jiného zařízení? <button type="button" class="alink" id="wHave">Přihlas se</button> a všechno se načte.</p>'}
       <form class="aform" id="wF">
