@@ -553,7 +553,7 @@ function moveTp() {
   if (n || Object.keys(P.done).length) P.tpk = 1;
 }
 function render() {
-  moveTp();
+  moveTp(); window.Vid && Vid.park(location.hash);
   const h = decodeURIComponent(location.hash.slice(1)) || 'domu';
   const [r, a, b] = h.split('/');
   if (!P.me && r !== 'vitej') { location.replace('#vitej'); return; }
@@ -899,7 +899,8 @@ function viewItem(s, id) {
   ${les ? `<div class="now"><div class="t"><b>${P.les[K] ? 'Pokračuj, kde ' + g('jsi přestala', 'jsi přestal', 'to minule skončilo') : 'Projdi si to krok za krokem'}</b><span>${window.Skr && Skr.forItem(s, it) ? 'Přečteš část ze skript, hned si ji ověříš, roztřídíš pojmy a na konci napíšeš odpověď jako u zkoušky.' : 'Tipneš si, přečteš kousek, hned si ho ověříš. Na konci to umíš říct vlastními slovy.'}</span></div><a class="btn p" href="#uc/${s.id}/${encodeURIComponent(id)}">${P.les[K] ? 'Pokračovat' : 'Učit se'}</a></div>` : ''}
   ${it.go ? `<div class="now"><div class="t"><b>Připravená?</b><span>Až skončíš, vrať se sem a klikni na Hotovo.</span></div><a class="btn p" href="${it.go}">Spustit</a></div>`.replace('Připravená', g('Připravená', 'Připravený', 'Jdeme na to')) : ''}
   ${P.words?.[K] ? `<div class="card" style="margin-bottom:14px" data-read><h2>Tvými slovy ${say()}</h2><p style="margin:0">${esc(P.words[K])}</p></div>` : ''}
-  <div class="row"><button class="btn ${les ? '' : 'p'}" id="go">▶ Časovač ${it.min || 10} min</button><a class="btn" href="#fokus/${s.id}/${encodeURIComponent(id)}">🎯 Fokus</a><button class="btn" id="two">⏱ Jen 2 minuty</button>
+  ${it.k === 'v' ? '<div id="vidB"></div>' : ''}
+  <div class="row"><button class="btn ${les || it.k === 'v' ? '' : 'p'}" id="go">▶ Časovač ${it.min || 10} min</button><a class="btn" href="#fokus/${s.id}/${encodeURIComponent(id)}">🎯 Fokus</a><button class="btn" id="two">⏱ Jen 2 minuty</button>
    <button class="btn" data-done="${s.id}|${esc(id)}" aria-pressed="${d}">${d ? '✓ Hotovo (zrušit)' : 'Hotovo'}</button></div>
   <details class="card ms" ${msd < stp.length && !d && !les ? 'open' : ''}><summary><b>Mikrokroky</b> <span class="mute">${msd} z ${stp.length}</span></summary>
    <ul class="list">${stp.map((x, i) => `<li class="${MS[i] ? 'done' : ''}"><button class="chk ${MS[i] ? 'on' : ''}" data-ms="${esc(K)}|${i}" aria-pressed="${!!MS[i]}" aria-label="Krok ${i + 1}: ${esc(x)}"></button><b style="font-weight:400">${esc(x)}</b></li>`).join('')}</ul></details>
@@ -912,6 +913,7 @@ function viewItem(s, id) {
   <form class="card nextf" id="nxF"><label class="fld"><span>📌 Příště začni tady <small class="mute">– jedna věta, kde budeš pokračovat</small></span>
    <input class="f" id="nxI" value="${esc(nt)}" placeholder="Např. od otázky 3, str. 41"></label><button class="btn s">Uložit</button></form>
   <div class="row" style="margin-top:16px"><button class="btn p" data-done="${s.id}|${esc(id)}" data-next="1">${d ? 'Další úkol →' : 'Hotovo, další →'}</button></div></div>`;
+  if (it.k === 'v' && window.Vid) Vid.attach(s, it);
   $('go').onclick = () => timerStart(it.min || 10, it.t, 'work', { s: s.id, id });
   $('two').onclick = () => timerStart(2, it.t, 'two', { s: s.id, id });
   $('nxF').onsubmit = e => { e.preventDefault(); const v = $('nxI').value.trim(); P.next = v ? { t: v, s: s.id, id, at: Date.now() } : null; save(); toast(v ? 'Uloženo. Příště to uvidíš hned na začátku.' : 'Smazáno.'); };
@@ -1338,6 +1340,7 @@ $('accB').onclick = () => Cloud.show();
 
 window.Pom && Pom.init({ app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
 window.Skr && Skr.init({ app, esc, plain, flat, bolds, crumbs, sayBtn: say, g, save, T, isDone, get P() { return P; } });
+window.Vid && Vid.init({ esc, subjects, toast });
 window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
 /* plánovač ve stejném okně mění nastavení a profil → převzít, ať je další uložení nepřepíše */
 addEventListener('storage', e => {

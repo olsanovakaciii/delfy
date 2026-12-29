@@ -222,7 +222,7 @@ window.SUBJ_UDS.note = 'Podle průvodce předmětem tu není test. Známka se po
    Kroky jsou v s.extra (nepočítají se do her ani do postupu lekcemi), pořadí určuje planOrder, dny se plní podle minut (s.kroky). ---------- */
 const KROKY = (S, L, o) => { const N = [], X = S.extra = S.extra || {};
   L.forEach((c, i) => { const m = (o.vmin || [])[i] || o.v, pg = c.pdf ? c.pdf.split('–').map(Number) : 0, tr = !c.items.length;
-    X['v-' + c.id] = { k: 'v', t: `Video ${c.n}: ${c.t}`, min: m, p: `složka ${o.slozka} → videa`, steps: ['Vezmi si papír' + (c.pdf ? ', strany ' + c.pdf : ''), `Pusť video ${o.pred || ''}${o.pred ? c.n.padStart(2, '0') : c.n} (složka ${o.slozka} → videa)`, tr ? 'Po každé otázce video zastav a odpověz nahlas' : 'Sleduj a listuj si u toho papírem, nic nezvýrazňuj', 'Klikni na Hotovo'] };
+    X['v-' + c.id] = { k: 'v', t: `Video ${c.n}: ${c.t}`, min: m, p: `složka ${o.slozka} → videa`, steps: ['Vezmi si papír' + (c.pdf ? ', strany ' + c.pdf : ''), `Pusť video ${o.pred || ''}${o.pred ? c.n.padStart(2, '0') : c.n} tady nahoře`, tr ? 'Po každé otázce video zastav a odpověz nahlas' : 'Sleduj a listuj si u toho papírem, nic nezvýrazňuj', 'Klikni na Hotovo'] };
     N.push('v-' + c.id);
     if (!tr) {
       X['p-' + c.id] = { k: 'pp', t: `Papír ${c.n}: strany ${c.pdf}`, min: Math.max(10, Math.min(45, Math.round((pg[1] - pg[0] + 1) * o.str / 5) * 5)), p: c.t, steps: ['Spusť časovač', `Projdi strany ${c.pdf} se zvýrazňovačem`, 'Zvýrazni jen definice a výčty', 'Čemu nerozumíš, označ si otazníkem', 'Klikni na Hotovo'] };
