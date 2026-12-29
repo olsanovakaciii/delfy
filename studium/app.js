@@ -802,8 +802,8 @@ function postup(s) {
    <ul class="list">
     ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
     ${row('p', x.p, `2. Papír, ${esc(c.pap || 'strany ' + c.pdf)}`, 'Projdi ho se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
-    ${row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
-    ${row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`)}
+    ${!n ? '' : row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
+    ${n ? row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`) : row('k', x.k, '3. Ústní zkoušení', 'Odpovídej nahlas, jako u zkoušky.', `<a class="btn s" href="#h/${s.id}/ustni">Zkusit nanečisto</a>`)}
    </ul>
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
