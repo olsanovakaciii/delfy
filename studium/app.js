@@ -800,7 +800,7 @@ function postup(s) {
   const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
    <ul class="list">
-    ${row('v', x.v, '1. Video z NotebookLM', `Pusť si ho a měj u toho papír. Jen sleduj, kde co je.`, '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
+    ${row('v', x.v, '1. Video z NotebookLM', `${c.mam ? 'Už ho máš: ' + esc(c.mam) + '. ' : ''}Měj u toho papír a jen sleduj, kde co je.`, c.mam ? '' : '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
     ${row('p', x.p, `2. Papír, ${esc(c.pap || 'strany ' + c.pdf)}`, 'Projdi ho se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
     ${!n ? '' : row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
     ${n ? row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>`) : row('k', x.k, '3. Ústní zkoušení', 'Odpovídej nahlas, jako u zkoušky.', `<a class="btn s" href="#h/${s.id}/ustni">Zkusit nanečisto</a>`)}
@@ -808,7 +808,7 @@ function postup(s) {
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
     <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
-    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br><span class="mute">Zaškrtni: ${esc(y.vs)}${y.fo ? '<br>Kde to je: ' + esc(y.fo) : ''}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div></div></li>`).join('')}</ul></details></div>`;
+    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br>${y.mam ? `<span class="mute">Už máš: ${esc(y.mam)}</span>` : `<span class="mute">Zaškrtni: ${esc(y.vs)}${y.fo ? '<br>Kde to je: ' + esc(y.fo) : ''}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div>`}</div></li>`).join('')}</ul></details></div>`;
 }
 /* plán výroby videí a studijních materiálů přes všechny předměty (VYROBA v data-doplnky.js, hotové v P.vy) */
 function viewVyr() {
