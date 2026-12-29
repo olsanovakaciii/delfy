@@ -168,8 +168,8 @@ h1,.card h2,.brand span,.pf,dialog h2{font-family:"Playfair Display",Georgia,ser
 nav{background:linear-gradient(180deg,var(--hot),var(--hotd));border:0;color:#fff;backdrop-filter:none}
 nav a,.brand small,nav .ng{color:var(--onhot)}nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--hot);box-shadow:none}
 #syncB{background:rgba(255,255,255,.14);color:#fff}#syncB small{color:var(--onhot)}nav :focus-visible{outline-color:#fff}
-header.top{position:relative}#masle{position:absolute;top:0;right:0;width:64px;height:52px;padding:4px;transition:transform .2s}#masle svg{width:100%;height:100%;display:block}#masle:hover{transform:rotate(-6deg) scale(1.08)}header.top>div{padding-right:72px}
-html[data-look=ozdobny] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
+header.top{position:relative}#trojB{position:absolute;top:0;right:0;width:52px;height:56px;padding:5px;transition:transform .2s;color:#e27aa3}html[data-barva=ruzova] #trojB{color:#7db6d8}#trojB svg{width:100%;height:100%;display:block}#trojB:hover{transform:rotate(8deg)}header.top>div{padding-right:72px}
+html[data-barva=ruzova] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:18px}
 .hero h1{font-size:clamp(34px,5vw,56px)}.afi{background:linear-gradient(135deg,var(--hot),var(--hotd));color:#fff;border-radius:14px;padding:18px 20px;outline:1px solid rgba(255,255,255,.35);outline-offset:-7px}
 .afi p{margin:0 0 6px;font:italic 500 19px/1.35 "Playfair Display",Georgia,serif}.afi button{text-decoration:underline;font-size:14px;min-height:36px;color:#fbe3ec}
@@ -213,26 +213,33 @@ html[data-font] .scr{font-size:1em}html[data-theme=hc] .per,html[data-theme=hc] 
 @media(max-width:820px){.nall{display:flex}#nMore{display:none}}
 @media(max-width:600px){.f4{gap:8px}.f4 a{font-size:13px}.f4 small{display:none}}
 /* ===== klidný vzhled (výchozí): bílá, jedna modrá, jedna oranžová na tlačítko, žádné vzory ===== */
-html[data-look=klid]{--hot:#1f4e79;--hotd:#1f4e79;--hr:31 78 121;--ir:15 29 43;--ink:#0f1d2b;--mute:#4f6172;--line:#d6e0ea;--tint:#eaf1f8;--onhot:#d5e3f0;--ok:#1f4e79;--glass:#f3f7fb;--glass2:#eaf1f8;background:#fff}
+html[data-look=klid]{--hot:#1f4e79;--hotd:#1f4e79;--hr:31 78 121;--ir:15 29 43;--ink:#0f1d2b;--mute:#4f6172;--line:#d6e0ea;--tint:#eaf1f8;--onhot:#d5e3f0;--ok:#1f4e79;--glass:#f3f7fb;--glass2:#eaf1f8;--k1:#1f4e79;--k2:#eaf1f8;--k3:#d5e3f0;--k4:#c8431c;--k5:#fff;--y1:#bcd2e6;--y2:#7fa6c9;--y3:#457aa8;background:#fff}
+html[data-look=klid][data-barva=ruzova]{--hot:#a8326a;--hotd:#a8326a;--hr:168 50 106;--ir:61 10 46;--ink:#33101f;--mute:#75505f;--line:#f0d5e0;--tint:#fcedf3;--onhot:#fbdfea;--ok:#a8326a;--glass:#fdf5f8;--glass2:#fcedf3;--k1:#a8326a;--k2:#fcedf3;--k3:#fbdfea;--k4:#fff;--k5:#a8326a;--y1:#f2bdd1;--y2:#dd83a6;--y3:#c25a86}
 html[data-look=klid] body{background:#fff;font-family:Inter,system-ui,sans-serif}
 html[data-look=klid] :is(h1,.card h2,.brand span,.pf,dialog h2,.now1 h2,.hsec,.big,.rg i,.zk b.n){font-family:Archivo,Inter,sans-serif;font-weight:700}html[data-look=klid] .card h2 .r{font-family:inherit}
 html[data-look=klid] .scr{font:inherit}html[data-look=klid] .card{background:#fff;box-shadow:none;border-radius:14px;backdrop-filter:none}html[data-look=klid] .pill{box-shadow:none;border-radius:10px}
-html[data-look=klid] .zk{background:#1f4e79!important}html[data-look=klid] h1{font-size:clamp(28px,4vw,42px)}
-html[data-look=klid] .fsv{display:none}html[data-look=klid] .fold a{background:#eaf1f8;border-radius:14px;padding:18px;text-align:left;font-size:17px;min-height:64px}html[data-look=klid] .fold a:hover{outline:2px solid #1f4e79}html[data-look=klid] .fold small{font-size:14px}
-html[data-look=klid] .now1{background:#1f4e79;border-radius:0;box-shadow:0 0 0 100vmax #1f4e79;clip-path:inset(0 -100vmax);padding:10px 0 34px;margin-bottom:28px}
-html[data-look=klid] .now1 h2{max-width:26ch}html[data-look=klid] .now1 .pill.w{background:#c8431c;border-color:#c8431c;color:#fff}
-html[data-look=klid] body.dom header.top{background:#1f4e79;color:#fff;box-shadow:0 0 0 100vmax #1f4e79;clip-path:inset(-100px -100vmax 0);margin:0;padding-bottom:20px}html[data-look=klid] body.dom header.top .sub{color:#d5e3f0}html[data-look=klid] body.dom .sample{color:#fff}
+html[data-look=klid] .zk{background:var(--k1)!important}html[data-look=klid] h1{font-size:clamp(28px,4vw,42px)}
+html[data-look=klid] .fsv{display:none}html[data-look=klid] .fold a{background:var(--k2);border-radius:14px;padding:18px;text-align:left;font-size:17px;min-height:64px}html[data-look=klid] .fold a:hover{outline:2px solid var(--k1)}html[data-look=klid] .fold small{font-size:14px}
+html[data-look=klid] .now1{background:var(--k1);border-radius:0;box-shadow:0 0 0 100vmax var(--k1);clip-path:inset(0 -100vmax);padding:10px 0 34px;margin-bottom:28px}
+html[data-look=klid] .now1 h2{max-width:26ch}html[data-look=klid] .now1 .pill.w{background:var(--k4);border-color:var(--k4);color:var(--k5)}
+html[data-look=klid] body.dom header.top{background:var(--k1);color:#fff;box-shadow:0 0 0 100vmax var(--k1);clip-path:inset(-100px -100vmax 0);margin:0;padding-bottom:20px}html[data-look=klid] body.dom header.top .sub{color:var(--k3)}html[data-look=klid] body.dom .sample{color:#fff}
 html[data-look=klid] .app{grid-template-columns:minmax(0,1fr)}html[data-look=klid] main{margin:0 auto;max-width:1100px}html[data-look=klid] body.stu main{max-width:none}
-html[data-look=klid] nav{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);height:auto;z-index:20;padding:20px 14px;background:#1f4e79;transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
-html[data-look=klid] body.menu nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgba(15,29,43,.45)}html[data-look=klid] .nall{display:flex}html[data-look=klid] #nMore{display:none}
-html[data-look=klid] #mClose{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;font-size:22px;color:#fff}html[data-look=klid] nav a.on{color:#1f4e79}
+html[data-look=klid] nav{position:fixed;inset:0 auto 0 0;width:min(300px,84vw);height:auto;z-index:20;padding:20px 14px;background:var(--k1);transform:translateX(-105%);visibility:hidden;transition:transform .2s,visibility .2s}
+html[data-look=klid] body.menu nav{transform:none;visibility:visible;box-shadow:0 0 0 100vmax rgb(var(--ir) / .45)}html[data-look=klid] .nall{display:flex}html[data-look=klid] #nMore{display:none}
+html[data-look=klid] #mClose{display:grid;place-items:center;margin-left:auto;width:44px;height:44px;font-size:22px;color:#fff}html[data-look=klid] nav a.on{color:var(--k1)}
 html[data-look=klid] .dl.c{background:#fff;border:1px solid var(--line);border-left:5px solid var(--c)}html[data-look=klid] .now1{margin-top:-1px}html[data-look=klid] .dock{background:#fff}
-html[data-look=klid] .yr i.l1{background:#bcd2e6}html[data-look=klid] .yr i.l2{background:#7fa6c9}html[data-look=klid] .yr i.l3{background:#457aa8}html[data-look=klid] .yr i.l4{background:#1f4e79}html[data-look=klid] .bar i{background:#1f4e79}html[data-look=klid] .badge{background:#eaf1f8;color:#1f4e79}html[data-look=klid] .bub{background:#eaf1f8}
+html[data-look=klid] .yr i.l1{background:var(--y1)}html[data-look=klid] .yr i.l2{background:var(--y2)}html[data-look=klid] .yr i.l3{background:var(--y3)}html[data-look=klid] .yr i.l4{background:var(--k1)}html[data-look=klid] .bar i{background:var(--k1)}html[data-look=klid] .badge{background:var(--k2);color:var(--k1)}html[data-look=klid] .bub{background:var(--k2)}
 @media(min-width:821px){html[data-look=klid] .dock{display:flex;position:fixed;z-index:10;top:0;left:0;right:0;height:60px;gap:4px;padding:8px max(16px,calc((100vw - 1100px)/2));background:#fff;border-bottom:1px solid var(--line)}
- html[data-look=klid] .dock :is(a,button){display:flex;align-items:center;gap:8px;padding:0 16px;height:44px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:16px}html[data-look=klid] .dock button{margin-left:auto}html[data-look=klid] .dock svg{width:20px;height:20px}html[data-look=klid] .dock .on{background:#eaf1f8;color:#1f4e79;font-weight:600}
+ html[data-look=klid] .dock :is(a,button){display:flex;align-items:center;gap:8px;padding:0 16px;height:44px;border-radius:10px;color:var(--mute);text-decoration:none;font-size:16px}html[data-look=klid] .dock button{margin-left:auto}html[data-look=klid] .dock svg{width:20px;height:20px}html[data-look=klid] .dock .on{background:var(--k2);color:var(--k1);font-weight:600}
  html[data-look=klid] .app{padding-top:60px}html[data-look=klid] #stF{height:calc(100dvh - 60px)}}
-@media(max-width:820px){html[data-look=klid] .dock{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html[data-look=klid] .dock .on{background:#eaf1f8;color:#1f4e79}html[data-look=klid] #stF{height:calc(100dvh - 65px - env(safe-area-inset-bottom,0px))}}
+@media(max-width:820px){html[data-look=klid] .dock{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html[data-look=klid] .dock .on{background:var(--k2);color:var(--k1)}html[data-look=klid] #stF{height:calc(100dvh - 65px - env(safe-area-inset-bottom,0px))}}
 @media(max-width:600px){html[data-look=klid] .f4{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-look=klid] .f4 a{font-size:16px}html[data-look=klid] .fold{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* vlna = připnuté boční menu (jen počítač), stav v localStorage „panel“ */
+.pinB{display:none!important}
+@media(min-width:1000px){.brand .pinB{display:grid!important;place-items:center;width:44px;height:44px;margin-left:auto;border-radius:10px;color:#fff}.brand .pinB:hover{background:rgba(255,255,255,.14)}.pinB svg{width:24px;height:24px}
+ html[data-look=klid] .dock .pinB{display:flex!important;margin-left:0;padding:0 10px;color:var(--k1)}html[data-look=klid] #mClose{margin-left:0}
+ html[data-look=klid] body.pin nav{transform:none;visibility:visible;box-shadow:none;width:250px;transition:none}html[data-look=klid] body.pin .dock,html[data-look=klid] body.pin #mClose{display:none}
+ html[data-look=klid] body.pin .app{padding:0 0 0 250px}html[data-look=klid] body.pin #stF{height:100dvh}body.pin .brand .pinB{background:rgba(255,255,255,.18)}}
 .ckl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:26px}.ck h2{margin-bottom:10px}.ck .bar{margin:0 0 6px}.ck .t{min-width:0}.ck .t a{color:inherit;text-decoration:none}.ck .t a:hover{text-decoration:underline}
 .stg{display:inline-block;color:#fff;font-size:13px;font-weight:600;line-height:1.3;padding:2px 9px;border-radius:99px;margin:0 8px 3px 0;letter-spacing:0;text-transform:none}#nowB .stg{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}.ck li{align-items:flex-start!important}.chk small{display:block;font-size:14px;color:var(--mute);margin-top:2px}.tg{display:block;font-size:13px;color:var(--hot);font-weight:600}.box.go{border:0;background:none;font-size:22px;line-height:1;color:var(--mute)}
 .ckm{min-height:44px;padding:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
@@ -240,7 +247,7 @@ html[data-look=klid] .yr i.l1{background:#bcd2e6}html[data-look=klid] .yr i.l2{b
 .kn{border-bottom:1px solid var(--line)}.kn:last-child{border:0}.kn summary{display:flex;gap:14px;align-items:center;justify-content:space-between;cursor:pointer;padding:12px 0;min-height:48px;list-style:none}.kn summary::-webkit-details-marker{display:none}.kn summary small{display:block;color:var(--mute);font-size:14px}.kns{flex:none;color:var(--mute);font-size:14px}.kns span{color:var(--hot);letter-spacing:2px;font-size:16px}
 .kn[open]{padding-bottom:16px}.kn p{margin:0 0 12px;max-width:62ch}.knr{font-style:italic}.kn select{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-size:16px;color:inherit}.kn input.f,#knQ,.nei{width:100%}.stars{display:flex;margin:10px 0 6px}.stars button{width:44px;height:44px;font-size:28px;line-height:1;color:var(--line)}.stars .on{color:var(--hot)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--hot)}.nei{margin-bottom:10px}.pks{margin-left:auto;min-height:44px;font-size:14px}
-html[data-look=klid] :is(.tg,.stars .on,.kns span){color:#1f4e79}.stars button{color:#c9c3cc}
+html[data-look=klid] :is(.tg,.stars .on,.kns span){color:var(--k1)}.stars button{color:#c9c3cc}
 @media(max-width:820px){.ckl{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script src="prefs.js"></script>
@@ -249,13 +256,13 @@ html[data-look=klid] :is(.tg,.stars .on,.kns span){color:#1f4e79}.stars button{c
 <style>
 html[data-theme=hc]{--ink:#000;--mute:#222;--line:#000;--hot:#7a0040}html[data-theme=hc] body{background:#fff!important}html[data-theme=hc] .card,html[data-theme=hc] nav,html[data-theme=hc] dialog{background:#fff!important;border:2px solid #000!important;backdrop-filter:none!important;box-shadow:none!important}
 html[data-theme=hc] .mute,html[data-theme=hc] .sub{color:#222!important}html[data-theme=hc] a{text-decoration:underline}
-html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
+html.calm[data-barva=ruzova]{--hot:#9a4f78}
 </style>
 </head>
 <body>
 <div class="app">
 <nav aria-label="Sekce">
- <div class="brand"><img class="logo" src="icons/logo.svg" width="40" height="40" alt=""><span>Delfy<small>studium a plánovač</small></span><button id="mClose" data-menu="1" aria-label="Zavřít menu">✕</button></div>
+ <div class="brand"><img class="logo" src="icons/logo.svg" width="40" height="40" alt=""><span>Delfy<small>studium a plánovač</small></span><button class="pinB" type="button" data-pin="1" aria-pressed="false" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q2.500-4 5 0t5 0 5 0 5 0M2 16q2.500-4 5 0t5 0 5 0 5 0"/></svg></button><button id="mClose" data-menu="1" aria-label="Zavřít menu">✕</button></div>
  <a href="#prehled" data-v="prehled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Domů</a>
   <a href="#studium" data-v="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a>
  <a href="#kalendar" data-v="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Můj kalendář</a>
@@ -284,7 +291,7 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
-  <button id="masle" type="button" aria-pressed="false" aria-label="Růžový režim" title="Růžový režim"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#e88bb0"/><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22ZM34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f7a8c6"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#d9709a" stroke-width="2" stroke-linecap="round"/><rect x="26" y="13" width="12" height="14" rx="5" fill="#e88bb0"/></svg></button>
+  <button id="trojB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg viewBox="0 0 40 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5V44M8 10V17Q8 27 20 27Q32 27 32 17V10M15 34H25"/><path d="M16.500 8L20 3L23.500 8M4.500 13L8 8L11.500 13M28.500 13L32 8L35.500 13"/></svg></button>
   </header>
 
  <section class="view" id="v-prehled">
@@ -516,7 +523,7 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
  </section>
 </main>
 </div>
-<div class="dock" role="navigation" aria-label="Rychlé menu"><a href="#prehled" data-dk="prehled"><img class="logo" src="icons/logo.svg" width="26" height="26" alt="">Domů</a><a href="#studium" data-dk="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a><a href="#kalendar" data-dk="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Kalendář</a><a href="#asistent" data-dk="asistent"><span class="navapo"></span>Apollo</a><button data-menu="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Vše</button></div>
+<div class="dock" role="navigation" aria-label="Rychlé menu"><button class="pinB" type="button" data-pin="1" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q2.500-4 5 0t5 0 5 0 5 0M2 16q2.500-4 5 0t5 0 5 0 5 0"/></svg></button><a href="#prehled" data-dk="prehled"><img class="logo" src="icons/logo.svg" width="26" height="26" alt="">Domů</a><a href="#studium" data-dk="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a><a href="#kalendar" data-dk="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Kalendář</a><a href="#asistent" data-dk="asistent"><span class="navapo"></span>Apollo</a><button data-menu="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Vše</button></div>
 <dialog id="dlg"></dialog>
 <dialog id="qa"><form id="qaF" class="aform"><h2 id="qaT"></h2><input id="qaI" aria-label="Text" required><div class="row"><button class="abtn">Uložit</button><button type="button" class="abtn ghost" data-qax="1">Zrušit</button></div></form></dialog>
 
@@ -1223,7 +1230,10 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,empty:SAMPLE,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
-$('masle').onclick=()=>{const on=document.documentElement.dataset.look!=='ozdobny';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
+$('trojB').onclick=()=>{const on=document.documentElement.dataset.barva!=='ruzova';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
+const pin=v=>{document.body.classList.toggle('pin',v);document.body.classList.remove('menu');document.querySelectorAll('[data-pin]').forEach(b=>{b.setAttribute('aria-pressed',v);const l=v?'Schovat menu':'Nechat menu otevřené';b.setAttribute('aria-label',l);b.title=l})};
+let pinOn=false;try{pinOn=localStorage.panel==='1'}catch(e){}pin(pinOn);
+document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{pinOn=!pinOn;try{localStorage.panel=pinOn?'1':'0'}catch(e){}pin(pinOn);document.querySelector(pinOn?'.brand .pinB':'.dock .pinB')?.focus({preventScroll:true})});
 $('syncB').onclick=()=>Cloud.show();
 addEventListener('storage',e=>{if(e.key==='studium'){try{ST=JSON.parse(e.newValue)}catch(x){}importPark();render()}});
 

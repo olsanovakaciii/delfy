@@ -231,8 +231,9 @@ html.emb main{padding-top:24px;padding-bottom:80px}
 .viac{margin-top:16px}.viac>summary{cursor:pointer;min-height:48px;padding:12px 4px;color:var(--mute);font-weight:500}
 /* klidný vzhled */
 html.emb[data-theme=papir][data-look=klid]{--paper:#fff;--card:#fff;--ink:#0f1d2b;--mute:#4f6172;--line:#d6e0ea;--rule:#d6e0ea;--acc:#1f4e79;--acc2:#eaf1f8;--nowbg:#1f4e79;--hl:#f3f7fb;--hlb:#d6e0ea}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova]{--ink:#33101f;--mute:#75505f;--line:#f0d5e0;--rule:#f0d5e0;--acc:#a8326a;--acc2:#fcedf3;--nowbg:#a8326a;--hl:#fdf5f8;--hlb:#f0d5e0;--k4:#fff;--k5:#a8326a}
 html.emb[data-theme=papir][data-look=klid] body{font-family:Inter,system-ui,sans-serif}html.emb[data-theme=papir][data-look=klid] :is(h1,h2,h3,.serif,.big,.big2,.now .t b){font-family:Archivo,Inter,sans-serif;font-weight:700}
-html.emb[data-theme=papir][data-look=klid] .card{box-shadow:none}html.emb[data-theme=papir][data-look=klid] .bar{background:#eaf1f8}html.emb[data-theme=papir][data-look=klid] .now .btn.p{background:#c8431c;border-color:#c8431c;color:#fff}html.emb[data-theme=papir][data-look=klid] .tabs a.on{background:#eaf1f8;color:#1f4e79}
+html.emb[data-theme=papir][data-look=klid] .card{box-shadow:none}html.emb[data-theme=papir][data-look=klid] .bar{background:var(--acc2)}html.emb[data-theme=papir][data-look=klid] .now .btn.p{background:var(--k4,#c8431c);border-color:var(--k4,#c8431c);color:var(--k5,#fff)}html.emb[data-theme=papir][data-look=klid] .tabs a.on{background:var(--acc2);color:var(--acc)}
 
 /* volba po zkoušce, lekce krok za krokem, opakování */
 .volba{display:grid;gap:8px;margin-bottom:12px}.volba .abtn{width:100%}
