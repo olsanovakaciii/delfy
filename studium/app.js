@@ -555,7 +555,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', soubory: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', soubory: 'rocnik', knihovna: 'rocnik', kniha: 'rocnik', video: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 /* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
 function moveTp() {
   if (!P.kr1) { Object.entries(P.po || {}).forEach(([k, o]) => { const [s, c] = k.split('|'); [['v', 'v-'], ['p', 'p-'], ['k', 'q-']].forEach(([a, b]) => { if (o[a] && !P.done[s + ':' + b + c]) P.done[s + ':' + b + c] = T(); }); }); P.kr1 = 1; }
@@ -589,7 +589,9 @@ function render() {
   else if (r === 'rocnik') viewYear();
   else if (r === 'zimni') viewSemester();
   else if (r === 'predmety') viewPick();
-  else if (r === 'soubory') viewFiles();
+  else if (r === 'soubory' || r === 'knihovna') viewLib();
+  else if (r === 'kniha' && a) viewBook(a);
+  else if (r === 'video' && a) viewVideo(a);
   else if (r === 'hry' || r === 'karticky') viewGames();
   else if (r === 'k' && subj(a)) viewCards(subj(a));
   else if (r === 'odmeny') viewRewards();
@@ -687,7 +689,7 @@ function viewWelcome(step) {
 /* ---------- výběr předmětů a způsob učení (uvítání + #predmety) ---------- */
 const pickSubj = () => { const V = vyber(); return `<ul class="list pks">${BUILT.map(s => { const on = !V || V[s.id], ex = P.exam[s.id] || (P.nov ? '' : s.exam) || '';
   return `<li><label class="pkl"><input type="checkbox" data-pk="${s.id}" ${on ? 'checked' : ''}> <b>${esc(s.name)}</b></label>${s.id === 'le' ? '<span class="mute">jen slovíčka</span>' : `<label class="pkd mute" ${on ? '' : 'hidden'}>Termín <input class="f" type="datetime-local" data-pkd="${s.id}" value="${esc(ex.slice(0, 16))}"></label>`}</li>`; }).join('')}</ul><p class="mute">Jiný předmět přidáš potom v části 1. ročník → Zimní semestr.</p>`; };
-const pickBez = () => { const B = P.bez || {}; return `<div class="tgl-list">${[['v', 'Učím se s videi', 'V plánu bude ke každé kapitole krok Video'], ['p', 'Učím se s vytištěným materiálem', 'V plánu bude krok Papír se stranami, které si projdeš']].map(([k, t, d]) => `<label class="tgl"><input type="checkbox" data-bez="${k}" ${B[k] ? '' : 'checked'}><span class="sw" aria-hidden="true"></span><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div><p class="mute">Když vypneš obojí, učíš se bez materiálu: jen lekce a kvízy tady na webu. Videa a materiály najdeš v části <a href="#soubory">Soubory ke stažení</a>.</p>`; };
+const pickBez = () => { const B = P.bez || {}; return `<div class="tgl-list">${[['v', 'Učím se s videi', 'V plánu bude ke každé kapitole krok Video'], ['p', 'Učím se s vytištěným materiálem', 'V plánu bude krok Papír se stranami, které si projdeš']].map(([k, t, d]) => `<label class="tgl"><input type="checkbox" data-bez="${k}" ${B[k] ? '' : 'checked'}><span class="sw" aria-hidden="true"></span><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div><p class="mute">Když vypneš obojí, učíš se bez materiálu: jen lekce a kvízy tady na webu. Všechna videa a materiály najdeš ve <a href="#knihovna">Studijní knihovně</a>.</p>`; };
 const bindPick = () => app.querySelectorAll('[data-pk]').forEach(c => c.onchange = () => { const d = c.closest('li').querySelector('.pkd'); if (d) d.hidden = !c.checked; });
 function saveSubj() {
   P.vyb = {}; app.querySelectorAll('[data-pk]').forEach(c => { if (c.checked) P.vyb[c.dataset.pk] = 1; });
@@ -699,13 +701,61 @@ function viewPick() {
    <form id="pkF"><div class="grid"><section class="card"><h2>Předměty</h2>${pickSubj()}</section><section class="card"><h2>Z čeho se učím</h2>${pickBez()}</section></div><button class="btn p" style="margin-top:16px">Uložit</button></form>`;
   bindPick(); $('pkF').onsubmit = e => { e.preventDefault(); saveSubj(); saveBez(); save(); location.hash = '#zimni'; toast('Uloženo. Plán je přepočítaný.'); };
 }
-/* ---------- materiály a videa ke stažení (data/soubory.js) ---------- */
-const filesOf = s => { const D = window.DISK[s.id] || {};
-  return [...(D.mat || []).map(([t, u]) => [t, u, 'Hlavní materiál']), ...(D.videa ? [['Videa', D.videa, 'Celá složka']] : [])].map(([t, u, m]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener" style="flex:1"><b>${esc(t)}</b><br><span class="mute">${m} na Google Disku</span></a><a class="btn s" style="flex:none" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Otevřít: ${esc(t)}">Otevřít</a></li>`).join(''); };
-function viewFiles() {
-  const L = sorted().filter(filesOf);
-  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Soubory ke stažení']])}<h1>Soubory ke stažení</h1><p class="sub">Otevřou se na Google Disku a tam si je stáhneš. Když ti Disk napíše, že nemáš přístup, požádej o něj tam.</p>
-   <div class="grid">${L.map(s => `<section class="card"><h2>${tagS(s)} ${esc(s.name)}</h2><ul class="list">${filesOf(s)}</ul></section>`).join('') || '<p class="mute">Zatím tu nic není. Soubory se teprve nahrávají.</p>'}</div>`;
+/* ---------- videa a hlavní materiály (úložiště v Supabase, názvy v data/soubory.js) ---------- */
+let FL = null; // jména nahraných souborů; null = nepřihlášeno nebo ještě nenačteno
+async function loadFiles() { const L = await Cloud.files.list(), was = String(FL); FL = L; if (String(L) !== was && !LES && !ANA && !app.contains(document.activeElement?.closest?.('input,textarea'))) { if (/^#(soubory|knih|p\/|u\/|video)/.test(location.hash)) rerender(); } }
+const fileT = n => { const [id, k, c] = n.split('.'), s = BUILT.find(x => x.id === id); if (k === 'm') return (window.SOUB.mat[id] || [])[c - 1]?.t || 'Materiál ' + c;
+  const ch = s && postL(s).find(x => x.id === c), v = (window.SOUB.vid[id] || {})[c]; return ch ? `Video ${ch.n}: ${ch.t}` : 'Video ' + c.toUpperCase() + (v ? ': ' + v : ''); };
+const fileL = s => { const o = postL(s).map(c => c.id), w = n => { const [, k, c] = n.split('.'); return (k === 'm' ? 0 : 1e3) + (o.includes(c) ? o.indexOf(c) : +c || 200 + c.charCodeAt(0)); }; return (FL || []).filter(n => n.startsWith(s.id + '.')).sort((a, b) => w(a) - w(b)); };
+const vidL = L => L.map(n => { const t = fileT(n); return `<li><a href="#video/${n}" style="flex:1;min-width:0"><b>${esc(t)}</b></a><a class="btn s" style="flex:none" href="#video/${n}" aria-label="Pustit: ${esc(t)}">Pustit</a><button type="button" class="btn s" data-fd="${n}" aria-label="Stáhnout: ${esc(t)}">Stáhnout</button></li>`; }).join('');
+document.addEventListener('click', async e => { const b = e.target.closest('[data-fo],[data-fd]'); if (!b) return; const o = b.dataset.fo, n = o || b.dataset.fd, w = o ? window.open('', '_blank') : null;
+  const u = await Cloud.files.url(n, o ? '' : fileT(n).replace(/[:/]/g, ' –') + n.slice(n.lastIndexOf('.'))); if (!u) { w && w.close(); toast('Nepodařilo se to otevřít. Zkontroluj internet a přihlášení.'); return; }
+  if (w) w.location = u; else { const a = document.createElement('a'); a.href = u; document.body.append(a); a.click(); a.remove(); } });
+const loginCard = t => `<div class="now"><div class="t"><b>${t}</b><span>Stačí se přihlásit nebo si založit účet.</span></div><button type="button" class="btn p" data-log="1">Přihlásit se</button></div>`;
+document.addEventListener('click', e => { if (e.target.closest('[data-log]')) Cloud.show(); });
+/* studijní knihovna: polička s obálkami hlavních materiálů, pod ní videa */
+const kniha = n => { const [id, , c] = n.split('.'); return (window.SOUB.mat[id] || [])[c - 1]; };
+const obal = (n, x) => `<span class="ob"><img src="img/knihy/${n}.webp" alt="Titulní strana: ${esc(x.t)}" width="420" height="594" loading="lazy"></span>`;
+function viewLib() {
+  const U = Cloud.user(), S = sorted(), B = S.flatMap(s => (window.SOUB.mat[s.id] || []).map((x, i) => ({ s, x, n: `${s.id}.m.${i + 1}` }))), V = S.map(s => [s, fileL(s).filter(n => /mp4$/.test(n))]).filter(x => x[1].length);
+  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna']])}<h1>Studijní knihovna</h1><p class="sub">Hlavní materiály, ze kterých se učíš. Klikni na knížku.</p>
+   ${U ? '' : loginCard('Po přihlášení si materiály otevřeš a videa pustíš')}
+   ${B.length ? `<ul class="polic">${B.map(({ s, x, n }) => `<li><a href="#kniha/${n}">${obal(n, x)}${tagS(s)}<b>${esc(x.t)}</b></a></li>`).join('')}</ul>` : '<p class="mute">Nejdřív si vyber předměty.</p>'}
+   ${V.length ? `<h2 style="margin-top:26px">Videa</h2>${V.map(([s, L]) => `<details class="card" style="margin-top:12px"><summary>${tagS(s)} <b>${L.length} ${L.length === 1 ? 'video' : L.length < 5 ? 'videa' : 'videí'}</b></summary><ul class="list">${vidL(L)}</ul></details>`).join('')}` : ''}
+   ${Cloud.files.owner() ? `<details class="card" style="margin-top:22px" ${(FL || []).length ? '' : 'open'}><summary><b>Nahrát na web</b> <span class="mute">vidíš jen ty</span></summary><p>Vyber soubory ze složky <b>K nahrání na web</b> na ploše. Můžeš označit všechny naráz (Cmd + A).</p><div class="vidp"><label class="btn p"><input type="file" id="upF" accept="video/mp4,application/pdf,.mp4,.pdf" multiple hidden>Vybrat soubory</label></div><p role="status" id="upS" class="mute" style="margin-bottom:0">Ostatní si můžou soubory jen pouštět a stahovat.</p></details>` : ''}`;
+  if ($('upF')) $('upF').onchange = e => upload([...e.target.files]);
+}
+function viewBook(n) {
+  const x = kniha(n), s = subj(n.split('.')[0]); if (!x || !s) { location.hash = '#knihovna'; return; }
+  const f = n + '.pdf', V = fileL(s).filter(y => /mp4$/.test(y));
+  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna', '#knihovna'], [x.t]])}
+   <div class="kn"><div class="kno">${obal(n, x)}</div><div>${tagS(s)}<h1 style="margin-top:8px">${esc(x.t)}</h1><p class="sub">${esc(s.name)} · ${x.str} stran</p><p>${esc(x.info)}</p>
+    ${!Cloud.user() ? loginCard('Po přihlášení si knížku otevřeš') : (FL || []).includes(f) ? `<div class="row"><button type="button" class="btn p" data-fo="${f}">Otevřít</button><button type="button" class="btn" data-fd="${f}">Stáhnout</button><a class="btn" href="#p/${s.id}">Předmět</a></div>` : `<p class="hint">${FL ? 'Soubor tu ještě není nahraný.' : 'Načítám…'}</p>`}
+    <h2 style="margin-top:22px">Co v ní je</h2><ol class="knob">${x.ob.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div></div>
+   ${V.length ? `<div class="card" style="margin-top:18px"><h2>Videa k tomu</h2><ul class="list">${vidL(V)}</ul></div>` : ''}`;
+}
+/* „Teorka video 1 - …“, „Dějiny video A - …“, „Říman materiál 2 - …“, „ÚSTNÍ 02 – …“ nebo přesný název kapitoly → jméno v úložišti */
+function fileKey(name) {
+  const n = flat(name.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, ' ').trim(), pdf = /\.pdf$/i.test(name), I = { teorka: 'tp', verejko: 'uvp', soukromko: 'osp', riman: 'rp', dejiny: 'mudn', uvod: 'uds' };
+  const m = /^(teorka|verejko|soukromko|riman|dejiny|uvod) (video|material) (\d+|[a-z])\b/.exec(n), u = /^ustni 0*(\d+)\b/.exec(n);
+  const v = (id, c) => { const h = postL(BUILT.find(s => s.id === id)); if (!h.length) return `${id}.v.${c}.mp4`; const x = h.find(y => +y.n === +c); return x ? `${id}.v.${x.id}.mp4` : null; };
+  if (m) return pdf ? (m[2] === 'material' ? `${I[m[1]]}.m.${m[3]}.pdf` : null) : m[2] === 'video' ? v(I[m[1]], m[3]) : null;
+  if (pdf) return null; if (u) return v('osp', u[1]);
+  const k = Vid.match(name, { id: '-', chapters: [] }); return k ? k.replace('|', '.v.') + '.mp4' : null;
+}
+async function upload(F) {
+  const bad = []; let ok = 0; const st = t => { if ($('upS')) $('upS').textContent = t; }; if ($('upF')) $('upF').disabled = true;
+  const leave = e => { e.preventDefault(); }; addEventListener('beforeunload', leave);
+  for (const [i, f] of F.entries()) { const k = fileKey(f.name); st(`Nahrávám ${i + 1} z ${F.length}: ${f.name}. Nech stránku otevřenou.`);
+    if (!k) { bad.push(f.name + ' (nepoznám, kam patří)'); continue; } if (f.size > 50 * 1048576) { bad.push(f.name + ' (moc velké, nad 50 MB)'); continue; }
+    let er = 'x'; for (let z = 0; z < 2 && er; z++) { try { er = await Cloud.files.put(k, f); } catch (e) { er = 'síť'; } } er ? bad.push(f.name + ' (' + er + ')') : ok++; }
+  removeEventListener('beforeunload', leave); FL = await Cloud.files.list() || FL; if (/^#(soubory|knihovna)/.test(location.hash)) rerender();
+  const dt = $('upS')?.closest('details'); if (dt) dt.open = true;
+  st(`Hotovo, nahráno ${ok} z ${F.length}.` + (bad.length ? ' Nepovedlo se: ' + bad.join(', ') : ''));
+}
+function viewVideo(n) {
+  const s = subj(n.split('.')[0]); app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna', '#knihovna'], [fileT(n)]])}<h1>${esc(fileT(n))}</h1>${s ? `<p class="sub">${esc(s.name)}</p>` : ''}<div id="vidB"></div><a class="btn" href="#knihovna">Další videa</a>`;
+  Vid.cloud(n, fileT(n));
 }
 
 /* ---------- domů ---------- */
@@ -786,12 +836,13 @@ function viewYear() {
   app.innerHTML = `${crumbs([['Domů', '#domu'], ['1. ročník']])}<h1>1. ročník</h1><p class="sub">Právnická fakulta UP v Olomouci · 2026/27</p>
   <div class="grid tiles">
    <a class="card tile sem" href="#zimni"><span class="tag">teď</span><h2>❄️ Zimní semestr</h2><p class="mute">${S.length} předmětů${nx ? ' · nejbližší: ' + esc(nx.short || nx.name) + ' ' + fmtD(nx.exam) : ''}</p></a>
+   <a class="card tile" href="#knihovna"><h2>Studijní knihovna</h2><p class="mute">Polička s materiály a videi ke všem předmětům.</p></a>
    <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>🌱 Letní semestr</h2><p class="mute">Začíná 15. 2. Otevře se po zkouškovém.</p></div>
   </div>`;
 }
 function viewSemester() {
   app.innerHTML = `${crumbs([['Domů', '#domu'], ['1. ročník', '#rocnik'], ['Zimní semestr']])}<h1>Zimní semestr</h1><p class="sub">Termíny zkoušek se samy ukážou v kalendáři plánovače.</p>
-  <div class="row" style="margin-bottom:14px"><a class="btn" href="#predmety">Vybrat předměty a způsob učení</a><a class="btn" href="#soubory">Soubory ke stažení</a></div>
+  <div class="row" style="margin-bottom:14px"><a class="btn" href="#predmety">Vybrat předměty a způsob učení</a><a class="btn" href="#knihovna">Studijní knihovna</a></div>
   <div class="grid">${sorted().map(subjCard).join('')}
    <form class="card" id="ownF"><h2>Přidat předmět</h2>
     <p class="mute" style="margin-top:0">Pro předměty bez připraveného materiálu – hlídá jen termín.</p>
@@ -907,7 +958,7 @@ function viewSubj(s) {
      <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a>${Pom.list(s.id).length ? `<a class="btn s" href="#slabiny/${s.id}">Slabá místa (${Pom.list(s.id).length})</a>` : ''}</div></div>` : ''}
    ${s.links?.some(l => !/drive\.google/.test(l.u)) ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.filter(l => !/drive\.google/.test(l.u)).map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
   </div>
-  ${filesOf(s) ? `<div class="card" style="margin-top:16px"><h2>Ke stažení</h2><ul class="list">${filesOf(s)}</ul></div>` : ''}
+  ${(window.SOUB.mat[s.id] || []).length ? `<div class="card" style="margin-top:16px"><h2>Studijní knihovna</h2><ul class="polic mini">${window.SOUB.mat[s.id].map((x, i) => `<li><a href="#kniha/${s.id}.m.${i + 1}">${obal(`${s.id}.m.${i + 1}`, x)}<b>${esc(x.t)}</b><span class="mute">${x.str} stran</span></a></li>`).join('')}</ul></div>` : ''}
   ${window.Skr && Skr.has(s) ? `<div class="card" style="margin-top:16px"><h2>Skripta</h2><p style="margin-top:0">${s.id === 'uvp' ? 'Celý text ke všem 36 okruhům se schématy, hledáním a tahákem.' : 'Zkrácený text ke všem lekcím s hledáním a tahákem.'}</p><div class="row"><a class="btn p" href="#skripta/${s.id}">Otevřít skripta</a><a class="btn" href="#skripta/${s.id}/tahak">Tahák</a></div></div>` : ''}
   ${chs && progress(s).n ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
   ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
@@ -946,7 +997,7 @@ function viewItem(s, id) {
   app.innerHTML = `<div class="item" style="--c:${col(s)}">${crumbs([['Zimní semestr', '#zimni'], [s.short || s.name, '#p/' + s.id], [it.t]])}
   <span class="tag c" style="--c:${col(s)}">${esc({ b: 'čtení + kvíz', z: 'zkus ' + g('sama', 'sám', 'to'), x: 'cvičná zkouška', r: 'opakování', v: 'video', pp: 'papír a zvýrazňovač', kv: 'procvičení' }[it.k] || 'úkol')}</span>
   <h1 style="margin-top:8px">${esc(it.t)}</h1>
-  <p class="sub">${it.ch ? 'Kapitola ' + esc(it.ch.n) + ' · ' : ''}${esc(it.p || '')} · ${it.min || 0} min</p>
+  <p class="sub">${it.ch ? 'Kapitola ' + esc(it.ch.n) + ' · ' : ''}${it.k === 'v' ? esc(s.name) : esc(it.p || '')} · ${it.min || 0} min</p>
   ${les ? `<div class="now"><div class="t"><b>${P.les[K] ? 'Pokračuj, kde ' + g('jsi přestala', 'jsi přestal', 'to minule skončilo') : 'Projdi si to krok za krokem'}</b><span>${window.Skr && Skr.forItem(s, it) ? 'Přečteš část ze skript, hned si ji ověříš, roztřídíš pojmy a na konci napíšeš odpověď jako u zkoušky.' : 'Tipneš si, přečteš kousek, hned si ho ověříš. Na konci to umíš říct vlastními slovy.'}</span></div><a class="btn p" href="#uc/${s.id}/${encodeURIComponent(id)}">${P.les[K] ? 'Pokračovat' : 'Učit se'}</a></div>` : ''}
   ${it.go ? `<div class="now"><div class="t"><b>Připravená?</b><span>Až skončíš, vrať se sem a klikni na Hotovo.</span></div><a class="btn p" href="${it.go}">Spustit</a></div>`.replace('Připravená', g('Připravená', 'Připravený', 'Jdeme na to')) : ''}
   ${P.words?.[K] ? `<div class="card" style="margin-bottom:14px" data-read><h2>Tvými slovy ${say()}</h2><p style="margin:0">${esc(P.words[K])}</p></div>` : ''}
@@ -1386,14 +1437,14 @@ $('lostB').onclick = () => {
 };
 
 /* účet */
-Cloud.init({ table: 'studium', get: () => P, status: t => { $('accL').textContent = /Synchronizováno/.test(t) ? 'Synchronizováno' : 'Účet'; $('accB').title = t; },
-  empty: FRESH,
+Cloud.init({ table: 'studium', get: () => P, status: t => { if (/^Nepřihlášeno/.test(t) && FL) { FL = null; rerender(); } $('accL').textContent = /Synchronizováno/.test(t) ? 'Synchronizováno' : 'Účet'; $('accB').title = t; },
+  empty: FRESH, onLogin: () => loadFiles(),
   set: (R, cizi) => { const me = cizi ? null : P.me, st = cizi ? null : P.set; P = Object.assign(FRESH(), R); if (!P.me && me) P.me = me; if ((!P.set || !Object.keys(P.set).length) && st) P.set = st; if (!P.quotes || !P.quotes.length) P.quotes = [0, 1, 3]; try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {} Prefs.apply(SET()); rerender(); } });
 $('accB').onclick = () => Cloud.show();
 
 window.Pom && Pom.init({ app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
 window.Skr && Skr.init({ app, esc, plain, flat, bolds, crumbs, sayBtn: say, g, save, T, isDone, get P() { return P; } });
-window.Vid && Vid.init({ esc, subjects, toast });
+window.Vid && Vid.init({ esc, subjects, toast, has: n => (FL || []).includes(n), login: loginCard });
 window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
 /* plánovač ve stejném okně mění nastavení a profil → převzít, ať je další uložení nepřepíše */
 addEventListener('storage', e => {

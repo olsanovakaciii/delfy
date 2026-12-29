@@ -150,5 +150,13 @@ window.Cloud = (() => {
     if (error) { try { const j = await error.context.json(); return { error: j.error || 'Chyba serveru.' }; } catch (e) { return { error: 'net' }; } }
     return data;
   }
-  return { init, save, show, peek, putTo, ask, user: () => me };
+  // Videa a materiály v soukromém úložišti (čte přihlášený, nahrává jen majitelka – hlídají to pravidla v Supabase).
+  const MAJ = '1ab7d38f-ba92-4c3b-91df-ce4074c41276', box = () => sb.storage.from('materialy');
+  const files = {
+    owner: () => !!me && me.id === MAJ,
+    list: async () => { if (!sb || !me) return null; const { data, error } = await box().list('', { limit: 500 }); return error ? null : data.map(x => x.name); },
+    url: async (n, jmeno) => { if (!sb || !me) return null; const { data } = await box().createSignedUrl(n, 21600, jmeno ? { download: jmeno } : undefined); return data && data.signedUrl; },
+    put: async (n, f) => { const { error } = await box().upload(n, f, { upsert: true, contentType: /pdf$/.test(n) ? 'application/pdf' : 'video/mp4', cacheControl: '31536000' }); return error ? error.message || 'chyba' : ''; },
+  };
+  return { init, save, show, peek, putTo, ask, files, user: () => me };
 })();
