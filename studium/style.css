@@ -303,3 +303,12 @@ ol.rz{list-style:none;padding:0;margin:6px 0 10px}ol.rz li{display:flex;gap:14px
 .polic.mini{grid-template-columns:repeat(auto-fill,120px)}
 .kn{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:26px;align-items:start}.knob{columns:2 220px;padding-left:22px}.knob li{margin:0 0 6px;break-inside:avoid}
 @media(max-width:640px){.kn{grid-template-columns:1fr}.kno{max-width:190px}.polic{grid-template-columns:repeat(2,1fr)}}
+
+/* růžová v portálu: stejné rozložení, víc krásy */
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] body{background:#fffafc radial-gradient(90% 60% at 100% 0%,#fce6ef 0%,#fff5f9 45%,#fffafc 100%) fixed}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] :is(h1,h2,h3,.serif,.big,.big2,.now b){font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:0}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .card{border-radius:24px;border-color:#f6dfe8;box-shadow:0 10px 30px rgb(168 50 106 / .08)}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .now{background:linear-gradient(135deg,#b63f78,var(--acc) 45%,#842450);border-radius:24px}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .btn.p:not(.now *){background:linear-gradient(135deg,#bd4a80,var(--acc));border-color:transparent}html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .btn{border-width:1px}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .bar i{background:linear-gradient(90deg,#dd83a6,var(--acc))}
+html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] :is(h1,h2,h3,.big,.big2,.now b){font-variant-numeric:lining-nums}
