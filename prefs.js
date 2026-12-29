@@ -119,11 +119,11 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
   function panel(el, portalUrl) {
     const S = set(), m = me() || {}, dys = S.font === DYS.font && +S.ls > 0;
     el.innerHTML = `<div class="pp">
-      <h3>👤 Profil</h3>
+      <h3>Profil</h3>
       <label class="pp-f"><span>Jméno</span><input data-me="name" value="${E(m.name)}"></label>
       <label class="pp-f"><span>Jak ti mám říkat? <small>(oslovení)</small></span><input data-me="call" value="${E(m.call)}"></label>
       <div class="pp-f"><span>Jak o tobě mám psát?</span><div class="pp-seg">${[['f', 'Žena'], ['m', 'Muž'], ['n', 'Nechci uvádět']].map(([v, t]) => `<label><input type="radio" name="ppg" data-me="g" value="${v}" ${(m.g || 'f') === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
-      <h3>🔤 Čtení a písmo</h3>
+      <h3>Čtení a písmo</h3>
       ${TG('dys', 'Písmo pro dyslexii', 'Jedním klepnutím: písmo Lexend, větší mezery a řádkování, kratší řádky', dys)}
       <details ${S.font || +S.fs !== 1 || +S.lh ? 'open' : ''}><summary>Pokročilé nastavení</summary>
        <label class="pp-f"><span>Písmo</span><select data-pp="font">${Object.entries(FONTS).map(([k, v]) => `<option value="${k}" ${S.font === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -131,7 +131,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
        ${TG('bold', 'Silnější písmo', '', S.bold)}
        <button type="button" class="pp-b" data-ppreset="1">Vrátit čtení na výchozí</button>
       </details>
-      <h3>🎨 Zobrazení</h3>
+      <h3>Zobrazení</h3>
       <label class="pp-f"><span>Barvy</span><select data-pp="look"><option value="klid" ${S.look !== 'ozdobny' ? 'selected' : ''}>Modrá</option><option value="ozdobny" ${S.look === 'ozdobny' ? 'selected' : ''}>Růžová</option></select></label>
       ${TG('hc', 'Vysoký kontrast', 'Výrazné okraje a tmavší text', S.hc)}
       ${TG('cb', 'Jiné barvy pro správně a špatně', 'Modrá a oranžová místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}

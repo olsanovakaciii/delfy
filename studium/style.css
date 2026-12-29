@@ -312,3 +312,9 @@ html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .now{background:li
 html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .btn.p:not(.now *){background:linear-gradient(135deg,#bd4a80,var(--acc));border-color:transparent}html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .btn{border-width:1px}
 html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] .bar i{background:linear-gradient(90deg,#dd83a6,var(--acc))}
 html.emb[data-theme=papir][data-look=klid][data-barva=ruzova] :is(h1,h2,h3,.big,.big2,.now b){font-variant-numeric:lining-nums}
+
+/* sjednocení s plánovačem: písmo, tvary, mobil */
+html.emb[data-theme=papir][data-look=klid][data-barva=modra] :is(.ch b,.qq2,.now b){font-family:Archivo,Inter,sans-serif;font-style:normal}
+html.emb[data-theme=papir][data-look=klid][data-barva=modra] :is(.btn,.chip){border-radius:10px;border-width:1px;border-color:var(--line)}html.emb[data-theme=papir][data-look=klid] .btn.p{border-color:var(--acc)}html.emb[data-theme=papir][data-look=klid] .now .btn:not(.p){border-color:rgb(255 255 255 / .5)}
+.tag{font-size:13px}
+@media(max-width:820px){html.emb .hbtn{display:none}html.emb .hrow{min-height:54px}html.emb .tabs{margin-left:0;width:100%;justify-content:space-between}}

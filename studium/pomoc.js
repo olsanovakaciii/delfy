@@ -174,7 +174,8 @@ window.Pom = (() => {
   }
   function buddy() {
     let el = $('apoB'); const r = location.hash.slice(1).split('/')[0], S = A.set();
-    if (S.bud === false || r === 'vitej' || r === 'fokus' || !A.P.me) { el?.remove(); return; }
+    const mob = innerWidth <= 820 && !['uc', 'h', 'skripta', 'opak', 'trenink', 'popis'].includes(r); // na mobilu jen při učení, jinak zakrývá tlačítka
+    if (mob || S.bud === false || r === 'vitej' || r === 'fokus' || !A.P.me) { el?.remove(); return; }
     if (!el) {
       el = document.createElement('div'); el.id = 'apoB';
       el.innerHTML = `<div class="apP" id="apP" role="dialog" aria-label="Apollo, parťák na učení" hidden></div><div class="apS" id="apS" role="status"></div><button type="button" class="apI" id="apI" aria-expanded="false" aria-controls="apP" aria-label="Apollo: pomoc při učení">${window.Vzory ? Vzory.apollo() : 'A'}</button>`;

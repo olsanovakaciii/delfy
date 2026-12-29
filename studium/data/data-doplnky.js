@@ -88,7 +88,7 @@ U.extra.tah = { k: 'r', t: 'Tahák: dvojice, čísla, články, letopočty', p: 
 
 /* ===== Soukromé právo 1 ===== */
 const O = window.SUBJ_OSP; O.ai = false; O.name = 'Soukromé právo 1 (MOSP1)'; O.short = 'Soukromko';
-O.note = 'Prošla jsem témata přednášek ve tvé složce a přidala postup řešení příkladů ze seminářů.';
+O.note = 'Obsah podle témat přednášek a s postupem řešení příkladů.';
 add(O, 'c1', 'o1', { id: 'o14', t: 'Tři teorie: jak odlišit soukromé a veřejné právo', p: 'přednáška 1', min: 15,
   task: 'Vezmi příklad: stát kupuje počítače pro soud. Zkus na něj všechny tři teorie.',
   ex: ['<b>Zájmová teorie</b> (Ulpián): komu to slouží. Je nejstarší, ale vágní, protože mnoho případů slouží státu i jednotlivci.',

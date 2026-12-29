@@ -833,15 +833,15 @@ const choice = x => `<a class="ch" href="${learn(x)}"><b>${esc(x.it.t)}</b><span
 function viewYear() {
   const S = subjects(), act = S.filter(s => !passed(s));
   const nx = act.filter(s => s.exam && between(T(), s.exam) >= 0).sort((a, b) => a.exam.localeCompare(b.exam))[0];
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['1. ročník']])}<h1>1. ročník</h1><p class="sub">Právnická fakulta UP v Olomouci · 2026/27</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['1. ročník']])}<h1>1. ročník</h1><p class="sub">Právnická fakulta UP v Olomouci · 2026/27</p>
   <div class="grid tiles">
-   <a class="card tile sem" href="#zimni"><span class="tag">teď</span><h2>❄️ Zimní semestr</h2><p class="mute">${S.length} předmětů${nx ? ' · nejbližší: ' + esc(nx.short || nx.name) + ' ' + fmtD(nx.exam) : ''}</p></a>
+   <a class="card tile sem" href="#zimni"><span class="tag">teď</span><h2>Zimní semestr</h2><p class="mute">${S.length} předmětů${nx ? ' · nejbližší: ' + esc(nx.short || nx.name) + ' ' + fmtD(nx.exam) : ''}</p></a>
    <a class="card tile" href="#knihovna"><h2>Studijní knihovna</h2><p class="mute">Polička s materiály a videi ke všem předmětům.</p></a>
-   <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>🌱 Letní semestr</h2><p class="mute">Začíná 15. 2. Otevře se po zkouškovém.</p></div>
+   <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>Letní semestr</h2><p class="mute">Začíná 15. 2. Otevře se po zkouškovém.</p></div>
   </div>`;
 }
 function viewSemester() {
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['1. ročník', '#rocnik'], ['Zimní semestr']])}<h1>Zimní semestr</h1><p class="sub">Termíny zkoušek se samy ukážou v kalendáři plánovače.</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['1. ročník', '#rocnik'], ['Zimní semestr']])}<h1>Zimní semestr</h1><p class="sub">Termíny zkoušek se samy ukážou v kalendáři plánovače.</p>
   <div class="row" style="margin-bottom:14px"><a class="btn" href="#predmety">Vybrat předměty a způsob učení</a><a class="btn" href="#knihovna">Studijní knihovna</a></div>
   <div class="grid">${sorted().map(subjCard).join('')}
    <form class="card" id="ownF"><h2>Přidat předmět</h2>
@@ -882,7 +882,7 @@ function viewPlan(only) {
      ${d === t && ds.to > 22 * 60 ? '<p class="hint">Do desíti večer se to nevejde. Udělej první úkol a zbytek se zítra sám rozdělí.</p>' : ''}
      <div class="rzf">${todo.length ? `<label class="mute">Začít v <input type="time" class="f" data-rzd="${d}" value="${R.d[d] || R.od}" aria-label="Začátek učení, ${dayName(d)}"></label>` : ''}<button type="button" class="alink" data-volno="${d}">${off ? 'Zrušit volno' : 'Mám volno'}</button></div></section>`;
   };
-  app.innerHTML = `${crumbs(only ? [['Zimní semestr', '#zimni'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Domů', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
+  app.innerHTML = `${crumbs(only ? [['Zimní semestr', '#zimni'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Dnes', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
    <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
    <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}"><i class="sdot" style="--c:${col(s)}"></i>${esc(nick(s))}</a>`).join('')}</div>
    ${only || P.nov || (P.bez || {}).v ? '' : `<p style="margin:0 0 12px"><a href="#videa">Plán výroby videí a materiálů</a></p>`}
@@ -906,7 +906,7 @@ function postup(s) {
   const c = L.find(x => x.id === PO) || L.find(x => !/nemusíš/.test(x.t) && un(x).length) || L[L.length - 1], K = kr(c), u = un(c), left = u.reduce((n, id) => n + (M[id].min || 10), 0);
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
    <p class="mute" style="margin-top:0">${!K.length ? 'Tuhle část nemusíš dělat.' : u.length ? `Hotovo ${K.length - u.length} z ${K.length}. Zbývá asi ${hodin(left)}. Dělej to odshora dolů.` : 'Celá kapitola hotová.'}</p>
-   <ul class="list">${K.map((id, i) => { const it = M[id], d = isDone(s, id), now = id === u[0]; return `<li class="${d ? 'done' : ''}"><button type="button" class="chk ${d ? 'on' : ''}" data-done="${s.id}|${esc(id)}" aria-pressed="${!!d}" aria-label="Hotovo: ${esc(it.t)}"></button><div style="flex:1;min-width:0"><b>${i + 1}. ${{ v: '', pp: '', kv: '' }[it.k] ?? 'Lekce '}${esc(it.t)}</b><br><span class="mute">${it.min || 10} min</span>${now ? `<div class="row" style="margin-top:8px"><a class="btn p s" href="${learn({ s, it })}">Začít tady</a></div>` : ''}</div>${now || d ? '' : `<a class="btn s" href="${learn({ s, it })}" aria-label="Otevřít: ${esc(it.t)}">Otevřít</a>`}</li>`; }).join('')}</ul>
+   <ul class="list">${K.map((id, i) => { const it = M[id], d = isDone(s, id), now = id === u[0]; return `<li class="${d ? 'done' : ''}"><button type="button" class="chk ${d ? 'on' : ''}" data-done="${s.id}|${esc(id)}" aria-pressed="${!!d}" aria-label="Hotovo: ${esc(it.t)}"></button><div style="flex:1;min-width:0"><b>${i + 1}. ${{ v: '', pp: '', kv: '' }[it.k] ?? 'Lekce: '}${esc(it.t.replace(/^\d+\. /, ''))}</b><br><span class="mute">${it.min || 10} min</span>${now ? `<div class="row" style="margin-top:8px"><a class="btn p s" href="${learn({ s, it })}">Začít tady</a></div>` : ''}</div>${now || d ? '' : `<a class="btn s" href="${learn({ s, it })}" aria-label="Otevřít: ${esc(it.t)}">Otevřít</a>`}</li>`; }).join('')}</ul>
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" ${P.nov || (P.bez || {}).v ? 'hidden' : ''} style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
     <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
@@ -1086,7 +1086,7 @@ function viewTrain(sid, id) {
 function viewRepeat(sid) {
   if (!LES) {
     const L = dueList(sid).slice(0, 10).map(x => ({ t: 'q', s: x.s, it: x.it, i: x.i, top: 1 }));
-    if (!L.length) { app.innerHTML = `${crumbs([['Domů', '#domu'], ['Opakování']])}<h1>Opakování</h1><div class="now"><div class="t"><b>Teď není co opakovat</b><span>Otázky, na které odpovíš při učení, se sem samy vrátí ve správný den.</span></div><a class="btn p" href="#domu">Domů</a></div>`; return; }
+    if (!L.length) { app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Opakování']])}<h1>Opakování</h1><div class="now"><div class="t"><b>Teď není co opakovat</b><span>Otázky, na které odpovíš při učení, se sem samy vrátí ve správný den.</span></div><a class="btn p" href="#domu">Domů</a></div>`; return; }
     for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
     LES = { rep: 1, L, i: 0, ok: 0, n: 0, txt: '', shown: 0, sid };
   }
@@ -1226,7 +1226,7 @@ function dict() {
 function viewDict() {
   const D = dict(), ids = [...new Set(D.map(x => x.s))].map(subj).filter(Boolean);
   const seg = (k, L) => `<div class="row dseg" role="group">${L.map(([v, t]) => `<button class="btn s ${DI[k] === v ? 'p' : ''}" data-di="${k}|${v}" aria-pressed="${DI[k] === v}">${esc(t)}</button>`).join('')}</div>`;
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['Slovníček']])}<h1>Slovníček</h1><p class="sub">Pojmy ze všech předmětů na jednom místě.</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Slovníček']])}<h1>Slovníček</h1><p class="sub">Pojmy ze všech předmětů na jednom místě.</p>
    <input class="f" id="dQ" type="search" value="${esc(DI.q)}" placeholder="Hledat pojem nebo význam" aria-label="Hledat" style="width:100%;margin-bottom:12px">
    ${seg('s', [['', 'Všechny předměty'], ...ids.map(s => [s.id, s.short || s.name])])}${seg('l', [['', 'Všechny jazyky'], ...Object.entries(LANG)])}
    <p class="mute" id="dN" role="status"></p><dl class="dict card" id="dL"></dl><div class="row"><button class="btn" id="dM" hidden>Ukázat další</button></div>`;
@@ -1247,12 +1247,12 @@ function viewDict() {
 function viewGames() {
   const S = subjects().filter(s => s.built), J = SET().jokes, Q = P.quotes;
   QI = Math.min(QI, Q.length - 1);
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['Hry']])}<h1>🎮 Hry</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
-  ${J ? `<div id="qSlot">${quoteCard(Q[QI])}</div><div class="row" style="margin:10px 0 24px"><button class="btn" id="qP">← Předchozí</button><button class="btn p" id="qN">Další hláška →</button><span class="mute">Sbírka: ${Q.length} z ${CHARS.length} · další se odemykají za úkoly a hry</span></div>` : ''}
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Hry']])}<h1>Hry</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
   <a class="card tile" href="#popis" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Popisování obrázků</h2><p class="mute" style="margin:0">Vracej popisky do schémat, nebo si nahraj vlastní obrázek.</p></a>
   <a class="card tile" href="#slovnik" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Slovníček</h2><p class="mute" style="margin:0">Pojmy ze všech předmětů, česky, latinsky i anglicky.</p></a>
   <div class="grid">${S.map(s => { const A = window.Hry ? Hry.acts(s) : [];
-    return `<a class="card tab tile" style="--c:${col(s)}" href="#h/${s.id}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0">${A.map(a => a[1].replace(/^[^\wÁ-ž]+ ?/, '')).join(' · ')}</p></a>`; }).join('')}</div>`;
+    return `<a class="card tab tile" style="--c:${col(s)}" href="#h/${s.id}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0">${A.map(a => a[1].replace(/^[^\wÁ-ž]+ ?/, '')).join(' · ')}</p></a>`; }).join('')}</div>
+  ${J ? `<details class="viac"><summary>Hláška na povzbuzení</summary><div id="qSlot">${quoteCard(Q[QI])}</div><div class="row" style="margin:10px 0 24px"><button class="btn" id="qP">← Předchozí</button><button class="btn p" id="qN">Další hláška →</button><span class="mute">Sbírka: ${Q.length} z ${CHARS.length} · další se odemykají za úkoly a hry</span></div></details>` : ''}`;
   if (J) { const mv = d => { QI = (QI + d + Q.length) % Q.length; $('qSlot').innerHTML = quoteCard(Q[QI]); }; $('qP').onclick = () => mv(-1); $('qN').onclick = () => mv(1); }
 }
 
@@ -1260,11 +1260,11 @@ function viewGames() {
 function viewRewards() {
   const t = T(), S = SET();
   const days = [...Array(35)].map((_, i) => addD(t, i - 34));
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['Odměny']])}<h1>🏅 Odměny</h1><p class="sub">Razítko dostaneš za každý den, kdy uděláš aspoň jednu věc. 🏅 = celý denní plán.</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Odměny']])}<h1>Odměny</h1><p class="sub">Razítko dostaneš za každý den, kdy uděláš aspoň jednu věc. 🏅 = celý denní plán.</p>
   <div class="grid">
    <div class="card"><h2>Razítka dnů</h2><div class="stamps big">${days.map(d => `<span class="st ${P.stamps[d] === 2 ? 'g' : P.stamps[d] ? 'on' : ''} ${d === t ? 'today' : ''}" title="${fmtD(d)}">${P.stamps[d] === 2 ? '🏅' : P.stamps[d] ? '✓' : parse(d).getDate()}</span>`).join('')}</div>
     <p style="margin:12px 0 0">Studijní dny v řadě: <b>${streak()}</b> 🔥 · Celkem razítek: <b>${Object.keys(P.stamps).length}</b></p></div>
-   <div class="card"><h2>🎁 Moje menu odměn</h2><p class="mute" style="margin-top:0">Po splněném dni nebo kapitole ti jednu nabídnu.</p>
+   <div class="card"><h2>Moje menu odměn</h2><p class="mute" style="margin-top:0">Po splněném dni nebo kapitole ti jednu nabídnu.</p>
     <ul class="list">${(S.rew || []).map((r, i) => `<li><span style="flex:1">${esc(r)}</span><button class="alink" data-rdel="${i}" aria-label="Smazat ${esc(r)}">✕</button></li>`).join('')}</ul>
     <form class="row" id="rwF" style="margin-top:8px"><input class="f" id="rwI" placeholder="Např. vana s knížkou" aria-label="Nová odměna" style="flex:1"><button class="btn s">Přidat</button></form></div>
   </div>
@@ -1287,9 +1287,9 @@ function viewSettings() {
   const S = SET(), m = P.me || {}, user = Cloud.user && Cloud.user();
   const voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^cs/i.test(v.lang));
   const dys = S.font === Prefs.DYS.font && +S.ls > 0;
-  app.innerHTML = `${crumbs([['Domů', '#domu'], ['Nastavení']])}<h1>⚙️ Nastavení</h1><p class="sub">Všechno se ukládá hned. S účtem se nastavení přenáší i do mobilu.</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Nastavení']])}<h1>Nastavení</h1><p class="sub">Všechno se ukládá hned. S účtem se nastavení přenáší i do mobilu.</p>
   <div class="grid set">
-   <section class="card"><h2>👤 Profil</h2>
+   <section class="card"><h2>Profil</h2>
     <label class="fld"><span>Jméno</span><input class="f" data-me="name" value="${esc(m.name || '')}"></label>
     <label class="fld"><span>Jak ti mám říkat? <small class="mute">(oslovení)</small></span><input class="f" data-me="call" value="${esc(m.call || '')}"></label>
     <fieldset class="fld"><legend>Jak o tobě mám psát?</legend><div class="seg3">${[['f', 'Žena'], ['m', 'Muž'], ['n', 'Nechci uvádět']].map(([v, t]) => `<label class="opt2"><input type="radio" name="sg" data-me="g" value="${v}" ${(m.g || 'f') === v ? 'checked' : ''}><b>${t}</b></label>`).join('')}</div></fieldset>
@@ -1297,11 +1297,11 @@ function viewSettings() {
     <h3>Účet</h3><p class="mute" style="margin-top:0">${user ? g('Přihlášená', 'Přihlášený', 'Přihlášení') + ': ' + esc(user.email) : 'Nejsi ' + g('přihlášená', 'přihlášený', 'přihlášen/a') + ' – data jsou jen v tomhle prohlížeči.'}</p>
     <button class="abtn" id="sAcc">${user ? 'Účet a synchronizace' : 'Vytvořit účet / přihlásit se'}</button>
    </section>
-   <section class="card"><h2>🎨 Barvy</h2><p class="mute" style="margin-top:0">Barevná paleta</p>${themePick(S)}
+   <section class="card"><h2>Barvy</h2><p class="mute" style="margin-top:0">Barevná paleta</p>${themePick(S)}
     <div class="tgl-list" style="margin-top:12px">${tgl('hc', 'Vysoký kontrast', 'Černá na bílé, silné okraje. Pomáhá i při horším zraku.', S.hc)}
     ${tgl('cb', 'Jiné barvy pro správně a špatně', 'Správně/špatně modře a oranžově místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}</div>
    </section>
-   <section class="card"><h2>🔤 Čtení a písmo</h2>
+   <section class="card"><h2>Čtení a písmo</h2>
     <div class="tgl-list">${tgl('dys', 'Písmo pro dyslexii', 'Jedním klepnutím: písmo Lexend (navržené pro snazší čtení), větší mezery a řádkování, kratší řádky, krémové pozadí', dys)}</div>
     <details class="adv" ${S.font || +S.fs !== 1 || +S.lh || S.bg ? 'open' : ''}><summary>Pokročilé nastavení</summary>
      <label class="fld"><span>Písmo</span><select class="f" data-set="font">${Object.entries(Prefs.FONTS).map(([k, v]) => `<option value="${k}" ${S.font === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
@@ -1316,12 +1316,12 @@ function viewSettings() {
      <button class="btn s" id="sRst">Vrátit čtení na výchozí</button>
     </details>
    </section>
-   <section class="card"><h2>🔊 Předčítání</h2><p class="mute" style="margin-top:0">Tlačítko 🔊 je u úkolů, otázek, odpovědí, kartiček i hlášek.</p>
+   <section class="card"><h2>Předčítání</h2><p class="mute" style="margin-top:0">Tlačítko 🔊 je u úkolů, otázek, odpovědí, kartiček i hlášek.</p>
     ${rng('rate', 'Rychlost čtení', 0.6, 1.8, 0.1, S.rate, FMT.rate)}
     <label class="fld"><span>Hlas</span><select class="f" data-set="voice"><option value="">Automaticky (čeština)</option>${voices.map(v => `<option ${S.voice === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
     <button class="btn s say-test" id="sSay">🔊 Vyzkoušet</button>
    </section>
-   <section class="card"><h2>🧘 Soustředění a smysly</h2><div class="tgl-list">
+   <section class="card"><h2>Soustředění a smysly</h2><div class="tgl-list">
     ${tgl('calm', 'Klidný režim', 'Bez konfet, animací a odpočtů dní, tlumené barvy', S.calm)}
     ${tgl('motion', 'Pohyb a animace', 'Vypni, pokud tě pohyb na obrazovce ruší', S.motion)}
     ${tgl('sound', 'Zvuky', 'Jemný tón na konci bloku a 2 minuty před koncem', S.sound)}
@@ -1334,11 +1334,11 @@ function viewSettings() {
     ${rng('vol', 'Hlasitost', 0.05, 1, 0.05, S.vol, FMT.vol)}
     <button class="btn s" id="sNz">${NZ.kind ? '■ Zastavit zvuk' : '▶ Vyzkoušet zvuk'}</button>
    </section>
-   <section class="card"><h2>☕ Pauzy</h2>
+   <section class="card"><h2>Pauzy</h2>
     <label class="fld"><span>Připomenout pauzu po</span><select class="f" data-set="brk">${[0, 15, 20, 25, 30, 45, 60].map(v => `<option value="${v}" ${+S.brk === v ? 'selected' : ''}>${v ? v + ' minutách' : 'nepřipomínat'}</option>`).join('')}</select></label>
     <label class="fld"><span>Pojistka proti hyperfokusu (napít, najíst, protáhnout)</span><select class="f" data-set="hyper">${[0, 60, 90, 120, 150].map(v => `<option value="${v}" ${+S.hyper === v ? 'selected' : ''}>${v ? 'po ' + v + ' minutách' : 'vypnuto'}</option>`).join('')}</select></label>
    </section>
-   <section class="card"><h2>📅 Data zkoušek</h2><p class="mute" style="margin-top:0">Nastavíš je na stránce předmětu.</p><div class="row">${subjects().map(s => `<a class="btn s" href="#p/${s.id}">${esc(s.short || s.name)}</a>`).join('')}</div>
+   <section class="card"><h2>Data zkoušek</h2><p class="mute" style="margin-top:0">Nastavíš je na stránce předmětu.</p><div class="row">${subjects().map(s => `<a class="btn s" href="#p/${s.id}">${esc(s.short || s.name)}</a>`).join('')}</div>
     <h3>Začít znovu</h3><p class="mute" style="margin-top:0">Smaže odškrtnutí, razítka a výsledky. Profil a nastavení zůstanou.</p><button class="btn s" id="sReset">Smazat můj postup</button></section>
   </div>`;
   bindSettings();

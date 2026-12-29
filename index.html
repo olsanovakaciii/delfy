@@ -235,33 +235,34 @@ html[data-look=klid] .yr i.l1{background:var(--y1)}html[data-look=klid] .yr i.l2
 @media(max-width:820px){html[data-look=klid] .dock{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html[data-look=klid] .dock .on{background:var(--k2);color:var(--k1)}html[data-look=klid] #stF{height:calc(100dvh - 65px - env(safe-area-inset-bottom,0px))}}
 @media(max-width:600px){html[data-look=klid] .f4{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-look=klid] .f4 a{font-size:16px}html[data-look=klid] .fold{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 /* trojzubec = připnuté boční menu (jen počítač), stav v localStorage „panel“ */
+.nvic>summary{list-style:none;cursor:pointer;padding:11px 14px;min-height:44px;border-radius:14px;color:var(--onhot)}.nvic>summary::-webkit-details-marker{display:none}.nvic>summary::after{content:" ▾"}.nvic[open]>summary::after{content:" ▴"}.nvic>summary:hover{background:rgba(255,255,255,.12)}details.card>summary{list-style-position:inside}
+.pill[href]{color:inherit;text-decoration:none}.dock a,.dock button{font-size:13px}@media(max-width:600px){#v-nakup .add input,#bkT,#bkA{flex:1 1 100%}#v-nakup .add{flex-wrap:wrap}}
 .pinB{display:none!important}
 @media(min-width:1000px){.brand .pinB{display:grid!important;place-items:center;width:44px;height:44px;margin-left:auto;border-radius:10px;color:#fff}.brand .pinB:hover{background:rgba(255,255,255,.14)}.pinB svg{width:24px;height:24px}
  html[data-look=klid] .dock .pinB{display:flex!important;margin-left:0;padding:0 10px;color:var(--k1)}html[data-look=klid] #mClose{margin-left:0}
  html[data-look=klid] body.pin nav{transform:none;visibility:visible;box-shadow:none;width:250px;transition:none}html[data-look=klid] body.pin .dock,html[data-look=klid] body.pin #mClose{display:none}
  html[data-look=klid] body.pin .app{padding:0 0 0 250px}html[data-look=klid] body.pin #stF{height:100dvh}body.pin .brand .pinB{background:rgba(255,255,255,.18)}}
-/* ===== růžová: stejné rozložení a paleta jako dřív, jen víc krásy (písmo, přechody, krajka, mašličky) ===== */
+/* ===== růžová: stejné rozložení a paleta jako dřív, jen víc krásy (písmo, přechody, krajka, hvězdná obloha se souhvězdím Delfína, složky se vzory) ===== */
 html[data-look=klid][data-barva=ruzova]{--hotd:#842450}
 html[data-barva=ruzova]:not([data-theme=hc]) body{background:#fffafc radial-gradient(90% 60% at 100% 0%,#fce6ef 0%,#fff5f9 45%,#fffafc 100%) fixed}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] :is(h1,.card h2,.brand span,.pf,dialog h2,.now1 h2,.hsec,.big,.rg i,.zk b.n){font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:0}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .brand small{font-family:Inter,system-ui,sans-serif;font-weight:400}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .scr{font-family:"Great Vibes","Playfair Display",cursive;font-weight:400;font-size:1.32em;line-height:1}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .card{border-radius:24px;border-color:#f6dfe8;box-shadow:0 10px 30px rgb(168 50 106 / .08)}html[data-barva=ruzova]:not([data-theme=hc]) .card h2{font-size:21px}
-html[data-barva=ruzova]:not([data-theme=hc]) .ck h2::before{content:"";width:26px;height:22px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cg fill='none' stroke='%23d9709a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11q-8-9-13-6t0 13q5 3 13-7q8-9 13-6t0 13q-5 3-13-7l-6 14M18 11l6 14'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] :is(.pill,.f){border-radius:99px}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .pill.w:not(.now1 *){background:linear-gradient(135deg,#bd4a80,var(--hot))}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] textarea.f{border-radius:20px}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .now1 .pill.w{box-shadow:0 6px 18px rgb(60 5 32 / .25)}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] body.dom header.top{background:none;box-shadow:none;clip-path:none;z-index:1}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .now1{background:none;box-shadow:none;clip-path:none;position:relative;padding-bottom:52px}html[data-barva=ruzova]:not([data-theme=hc]) body.dom main{position:relative;isolation:isolate}
-html[data-barva=ruzova]:not([data-theme=hc]) .now1::before{content:"";position:absolute;z-index:-1;inset:-260px -100vmax 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' opacity='.1'%3E%3Cpath id='m' d='M18 18q-7-9-11-6t0 12q4 3 11-6q7-9 11-6t0 12q-4 3-11-6l-5 11M18 18l5 11'/%3E%3Cpath d='M54 54q-7-9-11-6t0 12q4 3 11-6q7-9 11-6t0 12q-4 3-11-6l-5 11M54 54l5 11'/%3E%3C/g%3E%3C/svg%3E") 50% 0/84px,linear-gradient(180deg,#b63f78,var(--hot) 45%,var(--hotd));-webkit-mask:radial-gradient(circle 15px at 50% 0,#000 98%,#0000) 50% 100%/30px 15px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 14px) no-repeat;mask:radial-gradient(circle 15px at 50% 0,#000 98%,#0000) 50% 100%/30px 15px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 14px) no-repeat}
+html[data-barva=ruzova]:not([data-theme=hc]) .now1::before{content:"";position:absolute;z-index:-1;inset:-260px -100vmax 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='300' fill='%23fff'%3E%3Ccircle cx='120' cy='193' r='0.9' opacity='.3'/%3E%3Ccircle cx='102' cy='26' r='0.7' opacity='.3'/%3E%3Ccircle cx='130' cy='263' r='0.7' opacity='.45'/%3E%3Ccircle cx='332' cy='19' r='0.9' opacity='.45'/%3E%3Ccircle cx='236' cy='203' r='0.9' opacity='.6'/%3E%3Ccircle cx='102' cy='210' r='0.7' opacity='.45'/%3E%3Ccircle cx='123' cy='14' r='1.2' opacity='.45'/%3E%3Ccircle cx='270' cy='212' r='0.9' opacity='.45'/%3E%3Ccircle cx='375' cy='62' r='1.2' opacity='.45'/%3E%3Ccircle cx='53' cy='36' r='0.9' opacity='.6'/%3E%3Ccircle cx='197' cy='59' r='1.2' opacity='.3'/%3E%3Ccircle cx='177' cy='124' r='1.2' opacity='.3'/%3E%3Ccircle cx='258' cy='268' r='0.7' opacity='.6'/%3E%3Ccircle cx='76' cy='36' r='1.2' opacity='.3'/%3E%3Ccircle cx='254' cy='103' r='0.7' opacity='.6'/%3E%3Ccircle cx='237' cy='231' r='0.9' opacity='.6'/%3E%3Ccircle cx='186' cy='222' r='0.7' opacity='.3'/%3E%3Ccircle cx='395' cy='53' r='1.2' opacity='.6'/%3E%3Ccircle cx='164' cy='186' r='1.2' opacity='.45'/%3E%3Ccircle cx='261' cy='105' r='0.9' opacity='.3'/%3E%3Ccircle cx='186' cy='274' r='0.9' opacity='.6'/%3E%3Ccircle cx='340' cy='40' r='1.2' opacity='.6'/%3E%3Ccircle cx='283' cy='116' r='0.9' opacity='.3'/%3E%3Ccircle cx='10' cy='155' r='0.9' opacity='.3'/%3E%3Ccircle cx='140' cy='21' r='0.9' opacity='.45'/%3E%3Ccircle cx='196' cy='156' r='1.2' opacity='.45'/%3E%3Cpath opacity='.4' d='M300 54Q300.8 59.2 306 60Q300.8 60.8 300 66Q299.2 60.8 294 60Q299.2 59.2 300 54ZM90 205Q90.7 209.3 95 210Q90.7 210.7 90 215Q89.3 210.7 85 210Q89.3 209.3 90 205Z'/%3E%3C/svg%3E") 50% 0/420px 300px,linear-gradient(180deg,#b63f78,var(--hot) 45%,var(--hotd));-webkit-mask:radial-gradient(circle 15px at 50% 0,#000 98%,#0000) 50% 100%/30px 15px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 14px) no-repeat;mask:radial-gradient(circle 15px at 50% 0,#000 98%,#0000) 50% 100%/30px 15px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 14px) no-repeat}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] nav{background:linear-gradient(180deg,#b63f78,var(--hot) 40%,var(--hotd))}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] nav a{border-radius:99px}
-html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold a{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 30'%3E%3Cg fill='none' stroke='%23d9709a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 11q-8-9-13-6t0 13q5 3 13-7q8-9 13-6t0 13q-5 3-13-7l-6 14M18 11l6 14'/%3E%3C/g%3E%3C/svg%3E") calc(100% - 14px) 14px/24px no-repeat,linear-gradient(145deg,#fff3f8,#fbdfea);border-radius:24px;font-family:"Playfair Display",Georgia,serif;font-size:19px}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold small{font-family:Inter,system-ui,sans-serif}
+html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fsv{display:block}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold a,html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold a:hover{background:none;outline:0;padding:0;text-align:center;font-family:"Playfair Display",Georgia,serif;font-size:18px}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold small{font-family:Inter,system-ui,sans-serif}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .zk{background:linear-gradient(150deg,#b63f78,var(--hotd))!important}html[data-barva=ruzova]:not([data-theme=hc]) .bar i{background:linear-gradient(90deg,#dd83a6,var(--hot))!important}
 html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .dock .on{border-radius:99px}html[data-barva=ruzova]:not([data-theme=hc]) .viac>summary{font-family:"Playfair Display",Georgia,serif;font-size:18px}
 @media(max-width:820px){html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .dock .on{border-radius:18px}}
-@media(max-width:600px){html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .fold a{font-size:17px}}
 html[data-barva=ruzova]:not([data-theme=hc]) :is(h1,h2,.big,.brand span,.fold a){font-variant-numeric:lining-nums}html[data-barva=ruzova]:not([data-theme=hc])[data-look=klid] .card h2 .r{font-family:Inter,system-ui,sans-serif;font-weight:600}html[data-barva=ruzova]:not([data-theme=hc]) .app{overflow-x:clip}
-/* jemné animace: mašlička se zavrtí, vlna se zhoupne, trojzubec poskočí, barvy se prolnou */
-@keyframes vrt{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}}@keyframes hou{0%,100%{transform:translate(0)}30%{transform:translate(-4px,-3px) rotate(-5deg)}70%{transform:translate(3px,1px) rotate(3deg)}}
+@media(min-width:900px){html[data-barva=ruzova]:not([data-theme=hc]) .now1::after{content:"";position:absolute;right:70px;top:-14px;width:180px;height:198px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 106'%3E%3Cpath d='M18 14H50L60 40L33 35ZM60 40L78 92' fill='none' stroke='%23fff' stroke-width='.9' opacity='.45'/%3E%3Cpath fill='%23fff' opacity='.85' d='M18 6Q19.1 12.9 26 14Q19.1 15.1 18 22Q16.9 15.1 10 14Q16.9 12.9 18 6ZM50 4Q51.4 12.6 60 14Q51.4 15.4 50 24Q48.6 15.4 40 14Q48.6 12.6 50 4ZM60 30Q61.4 38.6 70 40Q61.4 41.4 60 50Q58.6 41.4 50 40Q58.6 38.6 60 30ZM33 27Q34.1 33.9 41 35Q34.1 36.1 33 43Q31.9 36.1 25 35Q31.9 33.9 33 27ZM78 83Q79.3 90.7 87 92Q79.3 93.3 78 101Q76.7 93.3 69 92Q76.7 90.7 78 83Z'/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}}
+/* jemné animace: hvězda se zatřpytí, vlna se zhoupne, trojzubec poskočí, barvy se prolnou */
+@keyframes vrt{0%,100%{transform:none}40%{transform:scale(1.14) rotate(14deg);filter:brightness(1.12)}70%{transform:scale(.95) rotate(-5deg)}}@keyframes hou{0%,100%{transform:translate(0)}30%{transform:translate(-4px,-3px) rotate(-5deg)}70%{transform:translate(3px,1px) rotate(3deg)}}
 @keyframes sko{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}@keyframes nas{from{transform:scale(.4) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}to{transform:none}}
 @media(prefers-reduced-motion:no-preference){html:not(.nomo) #vlnaB svg{animation:nas .45s ease-out}html:not(.nomo) #vlnaB:is(:hover,:focus-visible) .mas{animation:vrt .6s ease-in-out}html:not(.nomo) #vlnaB:is(:hover,:focus-visible) .vln{animation:hou .9s ease-in-out}
  html:not(.nomo) .pinB:hover svg{animation:sko .45s ease-in-out}html:not(.nomo)[data-look=klid] body.pin nav{animation:vjz .25s ease-out}@keyframes vjz{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}}
@@ -303,11 +304,13 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
  <a href="#poznamky" data-v="poznamky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>Poznámky</a>
   <a href="#denik" data-v="denik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M13 7l4 4"/></svg>Deník</a>
  <a href="#nakup" data-v="nakup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Nákupní seznam</a>
- <a href="#jidlo" data-v="jidlo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Jídelníček</a>
   <a href="#knihy" data-v="knihy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2z"/><path d="M12 6v14"/></svg>Moje knihovna</a>
+  <details class="nvic"><summary>Další</summary>
+ <a href="#jidlo" data-v="jidlo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>Jídelníček</a>
  <a href="#baleni" data-v="baleni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M4 13h16"/></svg>Balení</a>
  <a href="#nedele" data-v="nedele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 6v3M4.5 11l2 1.5M19.5 11l-2 1.5"/></svg>Neděle na 3 minuty</a>
  <a href="#cile" data-v="cile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Cíle 2027</a>
+  </details>
   <p class="ng">Aplikace</p>
  <a href="#nastaveni" data-v="nastaveni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Nastavení</a>
  <button id="syncB">Účet a synchronizace<small id="syncSt"></small></button>
@@ -316,14 +319,14 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
-  <button id="vlnaB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg class="mas" viewBox="0 0 64 44" aria-hidden="true"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#e88bb0"/><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22ZM34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f7a8c6"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#d9709a" stroke-width="2" stroke-linecap="round"/><rect x="26" y="13" width="12" height="14" rx="5" fill="#e88bb0"/></svg><svg class="vln" viewBox="0 0 64 46" aria-hidden="true"><path d="M2 36C12 35 13 9 34 7C49 6 58 16 55 27C50 19 41 18 38 24C35 31 45 37 62 35V42Q53 46 45 42T28 42T11 42Q6 40 2 42Z" fill="currentColor"/><path d="M20 30C22 21 28 15 36 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/></svg></button>
+  <button id="vlnaB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg class="mas" viewBox="0 0 64 46" aria-hidden="true"><path fill="#f7a8c6" d="M30 5Q32.7 21.3 49 24Q32.7 26.7 30 43Q27.3 26.7 11 24Q27.3 21.3 30 5Z"/><path fill="#fbd3e2" d="M51 3Q52.1 9.9 59 11Q52.1 12.1 51 19Q49.9 12.1 43 11Q49.9 9.9 51 3ZM52 30.5Q52.8 35.2 57.5 36Q52.8 36.8 52 41.5Q51.2 36.8 46.5 36Q51.2 35.2 52 30.5Z"/></svg><svg class="vln" viewBox="0 0 64 46" aria-hidden="true"><path d="M2 36C12 35 13 9 34 7C49 6 58 16 55 27C50 19 41 18 38 24C35 31 45 37 62 35V42Q53 46 45 42T28 42T11 42Q6 40 2 42Z" fill="currentColor"/><path d="M20 30C22 21 28 15 36 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/></svg></button>
   </header>
 
  <section class="view" id="v-prehled">
   <div class="now1"><div id="nowB" aria-live="polite"></div></div>
   <div class="ckl" id="ckl"></div>
   <div class="fold f4" id="fold4"></div>
-  <details class="viac"><summary>Všechny složky</summary><div class="fold" id="fold"></div></details>
+  <div id="fold" hidden></div>
   <details class="viac"><summary>Celý přehled dne</summary>
   <div class="qa" aria-label="Rychle přidat"><button class="pill" data-qa="ukol">✓ Úkol</button><button class="pill" data-qa="nakup">🛒 Nákup</button><button class="pill" data-qa="napad">💭 Myšlenka</button><a class="pill" href="#kalendar" style="color:inherit;text-decoration:none">📅 Událost</a><a class="pill" href="#denik" style="color:inherit;text-decoration:none">✎ Deník</a></div>
   <div class="hg">
@@ -430,7 +433,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 
  <section class="view" id="v-cile">
   <div class="card">
-   <h2>Cíle na rok 2027<span class="r mute" id="goalAvg"></span></h2>
+   <h2>Můj seznam<span class="r mute" id="goalAvg"></span></h2>
    <div id="goals"></div>
    <form class="add" id="goalF"><input id="goalI" placeholder="Nový cíl (např. Naučit se španělsky na B1)" aria-label="Nový cíl"><button class="pill w">Přidat cíl</button></form>
   </div>
@@ -453,7 +456,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 
  <section class="view" id="v-nakup">
   <div class="grid">
-   <div class="card wide"><h2>Nákupní seznam<span class="r mute" id="shopN"></span></h2>
+   <div class="card wide"><h2>Koupit<span class="r mute" id="shopN"></span></h2>
     <div id="shop"></div>
     <form class="add" id="shopF" style="flex-wrap:wrap"><input id="shopI" placeholder="Co koupit (např. mléko, 2× jogurt)" aria-label="Položka"><select id="shopC" aria-label="Oddělení"></select><button class="pill w">Přidat</button></form>
     <div class="row" style="margin-top:12px"><button class="pill" id="shopClr">Smazat koupené</button></div>
@@ -516,7 +519,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
  <section class="view" id="v-knihy">
   <p style="margin:0 0 14px"><a class="pill" href="#studium/knihovna">Studijní knihovna: materiály a videa →</a></p>
   <div class="card" id="bkRC" style="margin-bottom:16px"><h2>Právě čtu</h2><div id="bkR"></div></div>
-  <div class="card" style="margin-bottom:16px"><h2>Moje knihovna</h2>
+  <div class="card" style="margin-bottom:16px"><h2>Knížky</h2>
    <input class="f" id="knQ" type="search" placeholder="Hledat název nebo autora" aria-label="Hledat v knihovně"><div class="tabs" id="knT" style="margin:12px 0"></div><div id="knL"></div></div>
   <div class="card"><h2>Přidat knihu</h2>
    <form class="add" id="bkF" style="flex-wrap:wrap"><input id="bkT" placeholder="Název knihy" aria-label="Název knihy" required><input id="bkA" placeholder="Autor" aria-label="Autor"><select id="bkS" aria-label="Kam"><option value="k">Na poličce</option><option value="w">Chci číst</option><option value="r">Právě čtu</option><option value="d">Přečteno</option></select><label class="row" style="gap:8px;min-height:44px"><input type="checkbox" id="bkO" checked> Mám doma</label><button class="pill w">Přidat knihu</button></form>
@@ -577,7 +580,7 @@ const cloud=()=>window.Cloud&&Cloud.save();
 let ST=null;try{ST=JSON.parse(localStorage.getItem('studium')||'null')}catch(e){}
 try{const l=localStorage.getItem('planovac');if(l)S=JSON.parse(l)}catch(e){}
 const T=()=>ymd(new Date());
-const day=()=>{const k=T();return S.days[k]||(S.days[k]={water:0,steps:0,sleep:7,mood:null,h:{},s:{}})};
+const day=()=>{const k=T();return S.days[k]||(S.days[k]={water:0,steps:0,sleep:null,mood:null,h:{},s:{}})};
 
 function importPark(){
  const pk=ST?.park||[];S.parkIn=S.parkIn||[];let n=0;
@@ -609,9 +612,9 @@ function route(){
  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(innerWidth<=820){const N=document.querySelector('nav'),A=N.querySelector('a.on');if(A)N.scrollLeft=A.offsetLeft-(N.clientWidth-A.offsetWidth)/2}
- document.body.classList.toggle('stu',v==='studium');document.body.classList.toggle('dom',v==='prehled');if(v==='studium')stGo(sub);
+ document.body.classList.toggle('stu',v==='studium');document.body.classList.toggle('dom',v==='prehled');$('date').hidden=v!=='prehled';$('vlnaB').hidden=!['prehled','nastaveni'].includes(v);if(v==='studium')stGo(sub);
  const h={prehled:null,studium:'Studium',denik:'Deník',knihy:'Moje knihovna',nedele:'Neděle na 3 minuty',baleni:'Balení',dnes:'Můj den',skola:'Zkoušky a kredity',poznamky:'Poznámky a úkoly',cile:'Cíle 2027',kalendar:'Můj kalendář',nakup:'Nákupní seznam',jidlo:'Jídelníček',semestr:'Rozvrh na letní semestr',nastaveni:'Nastavení a přístupnost',asistent:'Apollo'}[v];
- if(!['prehled','studium','kalendar','asistent'].includes(v))navAll(true);document.querySelectorAll('[data-dk]').forEach(a=>a.classList.toggle('on',a.dataset.dk===v));
+ if(!['prehled','studium','kalendar','asistent'].includes(v))navAll(true);if(['jidlo','baleni','nedele','cile'].includes(v))document.querySelector('.nvic').open=true;document.querySelectorAll('[data-dk]').forEach(a=>a.classList.toggle('on',a.dataset.dk===v));
  if(v==='nastaveni'&&window.Prefs)Prefs.panel($('prefP'),'#studium/nastaveni');
  const hr=new Date().getHours();
  const nm=window.Prefs?Prefs.call():'';$('hello').textContent=h||((hr<10?'Dobré ráno':hr<18?'Ahoj':'Dobrý večer')+(nm?', '+nm:'')+(hr>=10&&hr<18?', jak to jde?':''));
@@ -631,17 +634,17 @@ function clean(){const n=(S.classes||[]).length+(S.dls||[]).length;
  S.classes=(S.classes||[]).filter(c=>!DEMO.includes(c.n)&&!(c.id==='c2'&&c.r==='B14'));S.dls=(S.dls||[]).filter(x=>!DEMO.includes(x.n));
  return S.classes.length+S.dls.length!==n}
 
-function gauge(h){
+function gauge(h,nic){
  const g=$('gauge'),cx=150,cy=150,R=120;let s='';
  for(let i=0;i<=48;i++){const a=Math.PI*(1-i/48),on=i/48<=h/12,r1=R-(i%4?8:16);
   s+=`<line x1="${cx+Math.cos(a)*r1}" y1="${cy-Math.sin(a)*r1}" x2="${cx+Math.cos(a)*R}" y2="${cy-Math.sin(a)*R}" stroke="${on?'var(--hot)':'rgb(var(--hr) / .18)'}" stroke-width="${i%4?2:3}" stroke-linecap="round"/>`}
  const a=Math.PI*(1-h/12);
  s+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*(R-30)}" y2="${cy-Math.sin(a)*(R-30)}" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="var(--ink)"/>`;
  const hh=Math.floor(h),mm=Math.round((h-hh)*60);
- s+=`<text x="${cx}" y="${cy+52}" text-anchor="middle" fill="var(--ink)" font-size="40" font-weight="300">${hh}:${pad(mm)}<tspan font-size="16" fill="rgb(var(--ir) / .6)"> h</tspan></text>`;
+ s+=`<text x="${cx}" y="${cy+52}" text-anchor="middle" fill="var(--ink)" font-size="40" font-weight="300">${nic?'–':`${hh}:${pad(mm)}<tspan font-size="16" fill="rgb(var(--ir) / .6)"> h</tspan>`}</text>`;
  s+=`<text x="22" y="166" fill="rgb(var(--ir) / .6)" font-size="13">0</text><text x="270" y="166" fill="rgb(var(--ir) / .6)" font-size="13">12</text>`;
  g.innerHTML=s;
- $('sleepLbl').textContent=h<6?'málo':h<7?'ujde to':h<=9?'super':'hodně';
+ $('sleepLbl').textContent=nic?'':h<6?'málo':h<7?'ujde to':h<=9?'super':'hodně';
 }
 
 function render(){
@@ -649,7 +652,7 @@ function render(){
  $('date').textContent=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 
  // sleep
- if(document.activeElement!==$('sleep'))$('sleep').value=d.sleep;gauge(d.sleep);
+ if(document.activeElement!==$('sleep'))$('sleep').value=d.sleep??0;gauge(d.sleep||0,d.sleep==null);
  // steps
  const p=Math.min(1,d.steps/S.stepGoal),C=2*Math.PI*62;
  $('ring').innerHTML=`<circle cx="75" cy="75" r="62" fill="none" stroke="rgb(var(--hr) / .12)" stroke-width="14"/><circle class="p" cx="75" cy="75" r="62" fill="none" stroke="var(--hot)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 75 75)"/><text x="75" y="78" text-anchor="middle" fill="var(--ink)" font-size="28" font-weight="300">${d.steps.toLocaleString('cs-CZ')}</text><text x="75" y="100" text-anchor="middle" fill="rgb(var(--ir) / .6)" font-size="13">z ${S.stepGoal.toLocaleString('cs-CZ')}</text>`;
