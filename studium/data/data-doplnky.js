@@ -153,6 +153,10 @@ LE.chapters = Object.entries(W).map(([id, [t, L]], i) => ({ id, n: String(i + 1)
 window.LE_LAT = [['ad hoc', 'k tomuto účelu, pro tento případ'], ['affidavit', 'písemné čestné prohlášení'], ['ultra vires', 'nad rámec pravomoci'], ['bona fide', 'v dobré víře'], ['per se', 'sám o sobě'], ['inter alia', 'mimo jiné'], ['ex parte', 'jen z podnětu jedné strany'], ['prima facie', 'na první pohled'], ['de facto', 've skutečnosti'], ['de iure', 'podle práva'], ['mens rea', 'zavinění, úmysl'], ['actus reus', 'protiprávní jednání'], ['corpus delicti', 'předmět doličný, důkaz činu'], ['in loco parentis', 'na místě rodičů'], ['stare decisis', 'držet se dřívějších rozhodnutí'], ['ratio decidendi', 'nosné důvody rozhodnutí'], ['obiter dictum', 'poznámka mimochodem, nezávazná']];
 }
 
+/* okruh 30 = Soudnictví, 31 = Hlava státu (podle sylabu a skript); v data-uvp.js byly obsahy prohozené */
+{ const I = window.SUBJ_UVP.chapters.flatMap(c => c.items), a = I.find(i => i.id === 'u30'), b = I.find(i => i.id === 'u31');
+  if (/Hlava/.test(a.t)) ['t', 'p', 'min', 'task', 'ex', 'q'].forEach(k => { const x = a[k]; a[k] = b[k]; b[k] = x; });
+  a.t = a.t.replace('Okruh 31', 'Okruh 30'); b.t = b.t.replace('Okruh 30', 'Okruh 31'); }
 /* ---------- postup po blocích pro veřejko a soukromko; jeden blok = jedno video (asi 8 minut, jako videa z dějin).
    [název, úkoly, papír, zdroje do NotebookLM, na co se soustředit, zbytek krátce, upozornění] ---------- */
 const POST = (S, L, vid, p) => { const M = {}; S.chapters.forEach(c => c.items.forEach(i => M[i.id] = i));
@@ -213,3 +217,20 @@ window.VYROBA = [
   ['2027-01-04', 'Večer po zkoušce z teorky.', [['osp', 'v:13-18']]],
 ];
 window.SUBJ_UDS.note = 'Podle průvodce předmětem tu není test. Známka se počítá z bodů za semestr: aktivita, dva úkoly, prezentace a bonusy. Na E je potřeba 70 bodů. Zkontroluj si body v Moodlu a ve STAGu.';
+
+/* ---------- kroky kapitoly jako v „Moje studium PF“: video → papír → lekce → kvíz, každý krok má čas a časovač a je v denním plánu.
+   Kroky jsou v s.extra (nepočítají se do her ani do postupu lekcemi), pořadí určuje planOrder, dny se plní podle minut (s.kroky). ---------- */
+const KROKY = (S, L, o) => { const N = [], X = S.extra = S.extra || {};
+  L.forEach((c, i) => { const m = (o.vmin || [])[i] || o.v, pg = c.pdf ? c.pdf.split('–').map(Number) : 0, tr = !c.items.length;
+    X['v-' + c.id] = { k: 'v', t: `Video ${c.n}: ${c.t}`, min: m, p: `složka ${o.slozka} → videa`, steps: ['Vezmi si papír' + (c.pdf ? ', strany ' + c.pdf : ''), `Pusť video ${o.pred || ''}${o.pred ? c.n.padStart(2, '0') : c.n} (složka ${o.slozka} → videa)`, tr ? 'Po každé otázce video zastav a odpověz nahlas' : 'Sleduj a listuj si u toho papírem, nic nezvýrazňuj', 'Klikni na Hotovo'] };
+    N.push('v-' + c.id);
+    if (!tr) {
+      X['p-' + c.id] = { k: 'pp', t: `Papír ${c.n}: strany ${c.pdf}`, min: Math.max(10, Math.min(45, Math.round((pg[1] - pg[0] + 1) * o.str / 5) * 5)), p: c.t, steps: ['Spusť časovač', `Projdi strany ${c.pdf} se zvýrazňovačem`, 'Zvýrazni jen definice a výčty', 'Čemu nerozumíš, označ si otazníkem', 'Klikni na Hotovo'] };
+      N.push('p-' + c.id, ...c.items.map(x => x.id));
+    }
+    X['q-' + c.id] = tr ? { k: 'kv', t: `Ústní nahlas ${c.n}`, min: 10, p: 'zkoušení nanečisto', go: `#h/${S.id}/ustni`, steps: ['Vylosuj si otázku', 'Odpověz nahlas', 'Odškrtni, co zaznělo'] } : { k: 'kv', t: `Kvíz ${c.n}: ${c.t}`, min: 5, p: '10 otázek z kapitoly', go: `#h/${S.id}/kviz/${c.id}`, steps: ['Spusť kvíz', 'Co nevíš, najdi v papíru', 'Klikni na Hotovo'] };
+    N.push('q-' + c.id); });
+  S.planOrder = [...new Set([...N, ...S.planOrder])]; S.kroky = true; if (o.od) S.od = o.od; };
+KROKY(window.SUBJ_TP, window.SUBJ_TP.chapters, { slozka: 'teorka', v: 10, vmin: [9, 11, 11, 11, 8, 8, 8], str: 2 });
+KROKY(window.SUBJ_UVP, window.SUBJ_UVP.post, { slozka: 'veřejko', v: 10, vmin: [9, 12, 10, 12, 9], str: 1.5, od: '2027-01-05' });
+KROKY(window.SUBJ_OSP, window.SUBJ_OSP.post.slice(1), { slozka: 'soukromko', pred: 'ÚSTNÍ ', v: 12, str: 1.5, od: '2027-01-05' });

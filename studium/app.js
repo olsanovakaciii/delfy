@@ -69,7 +69,7 @@ function order(s) {
 const key = (s, id) => s.id + ':' + id;
 const isDone = (s, id) => !!P.done[key(s, id)];
 function nextIn(s, id) {
-  const o = (s.chapters || []).flatMap(c => c.items.map(i => i.id)), i = o.indexOf(id);
+  const o = s.kroky ? order(s) : (s.chapters || []).flatMap(c => c.items.map(i => i.id)), i = o.indexOf(id);
   return [...o.slice(i + 1), ...o.slice(0, i)].find(x => !isDone(s, x));
 }
 
@@ -206,10 +206,16 @@ function plan(s) {
   if (d === 0) { days[t] = [...doneToday, ...(s.lastDay || ['rano']).filter(id => M[id])]; return { days, left: rest.length, all: ord.length }; }
   const D = ana(s)?.why?.includes('latka') && d > 6 ? d - 2 : d;
   /* dny, kdy se učí: bez volna a bez dne, kdy je zkouška z jiného předmětu; úkoly se rozloží rovnoměrně až do dne před zkouškou */
-  let W = [...Array(D)].map((_, k) => addD(t, k)).filter(x => !(P.volno || {})[x] && !examOn(x));
+  let W = [...Array(D)].map((_, k) => addD(t, k)).filter(x => !(P.volno || {})[x] && !examOn(x) && (!s.od || x >= s.od || s.od >= ex));
   if (!W.length) W = [t];
   let i = 0; days[t] = [...doneToday];
-  W.forEach((x, k) => {
+  /* předměty s kroky (video, papír, lekce, kvíz): dny se plní podle minut, ne podle počtu */
+  if (s.kroky) {
+    const mi = id => M[id]?.min || 10; let left = rest.reduce((a, id) => a + mi(id), 0);
+    W.forEach((x, k) => { const dt = x === t ? doneToday.reduce((a, id) => a + mi(id), 0) : 0, goal = (left + dt) / (W.length - k) - dt, out = []; let m = 0;
+      while (i < rest.length && (k === W.length - 1 || m + mi(rest[i]) / 2 <= goal) && !(x === t && P.low[t] && out.length >= 2 && W.length > 1)) { m += mi(rest[i]); out.push(rest[i++]); }
+      left -= m; days[x] = [...(days[x] || []), ...out]; });
+  } else W.forEach((x, k) => {
     let n = Math.ceil((rest.length - i + (x === t ? doneToday.length : 0)) / (W.length - k)) - (x === t ? doneToday.length : 0);
     if (x === t && P.low[t] && W.length > 1) n = Math.min(n, 2);
     n = Math.max(0, n); days[x] = [...(days[x] || []), ...rest.slice(i, i + n)]; i += n;
@@ -541,6 +547,7 @@ const app = $('app');
 const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 /* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
 function moveTp() {
+  if (!P.kr1) { Object.entries(P.po || {}).forEach(([k, o]) => { const [s, c] = k.split('|'); [['v', 'v-'], ['p', 'p-'], ['k', 'q-']].forEach(([a, b]) => { if (o[a] && !P.done[s + ':' + b + c]) P.done[s + ':' + b + c] = T(); }); }); P.kr1 = 1; }
   if (P.tpk) return; const M = { t1a: 1, t1c: 2, t1d: 3, t1e: 4, t1f: 5, t2a: 6, t2b: 8, t3b: 9, t3c: 10, t4a: 13, t5b: 18, t6b: 21, t7a: 22, t8a: 23, t10a: 24, t9a: 25 }; let n = 0;
   Object.entries(M).forEach(([o, k]) => { const v = P.done['tp:' + o]; if (v && !P.done['tp:k' + k]) { P.done['tp:k' + k] = v; n++; } });
   if (n || Object.keys(P.done).length) P.tpk = 1;
@@ -791,20 +798,14 @@ function viewPlan(only) {
 }
 /* postup po kapitolách pro učení s vytištěným materiálem: video → papír → lekce → kvíz */
 let PO = null;
-const poK = (s, c) => ((P.po = P.po || {})[s.id + '|' + c.id] = P.po[s.id + '|' + c.id] || {});
 const postL = s => s.post || (s.chapters || []).filter(c => c.pdf);
 function postup(s) {
   const L = postL(s); if (!L.length || passed(s)) return '';
-  const st = c => P.po?.[s.id + '|' + c.id] || {}, un = c => c.items.filter(i => !isDone(s, i.id));
-  const c = L.find(x => x.id === PO) || L.find(x => !/nemusíš/.test(x.t) && (un(x).length || !st(x).k)) || L[L.length - 1], x = st(c), u = un(c), n = c.items.length;
-  const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
+  const M = items(s), kr = c => ['v-' + c.id, 'p-' + c.id, ...c.items.map(x => x.id), 'q-' + c.id].filter(id => M[id]), un = c => kr(c).filter(id => !isDone(s, id));
+  const c = L.find(x => x.id === PO) || L.find(x => !/nemusíš/.test(x.t) && un(x).length) || L[L.length - 1], K = kr(c), u = un(c), left = u.reduce((n, id) => n + (M[id].min || 10), 0);
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
-   <ul class="list">
-    ${row('v', x.v, '1. Video z NotebookLM', `${c.mam ? 'Už ho máš: ' + esc(c.mam) + '. ' : ''}Měj u toho papír a jen sleduj, kde co je.`, c.mam ? '' : '<button type="button" class="btn s" data-vz="' + c.id + '">Zkopírovat zadání videa</button>')}
-    ${row('p', x.p, `2. Papír, ${esc(c.pap || 'strany ' + c.pdf)}`, 'Projdi ho se zvýrazňovačem. Zvýrazni jen definice a výčty.')}
-    ${!n ? '' : row('', !u.length, `3. Lekce na webu (${n - u.length} z ${n})`, 'Tady zjistíš, co si opravdu pamatuješ.', u.length ? `<a class="btn p s" href="${learn({ s, it: u[0] })}">${esc(u[0].t)}</a>` : '')}
-    ${n ? row('k', x.k, '4. Kvíz z kapitoly', 'Co nevíš, najdi v papíru a označ si to.', `<a class="btn s" href="#h/${s.id}/kviz/${c.id}">Spustit kvíz</a>${s.id === 'osp' ? `<a class="btn s" href="#h/osp/ustni">Zkoušet nahlas</a><a class="btn s" href="#h/osp/pripady">Příklady ze života</a>` : ''}`) : row('k', x.k, '3. Ústní zkoušení', 'Odpovídej nahlas, jako u zkoušky.', `<a class="btn s" href="#h/${s.id}/ustni">Zkusit nanečisto</a>`)}
-   </ul>
+   <p class="mute" style="margin-top:0">${!K.length ? 'Tuhle část nemusíš dělat.' : u.length ? `Hotovo ${K.length - u.length} z ${K.length}. Zbývá asi ${hodin(left)}. Dělej to odshora dolů.` : 'Celá kapitola hotová.'}</p>
+   <ul class="list">${K.map((id, i) => { const it = M[id], d = isDone(s, id), now = id === u[0]; return `<li class="${d ? 'done' : ''}"><button type="button" class="chk ${d ? 'on' : ''}" data-done="${s.id}|${esc(id)}" aria-pressed="${!!d}" aria-label="Hotovo: ${esc(it.t)}"></button><div style="flex:1;min-width:0"><b>${i + 1}. ${{ v: '', pp: '', kv: '' }[it.k] ?? 'Lekce '}${esc(it.t)}</b><br><span class="mute">${it.min || 10} min</span>${now ? `<div class="row" style="margin-top:8px"><a class="btn p s" href="${learn({ s, it })}">Začít tady</a></div>` : ''}</div>${now || d ? '' : `<a class="btn s" href="${learn({ s, it })}" aria-label="Otevřít: ${esc(it.t)}">Otevřít</a>`}</li>`; }).join('')}</ul>
    <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
    <details id="poV" style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
     <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
@@ -828,7 +829,6 @@ async function copyVz(t) { try { await navigator.clipboard.writeText(t); toast('
 function bindPostup(s) {
   if (!$('postup')) return; const c = postL(s).find(x => x.id === $('poS').value);
   $('poS').onchange = e => { PO = e.target.value; rerender(); };
-  $('postup').querySelectorAll('[data-po]').forEach(b => b.onclick = () => { const o = poK(s, c); o[b.dataset.po] = o[b.dataset.po] ? 0 : 1; save(); rerender(); });
   $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = () => copyVz(postL(s).find(x => x.id === b.dataset.vz).vid));
 }
 function viewSubj(s) {
@@ -893,7 +893,7 @@ function viewItem(s, id) {
   }).join('');
   const nt = P.next && P.next.s === s.id && P.next.id === id ? P.next.t : '';
   app.innerHTML = `<div class="item" style="--c:${col(s)}">${crumbs([['Zimní semestr', '#zimni'], [s.short || s.name, '#p/' + s.id], [it.t]])}
-  <span class="tag c" style="--c:${col(s)}">${esc({ b: 'čtení + kvíz', z: 'zkus ' + g('sama', 'sám', 'to'), x: 'cvičná zkouška', r: 'opakování' }[it.k] || 'úkol')}</span>
+  <span class="tag c" style="--c:${col(s)}">${esc({ b: 'čtení + kvíz', z: 'zkus ' + g('sama', 'sám', 'to'), x: 'cvičná zkouška', r: 'opakování', v: 'video', pp: 'papír a zvýrazňovač', kv: 'procvičení' }[it.k] || 'úkol')}</span>
   <h1 style="margin-top:8px">${esc(it.t)}</h1>
   <p class="sub">${it.ch ? 'Kapitola ' + esc(it.ch.n) + ' · ' : ''}${esc(it.p || '')} · ${it.min || 0} min</p>
   ${les ? `<div class="now"><div class="t"><b>${P.les[K] ? 'Pokračuj, kde ' + g('jsi přestala', 'jsi přestal', 'to minule skončilo') : 'Projdi si to krok za krokem'}</b><span>${window.Skr && Skr.forItem(s, it) ? 'Přečteš část ze skript, hned si ji ověříš, roztřídíš pojmy a na konci napíšeš odpověď jako u zkoušky.' : 'Tipneš si, přečteš kousek, hned si ho ověříš. Na konci to umíš říct vlastními slovy.'}</span></div><a class="btn p" href="#uc/${s.id}/${encodeURIComponent(id)}">${P.les[K] ? 'Pokračovat' : 'Učit se'}</a></div>` : ''}
@@ -1302,7 +1302,7 @@ document.addEventListener('click', e => {
     if (D.next) {
       const was = !!P.done[k]; if (!was) P.done[k] = T(); save(); if (!was) onTaskDone(s, id);
       const n = leftToday()[0], nx = n ? null : nextIn(s, id);
-      location.hash = n ? '#u/' + n.s.id + '/' + encodeURIComponent(n.it.id) : nx ? '#u/' + s.id + '/' + encodeURIComponent(nx) : '#p/' + s.id;
+      location.hash = n ? learn(n) : nx ? learn({ s, it: items(s)[nx] }) : '#p/' + s.id;
       return;
     }
     if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); onTaskDone(s, id); }
