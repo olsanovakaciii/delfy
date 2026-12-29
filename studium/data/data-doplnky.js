@@ -187,7 +187,7 @@ const USTNI = [
 ];
 /* soukromko: strany a čísla kapitol podle majitelčina vytištěného „MOSP1 - Komplet“ (142 stran) */
 POST(window.SUBJ_OSP, [
-  ['Jak rozebrat příklad nahlas', 'o15', '8–16', 'MOSP1 - Komplet', 'stavba občanského zákoníku; jak číst a přesně citovat paragraf; postup řešení příkladu krok za krokem; vzorové řešení cvičné klauzury z kapitoly 2.4', 'jak poznat domněnku a fikci podle slov zákona', 'Pozor: „má se za to“ je vyvratitelná domněnka, ne fikce. Fikce je „hledí se na“ nebo „považuje se za“.'],
+  ['Jak rozebrat příklad (nemusíš)', 'o15', '8–16', 'MOSP1 - Komplet', 'stavba občanského zákoníku; jak číst a přesně citovat paragraf; postup řešení příkladu krok za krokem; vzorové řešení cvičné klauzury z kapitoly 2.4', 'jak poznat domněnku a fikci podle slov zákona', 'Pozor: „má se za to“ je vyvratitelná domněnka, ne fikce. Fikce je „hledí se na“ nebo „považuje se za“.'],
   ['Soukromé právo a jeho vývoj', 'o1 o14', '17–27', 'MOSP1 - Komplet + prezentace 1', 'norma a její struktura; objektivní a subjektivní právo; soukromé a veřejné právo; tři teorie odlišení v tabulce; proč na rozlišení záleží', 'odvětví práva; vývoj od roku 1811 po nový občanský zákoník jako časová osa', 'Pozor: zájmová teorie je nejstarší a pochází od Ulpiana, nejrozšířenější je organická.'],
   ['Prameny a povaha norem', 'o2 o3', '28–39', 'MOSP1 - Komplet + prezentace 2 a 4', 'hierarchie právních předpisů; význam judikatury; obyčej a zvyklosti; kogentní a dispozitivní normy; test kogentnosti krok za krokem na jednom příkladu', 'struktura občanského práva; další dělení norem', 'Pozor: slova „musí“ a „nesmí“ sama o sobě neznamenají kogentní normu. Definice nejsou kogentní ani dispozitivní.'],
   ['Výklad a dotváření práva', 'o4', '40–45', 'MOSP1 - Komplet + prezentace 3', 'výkladové metody podle § 2 a ke každé příklad; výkladové cíle; analogie zákona a práva; teleologická redukce', 'proč je výklad potřeba; logické argumenty a jejich latinské názvy', ''],
@@ -207,7 +207,7 @@ window.VYROBA = [
   ['2026-12-29', '', [['tp', 'Stáhnout hotová videa z teorky a uložit je do složky teorka'], ['uvp', 'Vytisknout skripta, strany 7–205'], ['uvp', 'V NotebookLM založit sešit Veřejko a nahrát skripta a prezentace'], ['uvp', 'v:1-10']]],
   ['2026-12-30', '', [['uvp', 'v:11-15']]],
   ['2026-12-31', 'Volno, nic se nevyrábí.', []],
-  ['2027-01-01', '', [['osp', 'v:1-6']]],
+  ['2027-01-01', '', [['osp', 'v:2-6']]],
   ['2027-01-02', '', [['osp', 'v:7-12'], ['osp', 'Najít prosincovou miniklauzuru a tištěný občanský zákoník']]],
   ['2027-01-03', 'Jen teorka. Zítra je zkouška.', []],
   ['2027-01-04', 'Večer po zkoušce z teorky.', [['osp', 'v:13-18']]],

@@ -796,7 +796,7 @@ const postL = s => s.post || (s.chapters || []).filter(c => c.pdf);
 function postup(s) {
   const L = postL(s); if (!L.length || passed(s)) return '';
   const st = c => P.po?.[s.id + '|' + c.id] || {}, un = c => c.items.filter(i => !isDone(s, i.id));
-  const c = L.find(x => x.id === PO) || L.find(x => un(x).length || !st(x).k) || L[L.length - 1], x = st(c), u = un(c), n = c.items.length;
+  const c = L.find(x => x.id === PO) || L.find(x => !/nemusíš/.test(x.t) && (un(x).length || !st(x).k)) || L[L.length - 1], x = st(c), u = un(c), n = c.items.length;
   const row = (k, on, t, d, b) => `<li class="${on ? 'done' : ''}">${k ? `<button type="button" class="chk ${on ? 'on' : ''}" data-po="${k}" aria-pressed="${!!on}" aria-label="Hotovo: ${esc(t)}"></button>` : `<span class="chk ${on ? 'on' : ''}" aria-hidden="true"></span>`}<div><b>${t}</b><br><span class="mute">${d}</span>${b ? `<div class="row" style="margin-top:8px">${b}</div>` : ''}</div></li>`;
   return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
    <ul class="list">
