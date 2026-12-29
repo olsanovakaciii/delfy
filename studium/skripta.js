@@ -198,5 +198,6 @@ window.Skr = (() => {
   }
   const simple = (s, n) => { const c = ch(s, n), B = c.S.flatMap(x => x.B.filter(b => b.k === 'box' && ['lidsky', 'priklad'].includes(b.b))).sort((a, b) => (a.b !== 'lidsky') - (b.b !== 'lidsky')).slice(0, 2); return `<b>Hlavní body</b>${paras(c.kostka.slice(0, 3))}${B.map(b => block(s, b)).join('')}`; };
   const find = (s, q) => (s && D[s.id]?.C || []).flatMap(c => { const l = c.S.flatMap(x => x.B.flatMap(b => b.k === 'p' ? b.t : b.k === 'box' ? b.P : [])).map(A.plain).filter(t => A.flat(t).includes(q)).sort((a, b) => A.flat(a).indexOf(q) - A.flat(b).indexOf(q))[0]; return l ? [{ n: c.n, t: c.t, l: l.replace(/^• /, '').slice(0, 220) }] : []; });
-  return { iid, pics, extra, simple, find, chapter: ch, check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
+  const html = (s, c) => `<div class="skb kost"><b class="skh">V kostce</b>${paras(c.kostka)}</div>` + c.S.map(x => `<h2>${x.t}</h2>${sec(s, x)}`).join('');
+  return { html, data: id => D[id], iid, pics, extra, simple, find, chapter: ch, check, init: a => { A = a; }, has, load, ready: s => !!D[s.id], forItem, view, steps, draw, bind };
 })();

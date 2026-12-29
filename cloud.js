@@ -98,7 +98,11 @@ window.Cloud = (() => {
     const { data, error } = await sb.from(opt.table).select('data').eq('user_id', me.id).maybeSingle();
     if (error) return opt.status('Chyba synchronizace');
     const R = data && data.data, S = opt.get();
-    if (R && (S.sample || (R.ts || 0) > (S.ts || 0))) opt.set(R);
+    /* v tomhle prohlížeči byl naposled jiný účet → jeho data nemíchat; nové zařízení po uvítání → platí to, co je v účtu */
+    const uk = 'ucet-' + opt.table, last = localStorage.getItem(uk), cizi = last && last !== me.id;
+    localStorage.setItem(uk, me.id);
+    if (cizi) { opt.set(R || opt.empty(), 1); canSave = true; opt.status('Synchronizováno: ' + me.email); return; }
+    if (R && (S.sample || (S.nov && !last) || (R.ts || 0) > (S.ts || 0))) opt.set(R);
     else if (!S.sample) await push();
     canSave = true; opt.status('Synchronizováno: ' + me.email);
   }

@@ -28,9 +28,11 @@ window.Vid = (() => {
       el.onerror = () => { drop(); box.innerHTML = '<p class="mute">Tohle video se nepodařilo přehrát. Vyber ho znovu.</p>' + pickHtml(s, it); bind(s, it, box); };
       box.replaceChildren(el); return;
     }
-    box.innerHTML = err ? '<p class="mute">V tomhle okně prohlížeče nejde videa ukládat. Pusť si video ze složky v počítači.</p>' : pickHtml(s, it); if (!err) bind(s, it, box);
+    const odk = (window.DISK[s.id]?.v || {})[k.split('|')[1]]; // video na Google Disku (jen pro pozvané)
+    const top = odk ? `<div class="now"><div class="t"><b>Pusť si video</b><span>Otevře se na Google Disku. Potom se sem vrať.</span></div><a class="btn p" href="https://drive.google.com/file/d/${odk}/view" target="_blank" rel="noopener">Otevřít video</a></div>` : '';
+    box.innerHTML = top + (err ? '<p class="mute">V tomhle okně prohlížeče nejde videa ukládat. Pusť si video ze složky v počítači.</p>' : odk ? `<details class="card vidp"><summary>Mám video v zařízení, chci ho mít tady</summary>${pickHtml(s, it)}</details>` : pickHtml(s, it)); if (!err) bind(s, it, box);
   }
-  const pickHtml = (s, it) => `<div class="card vidp"><h2>Vlož sem svoje videa</h2><p style="margin-top:0">Stačí jednou. Otevři složku ${A.esc(it.p.replace(/^složka /, ''))} a označ všechna videa najednou (Cmd + A).</p><label class="btn p"><input type="file" id="vidF" accept="video/*,.mp4" multiple hidden>Vybrat videa</label><p class="mute" role="status" id="vidS" style="margin-bottom:0">Uloží se jen v tomhle zařízení, na web se neposílají.</p></div>`;
+  const pickHtml = (s, it) => `<div class="card vidp"><h2>Vlož sem svoje videa</h2><p style="margin-top:0">Stačí jednou. Otevři složku ${A.esc(it.p.replace(/^složka /, ''))} a označ všechna videa najednou. Nemáš je? Podívej se do <a href="#soubory">Souborů ke stažení</a>, nebo si videa vypni v <a href="#predmety">nastavení předmětů</a>.</p><label class="btn p"><input type="file" id="vidF" accept="video/*,.mp4" multiple hidden>Vybrat videa</label><p class="mute" role="status" id="vidS" style="margin-bottom:0">Uloží se jen v tomhle zařízení, na web se neposílají.</p></div>`;
   function bind(s, it, box) {
     const f = box.querySelector('#vidF'), st = box.querySelector('#vidS'); if (!f) return;
     f.onchange = async () => {

@@ -285,8 +285,7 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
   <button id="masle" type="button" aria-pressed="false" aria-label="Růžový režim" title="Růžový režim"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#e88bb0"/><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22ZM34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f7a8c6"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#d9709a" stroke-width="2" stroke-linecap="round"/><rect x="26" y="13" width="12" height="14" rx="5" fill="#e88bb0"/></svg></button>
-  <span class="sample" id="sampleNote">Ukázková data — přepiš si je na svoje</span>
- </header>
+  </header>
 
  <section class="view" id="v-prehled">
   <div class="now1"><div id="nowB" aria-live="polite"></div></div>
@@ -449,9 +448,10 @@ html.calm body{background:#f7eff3!important}html.calm{--hot:#9a4f78}
    <p id="s2Sum" style="margin:10px 0"></p>
    <div class="row"><button class="pill w" id="s2Save">💾 Uložit tento rozvrh</button><button class="pill" id="s2Back" hidden>↩ Vrátit uložený</button><button class="pill" id="s2Use">Použít jako můj rozvrh</button></div>
   </div>
+  <div class="card s2box" id="s2New" hidden><h2>Vyplň si svůj rozvrh</h2><p>Hodiny přidávej dole v kartě <b>Moje hodiny</b>, jednu po druhé.</p><p class="mute">Jsi v 1. ročníku na právech v Olomouci? Můžeš si nahrát nabídku předmětů ze STAGu a vybírat z ní.</p><button class="pill" id="s2Nab">Nahrát nabídku ze STAGu</button></div>
   <div class="card s2box"><h2>Možnosti bez kolizí</h2><p class="mute" style="margin:0 0 6px;font-size:14px">Klepnutím si možnost prohlédneš nahoře. Když se ti líbí, dej Uložit.</p><div id="s2Var"></div></div>
   <details class="card s2box s2more"><summary>⚙️ Moje přání – volný den, vyučující</summary><div id="s2Pref"></div></details>
-  <details class="card s2box s2more"><summary>✏️ Upravit ručně po předmětech</summary>
+  <details class="card s2box s2more s2man"><summary>✏️ Upravit ručně po předmětech</summary>
    <div class="row" style="margin:10px 0"><input id="s2Name" class="f" style="flex:1 1 220px" aria-label="Název semestru"><button class="pill" id="s2Stag">Nahrát znovu ze STAGu</button></div>
    <div class="grid" id="s2Subj"></div>
    <h3>Přidat předmět</h3>
@@ -534,13 +534,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 
 const SAMPLE=()=>({sample:true,days:{},
- habits:[{id:'h1',t:'Žádné sociální sítě před 10:00'},{id:'h2',t:'Bez kofeinu po 14:00'},{id:'h3',t:'30 minut čtení'},{id:'h4',t:'Do postele do 23:00'}],
- supps:[{id:'s1',t:'Vitamín D'},{id:'s2',t:'Hořčík'},{id:'s3',t:'Omega-3'}],
- classes:[],
- dls:[],
- cats:['Škola','Osobní','Nápady','Nákup'],
- notes:[{id:'n1',c:'Škola',t:'Napsat vyučujícímu kvůli konzultaci'},{id:'n2',c:'Osobní',t:'Zavolat babičce'},{id:'n3',c:'Nákup',t:'Sešity a zvýrazňovače'},{id:'n4',c:'Nápady',t:'Výlet do Vídně v březnu'}],
- goals:[{id:'g1',t:'Udělat státnice napoprvé',p:20},{id:'g2',t:'Uběhnout půlmaraton',p:35},{id:'g3',t:'Přečíst 24 knih',p:10},{id:'g4',t:'Najít stáž na léto',p:0}],
+ habits:[],supps:[],classes:[],dls:[],cats:['Škola','Osobní','Nápady','Nákup'],notes:[],goals:[],nov:1,
+ sem2:{name:'Letní semestr 2026/27',subj:[],stag27:1,pb:1,pf:1,pe:1,pc:1,pa:1,pref:{free:-1,early:false,late:false}},
  stepGoal:8000,waterGoal:8});
 
 let S=SAMPLE(),tab='Škola',cv='tyden',cd=ymd(new Date());
@@ -557,7 +552,7 @@ function importPark(){
  S.parkIn=S.parkIn.slice(-200);if(n)save();
 }
 function save(){
- S.sample=false;if(typeof score==='function'){S.yr=S.yr||{};const v=Math.round(score()*100)/100;if(v)S.yr[T()]=v;else delete S.yr[T()]}$('sampleNote').hidden=true;
+ S.sample=false;if(typeof score==='function'){S.yr=S.yr||{};const v=Math.round(score()*100)/100;if(v)S.yr[T()]=v;else delete S.yr[T()]}
  const keys=Object.keys(S.days).sort();while(keys.length>60)delete S.days[keys.shift()];
  try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}
  cloud();
@@ -619,7 +614,7 @@ function gauge(h){
 function render(){
  const d=day(),now=new Date();
  $('date').textContent=now.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
- $('sampleNote').hidden=!S.sample;
+
  // sleep
  if(document.activeElement!==$('sleep'))$('sleep').value=d.sleep;gauge(d.sleep);
  // steps
@@ -712,7 +707,7 @@ function renderMore(){
  const SC={tp:'#7a3e9d',uds:'#4f7d3a',uvp:'#2f5f98',osp:'#c9762b',rp:'#b8532a',mudn:'#1d6f69',le:'#b03a48'};
  const row=(x,past)=>`<div class="dl c" style="--c:${SC[x.id]||'#a83866'}"><span>${esc(x.n)}<span class="badge">${esc(x.kind||'zkouška')}</span><br><span class="mute">${parse(x.d.slice(0,10)).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'})}${x.d.length>10?' v '+x.d.slice(11,16):''}${x.room?' · '+esc(x.room):''}</span></span>${past?'':`<span class="${daysBetween(t,x.d.slice(0,10))<=7?'soon':''}">${x.d.slice(0,10)===t?'dnes!':inDays(x.d.slice(0,10))}</span>`}${x.id?`<a class="pill" style="justify-self:start" href="#studium/p/${esc(x.id)}">${past?'Zapsat, jak to dopadlo':'Otevřít předmět'}</a>`:''}</div>`;
  $('exl').innerHTML=(up.map(x=>row(x)).join('')||'<p class="mute">Žádná zkouška před tebou není.</p>')+(old.length?'<h3 style="margin:18px 0 0;font-size:15px">Už proběhlo</h3>'+old.map(x=>row(x,1)).join(''):'');
- $('clsNote').textContent=S.classes.length?(t<YR.ls?'V kalendáři se ukážou, až semestr začne.':''):'Zatím prázdné. Nahoře si vyber rozvrh a dej „Použít jako můj rozvrh“.';
+ $('clsNote').textContent=S.classes.length?(t<YR.ls?'V kalendáři se ukážou, až semestr začne.':''):(S.sem2&&S.sem2.subj.length?'Zatím prázdné. Nahoře si vyber rozvrh a dej „Použít jako můj rozvrh“.':'Zatím prázdné. Přidej první hodinu.');
  const di=$('diT');if(document.activeElement!==di&&!diT){di.dataset.d=t;di.value=S.diary[t]||''}
  const past=Object.keys(S.diary).filter(k=>k<t&&S.diary[k]).sort().reverse();
  $('diL').innerHTML=past.slice(0,90).map(k=>`<div class="dle"><b>${parse(k).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'})}${S.days[k]&&S.days[k].mood!=null?` <span class="mute">${MOODS[S.days[k].mood][0]}</span>`:''}</b>${esc(S.diary[k])}</div>`).join('')||'<p class="mute">Tady se budou skládat tvoje dny.</p>';
@@ -894,6 +889,7 @@ function renderExtra(){
  $('s2State').className='s2state'+(dirty?' dirty':'');
  $('s2State').innerHTML=!Z.saved?'✏️ Zatím nemáš nic uložené. Vyber si možnost dole a dej <b>Uložit</b>.':dirty?'✏️ Prohlížíš si jinou možnost – <b>není uložená</b>. Ulož ji, nebo se vrať k uloženému.':`✅ Uloženo ${new Date(Z.saved.at).toLocaleDateString('cs-CZ')}${Z.saved.name?' · „'+esc(Z.saved.name)+'“':''}`;
  $('s2Back').hidden=!(Z.saved&&dirty);
+ $('s2New').hidden=!!Z.subj.length;document.querySelectorAll('#v-semestr .s2box:not(#s2New):not(.s2man)').forEach(e=>e.hidden=!Z.subj.length);
  const vv=Z.vars||[],sk=Z.saved&&s2Key(Z.saved.picks);
  $('s2Var').innerHTML=!Z.subj.length?'':Z.needGen?'<p class="mute">⏳ Vymýšlím možnosti…</p>':
   (Z.noOwn?`<p style="color:#8a3a0b">S tvými přáními to bez kolize nejde – zkus v „Moje přání“ něco povolit.</p>`:'')+
@@ -903,7 +899,7 @@ function renderExtra(){
  <div class="chips" style="margin:10px 0"><button data-s2pf="early" class="${PF.early?'on':''}" aria-pressed="${!!PF.early}">Nechci semináře v 8:00</button><button data-s2pf="late" class="${PF.late?'on':''}" aria-pressed="${!!PF.late}">Nechci semináře po 16:30</button><button data-s2pf="etw" class="${PF.etw?'on':''}" aria-pressed="${!!PF.etw}">Nic v 8:00 v úterý a ve středu</button><button data-s2pf="alt" class="${PF.alt?'on':''}" aria-pressed="${!!PF.alt}">Střídat liché a sudé týdny</button><button data-s2pf="spread" class="${PF.spread?'on':''}" aria-pressed="${!!PF.spread}">Rozložit do 3 dnů (kratší dny)</button></div>
  <p class="mute" style="margin:12px 0 4px">Vyučující – zaklikni, koho chceš (nic = je mi to jedno). Šedě jsou ti, kdo učí jen ${PF.free>=0?DNA[PF.free]:''}:</p>
  ${Z.subj.filter(sb=>T2(sb).length>1).map(sb=>`<div style="margin:8px 0"><b style="font-size:14px">${esc(sb.n)}</b><div class="chips" style="margin-top:4px">${T2(sb).map(w=>{const on=((PF.t||{})[sb.k||sb.id]||[]).includes(w),fr=PF.free>=0&&sb.opts.filter(o=>o.ty!=='P'&&o.w===w).every(o=>o.d===PF.free);return `<button data-s2t="${esc(sb.k||sb.id)}|${esc(w)}" class="${on?'on':''}" aria-pressed="${on}" ${fr?'style="opacity:.45" title="Učí jen '+DNA[PF.free]+'"':''}>${on?'✓ ':''}${esc(w.replace(' (rodilý mluvčí)',' 🗣'))}</button>`}).join('')}</div></div>`).join('')}`;
- if(Z.needGen&&location.hash==='#semestr'&&!s2Busy){s2Busy=1;setTimeout(()=>{s2Gen();if(Z.vars.length&&(Z.applyFirst||!Object.keys(s2Picks()).length))s2Apply(0);if(Z.saveFirst&&Z.vars.length)Z.saved={picks:s2Picks(),at:Date.now(),name:Z.saveFirst===2?'Pracovní verze 2':'Pracovní verze'};delete Z.applyFirst;delete Z.saveFirst;s2Busy=0;save();renderExtra()},60)}
+ if(Z.needGen&&location.hash==='#semestr'&&!s2Busy){s2Busy=1;setTimeout(()=>{s2Gen();if(Z.vars.length&&!S.nov&&(Z.applyFirst||!Object.keys(s2Picks()).length))s2Apply(0);if(Z.saveFirst&&Z.vars.length)Z.saved={picks:s2Picks(),at:Date.now(),name:Z.saveFirst===2?'Pracovní verze 2':'Pracovní verze'};delete Z.applyFirst;delete Z.saveFirst;s2Busy=0;save();renderExtra()},60)}
  const ch=[];Z.subj.forEach(sb=>Object.entries(sb.pick||{}).forEach(([ty,oid])=>{const o=sb.opts.find(x=>x.id===oid);if(o)ch.push({sb,ty,o})}));
  const col=x=>ch.some(y=>clash(x.o,y.o));
  $('s2Week').innerHTML=DNYL.map((n,d)=>`<div class="day"><h3>${n}</h3>${ch.filter(x=>x.o.d===d).sort((a,b)=>a.o.t.localeCompare(b.o.t)).map(x=>`<div class="cls ${col(x)?'col':''}"><span class="mute">${x.o.t}–${x.o.e}${x.o.r?' · '+esc(x.o.r):''}</span><b>${esc(x.sb.n)}</b><span class="mute">${TY[x.ty]}${x.o.p?' · <b>'+PAR[x.o.p]+'</b>':''}${x.o.w?' · '+esc(x.o.w):''}</span></div>`).join('')||'<p class="mute">🌴 Volno</p>'}</div>`).join('');
@@ -950,6 +946,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-s2add]');
  const o={id:uid(),ty:F.get('ty'),d:+F.get('d'),t:F.get('t')||'09:00',e:F.get('e')||'10:30',p:F.get('p')||'',r:String(F.get('r')||'').trim(),w:String(F.get('w')||'').trim()};if(o.e<=o.t){alert('Konec musí být po začátku.');return}
  sb.opts.push(o);sb.pick=sb.pick||{};if(!sb.pick[o.ty])sb.pick[o.ty]=o.id;const y=scrollY;save();render();scrollTo(0,y)});
 $('s2Stag').onclick=()=>{fix();if(!confirm('Nahrát znovu předměty ze STAGu? Tvoje úpravy u těchto předmětů se přepíšou.'))return;s2Stag();save();render()};
+$('s2Nab').onclick=()=>{fix();s2Stag();save();render()};
 $('s2Save').onclick=()=>{fix();const Z=S.sem2,v=Z.vars&&Z.vars[Z.cur];Z.saved={picks:s2Picks(),at:Date.now(),name:v&&s2Key(s2PickOf(v))===s2Key(s2Picks())?v.name:'vlastní výběr'};save();render();$('s2Save').textContent='✅ Uloženo';setTimeout(()=>{$('s2Save').textContent='💾 Uložit tento rozvrh'},1800)};
 $('s2Back').onclick=()=>{fix();const Z=S.sem2;if(!Z.saved)return;Z.subj.forEach(sb=>{sb.pick=Object.assign({},Z.saved.picks[sb.id]||{})});Z.cur=-1;save();render()};
 $('s2Use').onclick=()=>{fix();const ch=[];S.sem2.subj.forEach(sb=>Object.entries(sb.pick||{}).forEach(([ty,oid])=>{const o=sb.opts.find(x=>x.id===oid);if(o)ch.push({sb,ty,o})}));
@@ -1009,6 +1006,7 @@ function renderNow(){
  top3().forEach((x,i)=>{if(x.t&&!x.d)C.push({l:'Teď jen tohle',t:x.t,b:`<button class="pill w" data-tp="${i}">Hotovo</button>`})});
  (sm.today||[]).filter(x=>!x.done).forEach(x=>C.push({id:x.id,l:(SUBC[x.id]?'':x.s+' · ')+x.min+' min',t:x.t,b:`<a class="pill w" href="${esc(x.h||'#studium')}">Jdu na to</a>`}));
  if(sm.nx&&!xmas&&!(sm.today||[]).some(x=>!x.done))C.push({id:sm.nx.id,l:(SUBC[sm.nx.id]?'':sm.nx.s+' · ')+sm.nx.min+' min',t:sm.nx.t,b:`<a class="pill w" href="${esc(sm.nx.h)}">Jdu na to</a>`});
+ if(!ST?.me&&!Object.keys(ST?.done||{}).length)C.unshift({l:'Začni tady, asi 2 minuty',t:'Nastav si svůj plánovač',b:'<a class="pill w" href="#studium/vitej/1">Začít</a>'});
  const c=C.length?C[nSk%C.length]:{l:'Dnešek',t:'Dnes nic nemusíš',b:`<a class="pill w" href="#studium">Podívat se do studia</a>`},ex=nextEx();
  $('nowB').innerHTML=`<small>${stg(c.id)}${esc(c.l)}</small><h2>${esc(c.t)}</h2><div class="row">${c.b}${C.length>1?'<button class="pill" data-nskip="1">Něco jiného</button>':''}<button class="pill" data-lost="1">${window.Prefs?Prefs.g('Jsem ztracená','Jsem ztracený','Nevím kudy kam'):'Jsem ztracená'}</button></div>${ex?`<p class="ex1">Nejbližší: <a href="${ex.id?'#studium/p/'+esc(ex.id):'#skola'}">${esc(ex.n)}</a>, ${ex.d.slice(0,10)===T()?'dnes':inDays(ex.d.slice(0,10))}</p>`:''}`;
 }
@@ -1222,7 +1220,7 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 
 /* účet a synchronizace (cloud.js) */
 const setSt=t=>{$('syncSt').textContent=t};
-Cloud.init({table:'planner',get:()=>S,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
+Cloud.init({table:'planner',get:()=>S,empty:SAMPLE,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
 $('masle').onclick=()=>{const on=document.documentElement.dataset.look!=='ozdobny';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
 $('syncB').onclick=()=>Cloud.show();
