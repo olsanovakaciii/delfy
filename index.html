@@ -168,7 +168,7 @@ h1,.card h2,.brand span,.pf,dialog h2{font-family:"Playfair Display",Georgia,ser
 nav{background:linear-gradient(180deg,var(--hot),var(--hotd));border:0;color:#fff;backdrop-filter:none}
 nav a,.brand small,nav .ng{color:var(--onhot)}nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--hot);box-shadow:none}
 #syncB{background:rgba(255,255,255,.14);color:#fff}#syncB small{color:var(--onhot)}nav :focus-visible{outline-color:#fff}
-header.top{position:relative}#trojB{position:absolute;top:0;right:0;width:52px;height:56px;padding:5px;transition:transform .2s;color:#e27aa3}html[data-barva=ruzova] #trojB{color:#7db6d8}#trojB svg{width:100%;height:100%;display:block}#trojB:hover{transform:rotate(8deg)}header.top>div{padding-right:72px}
+header.top{position:relative}#vlnaB{position:absolute;top:0;right:0;width:66px;height:54px;padding:5px;transition:transform .2s;color:#e27aa3}html[data-barva=ruzova] #vlnaB{color:#7db6d8}#vlnaB svg{width:100%;height:100%;display:block}#vlnaB:hover{transform:translateY(-2px)}header.top>div{padding-right:72px}
 html[data-barva=ruzova] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:18px}
 .hero h1{font-size:clamp(34px,5vw,56px)}.afi{background:linear-gradient(135deg,var(--hot),var(--hotd));color:#fff;border-radius:14px;padding:18px 20px;outline:1px solid rgba(255,255,255,.35);outline-offset:-7px}
@@ -234,7 +234,7 @@ html[data-look=klid] .yr i.l1{background:var(--y1)}html[data-look=klid] .yr i.l2
  html[data-look=klid] .app{padding-top:60px}html[data-look=klid] #stF{height:calc(100dvh - 60px)}}
 @media(max-width:820px){html[data-look=klid] .dock{left:0;right:0;bottom:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}html[data-look=klid] .dock .on{background:var(--k2);color:var(--k1)}html[data-look=klid] #stF{height:calc(100dvh - 65px - env(safe-area-inset-bottom,0px))}}
 @media(max-width:600px){html[data-look=klid] .f4{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-look=klid] .f4 a{font-size:16px}html[data-look=klid] .fold{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-/* vlna = připnuté boční menu (jen počítač), stav v localStorage „panel“ */
+/* trojzubec = připnuté boční menu (jen počítač), stav v localStorage „panel“ */
 .pinB{display:none!important}
 @media(min-width:1000px){.brand .pinB{display:grid!important;place-items:center;width:44px;height:44px;margin-left:auto;border-radius:10px;color:#fff}.brand .pinB:hover{background:rgba(255,255,255,.14)}.pinB svg{width:24px;height:24px}
  html[data-look=klid] .dock .pinB{display:flex!important;margin-left:0;padding:0 10px;color:var(--k1)}html[data-look=klid] #mClose{margin-left:0}
@@ -262,7 +262,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 <body>
 <div class="app">
 <nav aria-label="Sekce">
- <div class="brand"><img class="logo" src="icons/logo.svg" width="40" height="40" alt=""><span>Delfy<small>studium a plánovač</small></span><button class="pinB" type="button" data-pin="1" aria-pressed="false" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q2.500-4 5 0t5 0 5 0 5 0M2 16q2.500-4 5 0t5 0 5 0 5 0"/></svg></button><button id="mClose" data-menu="1" aria-label="Zavřít menu">✕</button></div>
+ <div class="brand"><img class="logo" src="icons/logo.svg" width="40" height="40" alt=""><span>Delfy<small>studium a plánovač</small></span><button class="pinB" type="button" data-pin="1" aria-pressed="false" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v19M5 5v4q0 5 7 5t7-5V5M9.500 17.500h5M10 4.500L12 2l2 2.500M3.500 6.500L5 4l1.500 2.500M17.500 6.500L19 4l1.500 2.500"/></svg></button><button id="mClose" data-menu="1" aria-label="Zavřít menu">✕</button></div>
  <a href="#prehled" data-v="prehled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Domů</a>
   <a href="#studium" data-v="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a>
  <a href="#kalendar" data-v="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Můj kalendář</a>
@@ -291,7 +291,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
-  <button id="trojB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg viewBox="0 0 40 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5V44M8 10V17Q8 27 20 27Q32 27 32 17V10M15 34H25"/><path d="M16.500 8L20 3L23.500 8M4.500 13L8 8L11.500 13M28.500 13L32 8L35.500 13"/></svg></button>
+  <button id="vlnaB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M2 36C12 35 13 9 34 7C49 6 58 16 55 27C50 19 41 18 38 24C35 31 45 37 62 35V42Q53 46 45 42T28 42T11 42Q6 40 2 42Z" fill="currentColor"/><path d="M20 30C22 21 28 15 36 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/></svg></button>
   </header>
 
  <section class="view" id="v-prehled">
@@ -523,7 +523,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
  </section>
 </main>
 </div>
-<div class="dock" role="navigation" aria-label="Rychlé menu"><button class="pinB" type="button" data-pin="1" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8q2.500-4 5 0t5 0 5 0 5 0M2 16q2.500-4 5 0t5 0 5 0 5 0"/></svg></button><a href="#prehled" data-dk="prehled"><img class="logo" src="icons/logo.svg" width="26" height="26" alt="">Domů</a><a href="#studium" data-dk="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a><a href="#kalendar" data-dk="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Kalendář</a><a href="#asistent" data-dk="asistent"><span class="navapo"></span>Apollo</a><button data-menu="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Vše</button></div>
+<div class="dock" role="navigation" aria-label="Rychlé menu"><button class="pinB" type="button" data-pin="1" aria-label="Nechat menu otevřené" title="Nechat menu otevřené"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v19M5 5v4q0 5 7 5t7-5V5M9.500 17.500h5M10 4.500L12 2l2 2.500M3.500 6.500L5 4l1.500 2.500M17.500 6.500L19 4l1.500 2.500"/></svg></button><a href="#prehled" data-dk="prehled"><img class="logo" src="icons/logo.svg" width="26" height="26" alt="">Domů</a><a href="#studium" data-dk="studium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c0 2 3 4 6 4s6-2 6-4v-5"/></svg>Studium</a><a href="#kalendar" data-dk="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor"/></svg>Kalendář</a><a href="#asistent" data-dk="asistent"><span class="navapo"></span>Apollo</a><button data-menu="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Vše</button></div>
 <dialog id="dlg"></dialog>
 <dialog id="qa"><form id="qaF" class="aform"><h2 id="qaT"></h2><input id="qaI" aria-label="Text" required><div class="row"><button class="abtn">Uložit</button><button type="button" class="abtn ghost" data-qax="1">Zrušit</button></div></form></dialog>
 
@@ -1230,7 +1230,7 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,empty:SAMPLE,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
-$('trojB').onclick=()=>{const on=document.documentElement.dataset.barva!=='ruzova';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
+$('vlnaB').onclick=()=>{const on=document.documentElement.dataset.barva!=='ruzova';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
 const pin=v=>{document.body.classList.toggle('pin',v);document.body.classList.remove('menu');document.querySelectorAll('[data-pin]').forEach(b=>{b.setAttribute('aria-pressed',v);const l=v?'Schovat menu':'Nechat menu otevřené';b.setAttribute('aria-label',l);b.title=l})};
 let pinOn=false;try{pinOn=localStorage.panel==='1'}catch(e){}pin(pinOn);
 document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{pinOn=!pinOn;try{localStorage.panel=pinOn?'1':'0'}catch(e){}pin(pinOn);document.querySelector(pinOn?'.brand .pinB':'.dock .pinB')?.focus({preventScroll:true})});

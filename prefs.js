@@ -66,7 +66,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
     c.toggle('nomo', !s.motion || !!s.calm);
     h.dataset.look = 'klid'; h.dataset.barva = s.look === 'ozdobny' ? 'ruzova' : 'modra'; // rozložení je jen jedno, mění se barvy
     const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#ffffff';
-    const mb = document.getElementById('trojB'); if (mb) { const p = h.dataset.barva === 'ruzova'; mb.setAttribute('aria-pressed', p); mb.title = p ? 'Modré barvy' : 'Růžové barvy'; }
+    const mb = document.getElementById('vlnaB'); if (mb) { const p = h.dataset.barva === 'ruzova'; mb.setAttribute('aria-pressed', p); mb.title = p ? 'Modré barvy' : 'Růžové barvy'; }
     h.dataset.theme = s.hc ? 'hc' : (s.theme || 'papir');
     if (s.bg) h.dataset.bg = s.bg; else delete h.dataset.bg;
   }
