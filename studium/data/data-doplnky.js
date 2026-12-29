@@ -230,7 +230,10 @@ const KROKY = (S, L, o) => { const N = [], X = S.extra = S.extra || {};
     }
     X['q-' + c.id] = tr ? { k: 'kv', t: `Ústní nahlas ${c.n}`, min: 10, p: 'zkoušení nanečisto', go: `#h/${S.id}/ustni`, steps: ['Vylosuj si otázku', 'Odpověz nahlas', 'Odškrtni, co zaznělo'] } : { k: 'kv', t: `Kvíz ${c.n}: ${c.t}`, min: 5, p: '10 otázek z kapitoly', go: `#h/${S.id}/kviz/${c.id}`, steps: ['Spusť kvíz', 'Co nevíš, najdi v papíru', 'Klikni na Hotovo'] };
     N.push('q-' + c.id); });
-  S.planOrder = [...new Set([...N, ...S.planOrder])]; S.kroky = true; if (o.od) S.od = o.od; };
-KROKY(window.SUBJ_TP, window.SUBJ_TP.chapters, { slozka: 'teorka', v: 10, vmin: [9, 11, 11, 11, 8, 8, 8], str: 2 });
-KROKY(window.SUBJ_UVP, window.SUBJ_UVP.post, { slozka: 'veřejko', v: 10, vmin: [9, 12, 10, 12, 9], str: 1.5, od: '2027-01-05' });
-KROKY(window.SUBJ_OSP, window.SUBJ_OSP.post.slice(1), { slozka: 'soukromko', pred: 'ÚSTNÍ ', v: 12, str: 1.5, od: '2027-01-05' });
+  /* skutečné časy lekcí (spočítané z délky textu a počtu kroků); veřejko má po papíru krátkou verzi bez textu, psaná odpověď jen u poslední lekce bloku */
+  L.forEach(c => c.items.forEach((x, i) => { if (S.kratce) x.pis = i === c.items.length - 1; x.min = o.les + (x.pis ? 7 : 0); }));
+  S.planOrder = [...new Set([...N, ...S.planOrder])]; S.kroky = true; if (o.od) S.od = o.od; if (o.vaha) S.vaha = o.vaha; };
+window.SUBJ_UVP.kratce = true;
+KROKY(window.SUBJ_TP, window.SUBJ_TP.chapters, { slozka: 'teorka', v: 10, vmin: [9, 11, 11, 11, 8, 8, 8], str: 2.5, les: 12 });
+KROKY(window.SUBJ_UVP, window.SUBJ_UVP.post, { slozka: 'veřejko', v: 10, vmin: [9, 12, 10, 12, 9], str: 2, les: 8, od: '2027-01-05' });
+KROKY(window.SUBJ_OSP, window.SUBJ_OSP.post.slice(1), { slozka: 'soukromko', pred: 'ÚSTNÍ ', v: 12, str: 2, les: 10, od: '2027-01-05', vaha: ['2027-01-16', 3] });

@@ -130,7 +130,7 @@ window.Skr = (() => {
     };
     return odd ? tabQ() || clz() : clz() || tabQ();
   }
-  function steps(s, it) {
+  function steps(s, it, kr) { // kr = krátká verze po přečtení papíru: jen ověření, bez textu a kreslení
     const c = ch(s, forItem(s, it)); if (!c) return null;
     const L = [], q = (it.q || []).map((_, i) => i).filter(i => it.q[i][1]);
     if (q.length) L.push({ t: 'tip', i: q[0] });
@@ -140,6 +140,7 @@ window.Skr = (() => {
     if (c.blank) L.push({ t: 'nakr', c });
     q.slice(0, 3).forEach(i => L.push({ t: 'q', s, it, i }));
     L.push({ t: 'pis', c }, { t: 'kost', c });
+    if (kr) { let n = 0; return L.filter(x => !['sk', 'nakr', 'pop'].includes(x.t) && (x.t !== 'pis' || it.pis) && (x.t !== 'dopln' || ++n <= 4)); }
     return L;
   }
   const words = t => new Set((A.flat(A.plain(t)).match(/[a-z0-9]{4,}/g) || []).map(x => x.slice(0, 5)));

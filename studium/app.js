@@ -212,7 +212,7 @@ function plan(s) {
   /* předměty s kroky (video, papír, lekce, kvíz): dny se plní podle minut, ne podle počtu */
   if (s.kroky) {
     const mi = id => M[id]?.min || 10; let left = rest.reduce((a, id) => a + mi(id), 0);
-    W.forEach((x, k) => { const dt = x === t ? doneToday.reduce((a, id) => a + mi(id), 0) : 0, goal = (left + dt) / (W.length - k) - dt, out = []; let m = 0;
+    W.forEach((x, k) => { const dt = x === t ? doneToday.reduce((a, id) => a + mi(id), 0) : 0, wt = y => s.vaha && y >= s.vaha[0] ? s.vaha[1] : 1, goal = (left + dt) * wt(x) / W.slice(k).reduce((a, y) => a + wt(y), 0) - dt, out = []; let m = 0;
       while (i < rest.length && (k === W.length - 1 || m + mi(rest[i]) / 2 <= goal) && !(x === t && P.low[t] && out.length >= 2 && W.length > 1)) { m += mi(rest[i]); out.push(rest[i++]); }
       left -= m; days[x] = [...(days[x] || []), ...out]; });
   } else W.forEach((x, k) => {
@@ -942,9 +942,10 @@ function cloze(s, it, h) {
   }
   return null;
 }
-function lesSteps(s, it) {
+let FULL = ''; // úkol, u kterého si řekla o celou lekci i s textem
+function lesSteps(s, it, full) {
   if (it.k === 'o') { const M = items(s), c = s.chapters.find(x => x.id === it.cid); return backQ(s, c).map(([id, i]) => ({ t: 'q', s, it: M[id], i })); }
-  const sk = window.Skr && Skr.forItem(s, it) && Skr.steps(s, it); if (sk) return sk;
+  const sk = window.Skr && Skr.forItem(s, it) && Skr.steps(s, it, s.kratce && !full); if (sk) return sk;
   const Q = qs(it).map((q, i) => ({ t: 'q', s, it, i })).filter(x => qs(it)[x.i][1]), ex = it.ex || [], L = [], wait = [];
   if (Q.length && ex.length) L.push({ t: 'tip', i: Q[0].i });
   if (it.task || it.lat) L.push({ t: 'task' });
@@ -966,7 +967,7 @@ function viewLesson(s, id) {
     Skr.load(s.id).catch(() => { Skr.off = 1; }).then(() => { if (location.hash === h) viewLesson(s, id); if (Skr.off) setTimeout(() => { Skr.off = 0; }, 1000); });
     return;
   }
-  if (!LES) { const L = lesSteps(s, it), k = key(s, id); LES = { k, s, it, L, i: Math.min(P.les?.[k] || 0, L.length - 1), ok: 0, n: 0, txt: '', shown: 0 }; }
+  if (!LES) { const k = key(s, id), L = lesSteps(s, it, FULL === k); LES = { k, s, it, L, i: Math.min(P.les?.[k] || 0, L.length - 1), ok: 0, n: 0, txt: '', shown: 0 }; }
   drawLes();
 }
 /* krátký trénink slabých míst: jedno téma, nebo výběr z nejslabších */
@@ -1022,6 +1023,8 @@ function drawLes() {
     <p class="mute" style="text-align:center">${Z.rep ? '' : 'Můžeš kdykoliv skončit, pokračovat budeš tady.'}</p></div>`;
   const go = () => { Z.i++; Z.txt = ''; Z.shown = 0; Z.hint = 0; if (!Z.rep) { P.les = P.les || {}; P.les[Z.k] = Z.i; save(); } drawLes(); scrollTo(0, 0); $('lH')?.focus({ preventScroll: true }); };
   const T_ = $('lT'); if (T_) T_.oninput = () => { Z.txt = T_.value; };
+  if (s.kratce && Z.i === 0 && FULL !== Z.k && Skr.forItem(s, it)) { app.querySelector('.les').insertAdjacentHTML('beforeend', `<p class="mute" style="margin-top:22px">Krátká verze po přečtení papíru. <button type="button" class="alink" id="lFull">Chci celou lekci i s textem</button></p>`);
+    $('lFull').onclick = () => { FULL = Z.k; LES = null; viewLesson(s, it.id); }; }
   if ($('lN')) $('lN').onclick = go;
   if (window.Skr) Skr.bind(Z, x, drawLes, go);
   if ($('lW')) $('lW').onclick = () => { const v = T_.value.trim().slice(0, 600); P.words = P.words || {}; if (v) P.words[Z.k] = v; go(); };
