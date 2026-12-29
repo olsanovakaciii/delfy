@@ -168,7 +168,7 @@ h1,.card h2,.brand span,.pf,dialog h2{font-family:"Playfair Display",Georgia,ser
 nav{background:linear-gradient(180deg,var(--hot),var(--hotd));border:0;color:#fff;backdrop-filter:none}
 nav a,.brand small,nav .ng{color:var(--onhot)}nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--hot);box-shadow:none}
 #syncB{background:rgba(255,255,255,.14);color:#fff}#syncB small{color:var(--onhot)}nav :focus-visible{outline-color:#fff}
-header.top{position:relative}#vlnaB{position:absolute;top:0;right:0;width:66px;height:54px;padding:5px;transition:transform .2s;color:#e27aa3}html[data-barva=ruzova] #vlnaB{color:#7db6d8}#vlnaB svg{width:100%;height:100%;display:block}#vlnaB:hover{transform:translateY(-2px)}header.top>div{padding-right:72px}
+header.top{position:relative}#vlnaB{position:absolute;top:0;right:0;width:66px;height:54px;padding:5px;color:#7db6d8}#vlnaB svg{width:100%;height:100%;display:block}#vlnaB .vln,html[data-barva=ruzova] #vlnaB .mas{display:none}html[data-barva=ruzova] #vlnaB .vln{display:block}header.top>div{padding-right:72px}
 html[data-barva=ruzova] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:18px}
 .hero h1{font-size:clamp(34px,5vw,56px)}.afi{background:linear-gradient(135deg,var(--hot),var(--hotd));color:#fff;border-radius:14px;padding:18px 20px;outline:1px solid rgba(255,255,255,.35);outline-offset:-7px}
@@ -240,6 +240,11 @@ html[data-look=klid] .yr i.l1{background:var(--y1)}html[data-look=klid] .yr i.l2
  html[data-look=klid] .dock .pinB{display:flex!important;margin-left:0;padding:0 10px;color:var(--k1)}html[data-look=klid] #mClose{margin-left:0}
  html[data-look=klid] body.pin nav{transform:none;visibility:visible;box-shadow:none;width:250px;transition:none}html[data-look=klid] body.pin .dock,html[data-look=klid] body.pin #mClose{display:none}
  html[data-look=klid] body.pin .app{padding:0 0 0 250px}html[data-look=klid] body.pin #stF{height:100dvh}body.pin .brand .pinB{background:rgba(255,255,255,.18)}}
+/* jemné animace: mašlička se zavrtí, vlna se zhoupne, trojzubec poskočí, barvy se prolnou */
+@keyframes vrt{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg)}60%{transform:rotate(7deg)}}@keyframes hou{0%,100%{transform:translate(0)}30%{transform:translate(-4px,-3px) rotate(-5deg)}70%{transform:translate(3px,1px) rotate(3deg)}}
+@keyframes sko{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}@keyframes nas{from{transform:scale(.4) rotate(-25deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){html:not(.nomo) #vlnaB svg{animation:nas .45s ease-out}html:not(.nomo) #vlnaB:is(:hover,:focus-visible) .mas{animation:vrt .6s ease-in-out}html:not(.nomo) #vlnaB:is(:hover,:focus-visible) .vln{animation:hou .9s ease-in-out}
+ html:not(.nomo) .pinB:hover svg{animation:sko .45s ease-in-out}html:not(.nomo)[data-look=klid] body.pin nav{animation:vjz .25s ease-out}@keyframes vjz{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}}
 .ckl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:26px}.ck h2{margin-bottom:10px}.ck .bar{margin:0 0 6px}.ck .t{min-width:0}.ck .t a{color:inherit;text-decoration:none}.ck .t a:hover{text-decoration:underline}
 .stg{display:inline-block;color:#fff;font-size:13px;font-weight:600;line-height:1.3;padding:2px 9px;border-radius:99px;margin:0 8px 3px 0;letter-spacing:0;text-transform:none}#nowB .stg{box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}.ck li{align-items:flex-start!important}.chk small{display:block;font-size:14px;color:var(--mute);margin-top:2px}.tg{display:block;font-size:13px;color:var(--hot);font-weight:600}.box.go{border:0;background:none;font-size:22px;line-height:1;color:var(--mute)}
 .ckm{min-height:44px;padding:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
@@ -291,7 +296,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
 <main>
  <header class="top">
   <div><h1 id="hello">Dobré ráno</h1><p class="sub" id="date"></p></div>
-  <button id="vlnaB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg viewBox="0 0 64 46" aria-hidden="true"><path d="M2 36C12 35 13 9 34 7C49 6 58 16 55 27C50 19 41 18 38 24C35 31 45 37 62 35V42Q53 46 45 42T28 42T11 42Q6 40 2 42Z" fill="currentColor"/><path d="M20 30C22 21 28 15 36 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/></svg></button>
+  <button id="vlnaB" type="button" aria-pressed="false" aria-label="Růžové barvy" title="Růžové barvy"><svg class="mas" viewBox="0 0 64 44" aria-hidden="true"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#e88bb0"/><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22ZM34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f7a8c6"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#d9709a" stroke-width="2" stroke-linecap="round"/><rect x="26" y="13" width="12" height="14" rx="5" fill="#e88bb0"/></svg><svg class="vln" viewBox="0 0 64 46" aria-hidden="true"><path d="M2 36C12 35 13 9 34 7C49 6 58 16 55 27C50 19 41 18 38 24C35 31 45 37 62 35V42Q53 46 45 42T28 42T11 42Q6 40 2 42Z" fill="currentColor"/><path d="M20 30C22 21 28 15 36 14" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".85"/></svg></button>
   </header>
 
  <section class="view" id="v-prehled">
@@ -1230,7 +1235,8 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,empty:SAMPLE,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
-$('vlnaB').onclick=()=>{const on=document.documentElement.dataset.barva!=='ruzova';Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
+$('vlnaB').onclick=()=>{const on=document.documentElement.dataset.barva!=='ruzova',go=()=>{Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
+ document.startViewTransition&&!document.documentElement.classList.contains('nomo')&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(go):go()};
 const pin=v=>{document.body.classList.toggle('pin',v);document.body.classList.remove('menu');document.querySelectorAll('[data-pin]').forEach(b=>{b.setAttribute('aria-pressed',v);const l=v?'Schovat menu':'Nechat menu otevřené';b.setAttribute('aria-label',l);b.title=l})};
 let pinOn=false;try{pinOn=localStorage.panel==='1'}catch(e){}pin(pinOn);
 document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{pinOn=!pinOn;try{localStorage.panel=pinOn?'1':'0'}catch(e){}pin(pinOn);document.querySelector(pinOn?'.brand .pinB':'.dock .pinB')?.focus({preventScroll:true})});
