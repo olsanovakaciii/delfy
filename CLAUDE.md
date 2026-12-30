@@ -45,7 +45,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
   - **Živá AI na webu není** (nic placeného; Gemini zdarma podmínky Googlu pro web s uživateli v EU nedovolují).
   - **Crazy pomůcky** `#h/<předmět>/pomucky` (`data/data-pomucky.js`, vlastní v `P.pom`): jen vtipné a věcně správné.
   - **Návod** `#navod` (v menu Aplikace, odkaz se posílá novým lidem): 8 krátkých kroků, při změně funkcí upravit.
-  - Registrace cizích lidí: výchozí e-maily Supabase chodí jen členům týmu, proto musí být v Supabase vypnuté „Confirm email“; obnova hesla e-mailem kamarádkám nepřijde.
+  - Registrace cizích lidí: výchozí e-maily Supabase chodí jen členům týmu, proto musí být v Supabase vypnuté „Confirm email“; od 30. 12. 2026 chodí e-maily (obnova hesla) přes Gmail SMTP.
   - **Deník cizích lidí se nikdy neposílá do cloudu** (`bezD`, `sDen` v cloud.js; zůstává v `denik-<účet>` v zařízení), synchronizuje se jen majitelce.
   - **Přidat jako aplikaci** (`data-inst`, `insShow()`): proužek na Domů jen pro nové lidi (`S.nov`, zavření = `instNe`), v menu a v návodu krok 1; v nainstalované aplikaci zmizí. iPhone a Mac mají v aplikaci oddělenou paměť → přidat před nastavením.
   - Moje knihovna: Police (`police()`, `S.knV`) nebo Seznam; na polici sedí sova.
@@ -84,7 +84,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 ## Stav / co zbývá
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
 - [x] Supabase: Site URL + Redirect URL = /delfy/, „Confirm email“ vypnuté (30. 12. 2026).
-- [ ] Obnova hesla pro kamarádky: e-maily přes Gmail SMTP (heslo aplikace vkládá majitelka sama).
+- [x] Obnova hesla: e-maily přes Gmail SMTP, česká šablona Reset password (30. 12. 2026).
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
