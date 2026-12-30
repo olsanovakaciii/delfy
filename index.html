@@ -168,10 +168,6 @@ h1,.card h2,.brand span,.pf,dialog h2{font-family:"Playfair Display",Georgia,ser
 nav{background:linear-gradient(180deg,var(--hot),var(--hotd));border:0;color:#fff;backdrop-filter:none}
 nav a,.brand small,nav .ng{color:var(--onhot)}nav a:hover{background:rgba(255,255,255,.12)}nav a.on{background:#fff;color:var(--hot);box-shadow:none}
 #syncB{background:rgba(255,255,255,.14);color:#fff}#syncB small{color:var(--onhot)}nav :focus-visible{outline-color:#fff}
-/* přepnutí barev: vlna přejede, mašle se zaváže a rozváže */
-#prem{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:default}#prem .vl{position:absolute;top:-4vh;left:0;height:108vh;display:flex;will-change:transform}#prem .vl svg{height:100%;width:auto;flex:none;display:block}#prem .vl i{width:115vw;margin:0 -2px;background:currentColor}
-#prem .op{position:absolute;top:0;bottom:0;width:calc(50% + 14px);will-change:transform;background:repeating-linear-gradient(90deg,#f7a8c6 0,#fbc9db 34px,#f9b8d0 62px,#f7a8c6 92px)}#prem .op.l{left:0}#prem .op.r{right:0;transform:scaleX(-1)}#prem .op::after{content:"";position:absolute;top:0;bottom:0;right:-13px;width:14px;background:radial-gradient(circle at 0 14px,#fde4ee 13px,transparent 13.5px) 0 0/14px 28px}
-#prem .st{position:absolute;top:50%;height:46px;margin-top:-23px;width:100%;background:linear-gradient(#e88bb0,#d9709a 50%,#c95f8b)}#prem .bw{position:absolute;left:50%;top:50%;width:min(74vw,440px);transform:translate(-50%,-46%);overflow:visible;filter:drop-shadow(0 10px 18px rgb(120 20 70 / .28))}#prem .bw g{transform-origin:32px 20px}
 header.top{position:relative}#vlnaB{position:absolute;top:0;right:0;width:66px;height:54px;padding:5px;color:#7db6d8}#vlnaB svg{width:100%;height:100%;display:block}#vlnaB .vln,html[data-barva=ruzova] #vlnaB .mas{display:none}html[data-barva=ruzova] #vlnaB .vln{display:block}header.top>div{padding-right:72px}
 html[data-barva=ruzova] .logo{content:url(icons/logo-ruzove.svg)}.logo{border-radius:24%;flex:none;display:block}.dock{display:none}#mClose{display:none}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:18px}
@@ -1262,24 +1258,13 @@ setInterval(()=>{if($('date').textContent!==new Date().toLocaleDateString('cs-CZ
 const setSt=t=>{$('syncSt').textContent=t};
 Cloud.init({table:'planner',get:()=>S,empty:SAMPLE,set:R=>{S=R;fix();if(clean())setTimeout(save,0);try{localStorage.setItem('planovac',JSON.stringify(S))}catch(e){}render()},status:setSt,
  onLogin:async()=>{const R=await Cloud.peek('studium');if(R&&(!ST||(R.ts||0)>(ST.ts||0))){ST=R;importPark();render()}}});
-/* vlna: přejede zleva doprava a za sebou nechá modrou */
-function premVlna(go){const E=document.createElement('div'),v=(c,p)=>`<div class="vl" style="color:${c}"><svg viewBox="0 0 40 100" preserveAspectRatio="none" style="width:40vh"><path fill="currentColor" d="M41 0H26C8 8 30 20 16 34S26 58 10 72S16 92 0 100H41Z"/></svg><i></i><svg viewBox="0 0 90 100"><path fill="currentColor" d="M0 0H22C58 0 88 20 86 50C85 60 79 66 73 63C78 46 64 34 50 40C34 47 34 72 52 86C62 94 76 98 90 100H0Z"/>${p?'<path d="M24 7C54 7 78 24 80 48M14 22C24 18 36 19 44 24M10 48C15 40 21 36 28 36M12 78C20 74 26 78 30 86" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/><g fill="#fff" opacity=".85"><circle cx="80" cy="70" r="2"/><circle cx="87" cy="62" r="1.300"/><circle cx="72" cy="73" r="1.200"/><circle cx="88" cy="76" r="1.600"/></g>':''}</svg></div>`;
- E.id='prem';E.innerHTML=v('#bfe0f0')+v('#7db6d8')+v('#1f4e79',1);document.body.append(E);
- const T=1700;[...E.children].forEach((x,i)=>{const w=x.offsetWidth;x.animate([{transform:`translateX(${-w}px)`},{transform:`translateX(${innerWidth}px)`}],{duration:T-i*90,delay:i*90,easing:'cubic-bezier(.45,.1,.55,.9)',fill:'both'})});
- premKonec(E,go,T*.52,T+60)}
-/* mašle: závěs se zavře, stuha se zaváže, pak rozváže a odkryje růžovou */
-function premMasle(go){const E=document.createElement('div');E.id='prem';
- E.innerHTML='<div class="op l"></div><div class="op r"></div><div class="st"></div><svg class="bw" viewBox="0 0 64 44" aria-hidden="true"><g class="oc"><path d="M29 24Q22 34 17 42L24 39L28 43Q32 34 32 26ZM35 24Q42 34 47 42L40 39L36 43Q32 34 32 26Z" fill="#d9709a"/></g><g class="kl"><path d="M30 18C22 4 8 0 4 5C1 10 2 27 6 31C12 35 24 29 30 22Z" fill="#f28fb5"/><path d="M27 18Q17 14 10 15M27 22Q18 22 12 26" fill="none" stroke="#c95f8b" stroke-width="1.300" stroke-linecap="round"/></g><g class="kr"><path d="M34 18C42 4 56 0 60 5C63 10 62 27 58 31C52 35 40 29 34 22Z" fill="#f28fb5"/><path d="M37 18Q47 14 54 15M37 22Q46 22 52 26" fill="none" stroke="#c95f8b" stroke-width="1.300" stroke-linecap="round"/></g><g class="uz"><rect x="26" y="13" width="12" height="14" rx="5" fill="#d9709a"/></g></svg>';
- document.body.append(E);const T=2300,q=s=>E.querySelector(s),a=(s,k)=>q(s).animate(k,{duration:T,fill:'both',easing:'linear'}),o='cubic-bezier(.3,.7,.3,1)',z='cubic-bezier(.6,0,.8,.4)',b='cubic-bezier(.3,1.6,.5,1)';
- const op=f=>[{transform:`translateX(${-f*108}%) scaleX(${f})`,offset:0,easing:o},{transform:`translateX(0) scaleX(${f})`,offset:.24},{transform:`translateX(0) scaleX(${f})`,offset:.7,easing:z},{transform:`translateX(${-f*108}%) scaleX(${f})`,offset:1}];
- a('.op.l',op(1));a('.op.r',op(-1));
- a('.st',[{clipPath:'inset(0 50% 0 50%)',offset:0},{clipPath:'inset(0 50% 0 50%)',offset:.2,easing:o},{clipPath:'inset(0 0 0 0)',offset:.36},{clipPath:'inset(0 0 0 0)',offset:.62,easing:z},{clipPath:'inset(0 50% 0 50%)',offset:.74},{clipPath:'inset(0 50% 0 50%)',offset:1}]);
- const g=(m,s,e)=>[{transform:m,offset:0},{transform:m,offset:s,easing:b},{transform:'none',offset:s+.14},{transform:'none',offset:.6,easing:z},{transform:e||m,offset:.72},{transform:e||m,offset:1}];
- a('.uz',g('scale(0)',.26));a('.kl',g('scale(0) rotate(50deg)',.32));a('.kr',g('scale(0) rotate(-50deg)',.36));a('.oc',g('scale(0)',.42,'translateY(6px) scale(.2,0)'));
- premKonec(E,go,T*.5,T+40)}
-function premKonec(E,go,s,k){setTimeout(go,s);setTimeout(()=>E.remove(),k)}
-$('vlnaB').onclick=()=>{if($('prem'))return;const on=document.documentElement.dataset.barva!=='ruzova',go=()=>{Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')};
- document.documentElement.classList.contains('nomo')||matchMedia('(prefers-reduced-motion:reduce)').matches?go():(on?premMasle:premVlna)(go)};
+/* přepnutí barev, jen malá animace u ikonky: mašlička zatřepotá, vlnka kousek popluje */
+$('vlnaB').onclick=()=>{const B=$('vlnaB');if(B.dataset.jde)return;const H=document.documentElement,on=H.dataset.barva!=='ruzova',go=()=>{Prefs.update({look:on?'ozdobny':'klid'});render();if(location.hash==='#nastaveni')Prefs.panel($('prefP'),'#studium/nastaveni')},fade=()=>document.startViewTransition?document.startViewTransition(go):go();
+ if(H.classList.contains('nomo')||matchMedia('(prefers-reduced-motion:reduce)').matches)return go();
+ B.dataset.jde=1;const sv=B.querySelector(on?'.mas':'.vln'),ms=on?520:620;
+ sv.animate(on?[{transform:'none'},{transform:'scaleX(.55) translateY(-3px)'},{transform:'scaleX(1.12) translateY(-5px)'},{transform:'scaleX(.6) translateY(-3px)'},{transform:'scale(1.12)'},{transform:'none'}]
+  :[{transform:'none',opacity:1},{transform:'translate(-14px,-5px) rotate(-7deg)',opacity:1},{transform:'translate(-30px,2px) rotate(4deg)',opacity:1},{transform:'translate(-48px,5px) rotate(-3deg)',opacity:0}],{duration:ms,easing:'ease-in-out',fill:on?'none':'forwards'});
+ setTimeout(()=>{fade();sv.getAnimations().forEach(a=>a.cancel());delete B.dataset.jde},ms)};
 const pin=v=>{document.body.classList.toggle('pin',v);document.body.classList.remove('menu');document.querySelectorAll('[data-pin]').forEach(b=>{b.setAttribute('aria-pressed',v);const l=v?'Schovat menu':'Nechat menu otevřené';b.setAttribute('aria-label',l);b.title=l})};
 let pinOn=false;try{pinOn=localStorage.panel==='1'}catch(e){}pin(pinOn);
 document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{pinOn=!pinOn;try{localStorage.panel=pinOn?'1':'0'}catch(e){}pin(pinOn);document.querySelector(pinOn?'.brand .pinB':'.dock .pinB')?.focus({preventScroll:true})});
