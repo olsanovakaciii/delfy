@@ -525,7 +525,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
  <section class="view" id="v-denik">
   <div class="grid">
    <div class="card wide"><h2>Dnešek<span class="r mute" id="diS" role="status"></span></h2>
-    <label class="mute" for="diT">Klidně jedno slovo. Ukládá se samo.</label>
+    <label class="mute" for="diT">Klidně jedno slovo. Ukládá se samo.<span id="diP" hidden> Deník zůstává jen v tomhle zařízení, nikam se neposílá a nikdo jiný ho neuvidí.</span></label>
     <textarea id="diT" class="f" rows="9"></textarea></div>
    <div class="card"><h2>Předchozí dny</h2><div id="diL"></div></div>
   </div>
@@ -569,7 +569,7 @@ html.calm[data-barva=ruzova]{--hot:#9a4f78}
    <li class="card"><i>7</i><div><h2>Uprav si vzhled</h2><p>Mašlička na Domů přepne barvy na růžovou, vlnka zpátky na modrou. V Nastavení je větší písmo, písmo pro dyslexii, klidný režim bez animací a předčítání.</p><a class="pill" href="#nastaveni">Nastavení</a></div></li>
    <li class="card"><i>8</i><div><h2>Dej si to na plochu</h2><p><b>iPhone:</b> v Safari Sdílet → Přidat na plochu. <b>Android:</b> v Chromu tři tečky → Přidat na plochu. <b>Mac:</b> v Safari Soubor → Přidat do Docku.</p></div></li>
   </ol>
-  <div class="card" style="max-width:820px;margin-top:16px"><h2>Dobré vědět</h2><p>Texty jsou výtah ze studijních materiálů a pomáhala s nimi umělá inteligence. Když se něco liší od skript nebo zákona, platí skripta a zákon.</p><p style="margin-bottom:0">Ostatní uživatelé tvoje věci nevidí. Kdo web spravuje, se ale technicky dostane do databáze, tak podle toho piš deník. Pod Vše najdeš i kalendář, nákup, deník a knihovnu, nic z toho používat nemusíš.</p></div>
+  <div class="card" style="max-width:820px;margin-top:16px"><h2>Dobré vědět</h2><p>Texty jsou výtah ze studijních materiálů a pomáhala s nimi umělá inteligence. Když se něco liší od skript nebo zákona, platí skripta a zákon.</p><p style="margin-bottom:0">Ostatní uživatelé tvoje věci nevidí. Deník zůstává jen ve tvém zařízení a nikam se neposílá. Ostatní věci (třeba poznámky) se s účtem ukládají do databáze, kam se technicky dostane správkyně webu. Pod Vše najdeš i kalendář, nákup, deník a knihovnu, nic z toho používat nemusíš.</p></div>
  </section>
 
  <section class="view" id="v-nastaveni">
@@ -774,7 +774,7 @@ function renderMore(){
  const row=(x,past)=>`<div class="dl c" style="--c:${SC[x.id]||'#a83866'}"><span>${esc(x.n)}<span class="badge">${esc(x.kind||'zkouška')}</span><br><span class="mute">${parse(x.d.slice(0,10)).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric'})}${x.d.length>10?' v '+x.d.slice(11,16):''}${x.room?' · '+esc(x.room):''}</span></span>${past?'':`<span class="${daysBetween(t,x.d.slice(0,10))<=7?'soon':''}">${x.d.slice(0,10)===t?'dnes!':inDays(x.d.slice(0,10))}</span>`}${x.id?`<a class="pill" style="justify-self:start" href="#studium/p/${esc(x.id)}">${past?'Zapsat, jak to dopadlo':'Otevřít předmět'}</a>`:''}</div>`;
  $('exl').innerHTML=(up.map(x=>row(x)).join('')||'<p class="mute">Žádná zkouška před tebou není.</p>')+(old.length?'<h3 style="margin:18px 0 0;font-size:15px">Už proběhlo</h3>'+old.map(x=>row(x,1)).join(''):'');
  $('clsNote').textContent=S.classes.length?(t<YR.ls?'V kalendáři se ukážou, až semestr začne.':''):(S.sem2&&S.sem2.subj.length?'Zatím prázdné. Nahoře si vyber rozvrh a dej „Použít jako můj rozvrh“.':'Zatím prázdné. Přidej první hodinu.');
- const di=$('diT');if(document.activeElement!==di&&!diT){di.dataset.d=t;di.value=S.diary[t]||''}
+ $('diP').hidden=!S.nov;const di=$('diT');if(document.activeElement!==di&&!diT){di.dataset.d=t;di.value=S.diary[t]||''}
  const past=Object.keys(S.diary).filter(k=>k<t&&S.diary[k]).sort().reverse();
  $('diL').innerHTML=past.slice(0,90).map(k=>`<div class="dle"><b>${parse(k).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'})}${S.days[k]&&S.days[k].mood!=null?` <span class="mute">${MOODS[S.days[k].mood][0]}</span>`:''}</b>${esc(S.diary[k])}</div>`).join('')||'<p class="mute">Tady se budou skládat tvoje dny.</p>';
  const B=s=>S.books.filter(b=>b.s===s),au=b=>b.a?`<br><span class="mute">${esc(b.a)}</span>`:'',x=b=>`<button class="x" data-bkx="${b.id}" aria-label="Smazat ${esc(b.t)}">✕</button>`;

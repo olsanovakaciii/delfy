@@ -94,6 +94,13 @@ window.Cloud = (() => {
     };
   }
 
+  const MAJ = '1ab7d38f-ba92-4c3b-91df-ce4074c41276';
+  /* Deník se do cloudu posílá jen majitelce. Ostatním zůstává v zařízení (denik-<účet>), správkyně webu ho nikdy nevidí. */
+  const tajny = () => opt.table === 'planner' && !!me && me.id !== MAJ, dk = () => 'denik-' + me.id;
+  const schovej = () => { if (tajny()) try { localStorage.setItem(dk(), JSON.stringify(opt.get().diary || {})); } catch (e) {} };
+  const bezD = S => { if (!tajny()) return S; const { diary, ...x } = S; return x; };
+  const sDen = (R, cizi) => { if (!tajny() || !R) return R; let d = null; try { d = JSON.parse(localStorage.getItem(dk())); } catch (e) {} return { ...R, diary: d || (cizi ? {} : opt.get().diary) || {} }; };
+
   async function pull() {
     if (!sb || !me) return;
     const { data, error } = await sb.from(opt.table).select('data').eq('user_id', me.id).maybeSingle();
@@ -102,14 +109,15 @@ window.Cloud = (() => {
     /* v tomhle prohlížeči byl naposled jiný účet → jeho data nemíchat; nové zařízení po uvítání → platí to, co je v účtu */
     const uk = 'ucet-' + opt.table, last = localStorage.getItem(uk), cizi = last && last !== me.id;
     localStorage.setItem(uk, me.id);
-    if (cizi) { opt.set(R || opt.empty(), 1); canSave = true; opt.status('Synchronizováno: ' + me.email); return; }
-    if (R && (S.sample || (S.nov && !last) || (R.ts || 0) > (S.ts || 0))) opt.set(R);
+    if (cizi) { opt.set(sDen(R || opt.empty(), 1), 1); canSave = true; opt.status('Synchronizováno: ' + me.email); return; }
+    if (R && (S.sample || (S.nov && !last) || (R.ts || 0) > (S.ts || 0))) opt.set(sDen(R));
     else if (!S.sample) await push();
     canSave = true; opt.status('Synchronizováno: ' + me.email);
   }
   async function push() {
     if (!sb || !me) return;
-    const { error } = await sb.from(opt.table).upsert({ user_id: me.id, data: opt.get(), updated_at: new Date().toISOString() });
+    schovej();
+    const { error } = await sb.from(opt.table).upsert({ user_id: me.id, data: bezD(opt.get()), updated_at: new Date().toISOString() });
     opt.status(error ? 'Neuloženo do cloudu – zkusím znovu' : 'Synchronizováno: ' + me.email);
   }
   // Přečte data jiné části (např. plánovač čte studium) – jen čtení.
@@ -136,7 +144,7 @@ window.Cloud = (() => {
   }
   function save() {
     const S = opt.get(); S.ts = Date.now();
-    if (sb && me && canSave) { clearTimeout(timer); timer = setTimeout(push, 700); }
+    if (sb && me && canSave) { schovej(); clearTimeout(timer); timer = setTimeout(push, 700); }
   }
   // Zapíše data jiné části (plánovač ukládá osobní nastavení do studia).
   async function putTo(table, data) {
@@ -152,7 +160,7 @@ window.Cloud = (() => {
     return data;
   }
   // Videa a materiály v soukromém úložišti (čte přihlášený, nahrává jen majitelka – hlídají to pravidla v Supabase).
-  const MAJ = '1ab7d38f-ba92-4c3b-91df-ce4074c41276', box = () => sb.storage.from('materialy');
+  const box = () => sb.storage.from('materialy');
   const files = {
     owner: () => !!me && me.id === MAJ,
     list: async () => { if (!sb || !me) return null; const { data, error } = await box().list('', { limit: 500 }); return error ? null : data.map(x => x.name); },
