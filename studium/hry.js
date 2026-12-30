@@ -182,11 +182,13 @@ window.Hry = (() => {
 
   /* ---------- lidé ---------- */
   const por = p => p.img ? `<img src="${p.img}" alt="${A.esc(p.t)}" class="por" loading="lazy">` : `<div class="por ini" aria-hidden="true">${A.esc(p.t.split(' ').map(w => w[0]).filter(ch => /[A-ZÁ-Ž]/.test(ch)).join('').slice(0, 2))}</div>`;
+  /* prezidentský portrét jako fotka z Instaxu */
+  const instax = p => `<figure class="inst">${por(p)}<figcaption><b>${A.esc(p.t)}</b><span>${A.esc(p.s)}</span>${p.d ? `<small>${A.esc(p.d)}</small>` : ''}</figcaption></figure>`;
   function lide(s, mode) {
     const Pp = s.people;
     if (mode !== 'kviz') {
       A.app.innerHTML = head(s, 'Prezidenti a lidé', 'Kdo, kdy a čím je důležitý pro zkoušku.') + `<div class="row" style="margin-bottom:16px"><a class="btn p" href="#h/${s.id}/lide/kviz">Kdo je to? (kvíz)</a></div>
-        <div class="grid">${Pp.map(p => `<div class="card person">${por(p)}<div><h2 style="margin:0">${A.esc(p.t)}</h2><p class="mute" style="margin:2px 0 6px">${A.esc(p.s)}</p><p style="margin:0">${A.esc(p.d)}</p></div></div>`).join('')}</div>`;
+        <div class="insg">${Pp.map(instax).join('')}</div>`;
       return;
     }
     let n = 0, ok = 0; const box = document.createElement('div');
@@ -539,5 +541,5 @@ window.Hry = (() => {
     if (F) F(s, a); else hub(s);
     return true;
   }
-  return { init: api => { A = api; }, route, acts, all, stop, osa, osaHtml, por };
+  return { init: api => { A = api; }, route, acts, all, stop, osa, osaHtml, por, instax };
 })();

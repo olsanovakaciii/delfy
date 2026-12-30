@@ -882,32 +882,44 @@ function cesta(s) {
 let PLN = 7;
 const dayName = d => d === T() ? 'Dnes' : d === addD(T(), 1) ? 'Zítra' : parse(d).toLocaleDateString('cs-CZ', { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
 const hodin = m => m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
-function schedRows(d, L, only) {
-  return daySched(d, L).rows.filter(x => !only || !x.pauza && (x.ex || x.s).id === only.id).map(x =>
+function schedRows(d, L, only, f) {
+  return daySched(d, L).rows.filter(x => !f || f(x)).filter(x => !only || !x.pauza && (x.ex || x.s).id === only.id).map(x =>
     x.ex ? `<li class="rzx" style="--c:${col(x.ex)}"><time>${x.a ? toH(x.a) : ''}</time><span><b>${esc(cap(x.ex.kind || 'zkouška'))}: ${esc(x.ex.name)}</b>${x.ex.room ? `<br><span class="mute">${esc(x.ex.room)}</span>` : ''}</span></li>`
     : x.pauza ? `<li class="rzp"><time>${toH(x.a)}</time><span class="mute">${x.pauza} do ${toH(x.b)}</span></li>`
     : `<li class="${x.done ? 'done' : ''} rzc" style="--c:${col(x.s)}"><time>${x.done ? '' : `${toH(x.a)}<small>–${toH(x.b)}</small>`}</time><a href="${learn(x)}">${only ? '' : tagS(x.s)}<b>${esc(x.it.t)}</b><br><span class="mute">${x.it.min || 10} min</span></a><button class="chk ${x.done ? 'on' : ''}" data-done="${x.s.id}|${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Hotovo: ${esc(x.it.t)}"></button></li>`).join('');
 }
 const cap = v => v.charAt(0).toUpperCase() + v.slice(1);
+/* den rozdělený na bloky: dopoledne, odpoledne, večer; hotové zvlášť dole */
+const BLOKY = [['Dopoledne', 'dop', 0, 720], ['Odpoledne', 'odp', 720, 1020], ['Večer', 'vec', 1020, 1e5]];
+function bloky(d, L, only) {
+  const kdy = x => x.done ? -1 : x.pauza === 'Oběd' ? 719 : x.a ?? 0, R = daySched(d, L).rows.filter(x => !only || !x.pauza && (x.ex || x.s).id === only.id), F = x => !only || (x.ex || x.s)?.id === only.id;
+  const H = BLOKY.map(([n, k, a, b]) => { const f = x => kdy(x) >= a && kdy(x) < b, U = R.filter(f).filter(x => x.it && F(x)), h = R.some(x => f(x) && !x.pauza) ? schedRows(d, L, only, f) : ''; if (!h) return '';
+    const m = U.reduce((s, x) => s + (x.it.min || 10), 0); return `<div class="blk ${k}"><div class="rzh"><h3>${n}</h3><span>${U.length ? `${U.length} ${ukol(U.length)} · ${hodin(m)}` : ''}</span></div><ol class="rz">${h}</ol></div>`; }).join('');
+  const D = R.filter(x => x.done).length;
+  return H + (D ? `<details class="viac"><summary>Hotovo: ${D}</summary><ol class="rz">${schedRows(d, L, only, x => x.done)}</ol></details>` : '');
+}
+let PLO = null; // rozbalené dny v plánu
 function viewPlan(only) {
+  if (!PLO) PLO = new Set([T()]);
   const t = T(), PD = planDays(), R = RZ(), ES = subjects().filter(s => s.exam && !passed(s) && s.exam.slice(0, 10) >= t && (!only || s.id === only.id)).sort((a, b) => a.exam.localeCompare(b.exam));
   const last = ES.length ? ES.at(-1).exam.slice(0, 10) : t, D = []; for (let d = t; d <= last; d = addD(d, 1)) D.push(d);
   const S = subjects().filter(s => planned(s) && !passed(s) && s.exam && s.exam.slice(0, 10) >= t), no = ES.filter(s => !planned(s) && s.id !== 'uds');
   const card = d => {
-    const L = PD[d] || [], mine = only ? L.filter(x => x.s.id === only.id) : L, ds = daySched(d, L), off = (P.volno || {})[d], rows = schedRows(d, L, only), todo = mine.filter(x => !isDone(x.s, x.id)), min = todo.reduce((a, x) => a + (x.it.min || 10), 0);
-    return `<section class="card rzd"><div class="rzh"><h2>${dayName(d)} <span class="mute">${parse(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span></h2><span class="mute">${todo.length ? `${todo.length} ${ukol(todo.length)} · ${hodin(min)}` : ''}</span></div>
-     ${rows ? `<ol class="rz">${rows}</ol>` : `<p class="mute">${off ? 'Volno. Úkoly jsou rozdělené do ostatních dnů.' : mine.length ? 'Hotovo.' : 'Nic v plánu.'}</p>`}
+    const L = PD[d] || [], mine = only ? L.filter(x => x.s.id === only.id) : L, ds = daySched(d, L), off = (P.volno || {})[d], rows = bloky(d, L, only), SB = [...new Set(mine.map(x => x.s.id))].map(subj), EX = ES.filter(s => s.exam.slice(0, 10) === d), todo = mine.filter(x => !isDone(x.s, x.id)), min = todo.reduce((a, x) => a + (x.it.min || 10), 0);
+    return `<details class="card rzd ${d === t ? 'dnesek' : ''}" data-pld="${d}" ${PLO.has(d) ? 'open' : ''}><summary><span><b>${dayName(d)}</b> ${parse(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span><span class="tecky">${SB.map(s => `<i class="sdot" style="--c:${col(s)}"></i>${esc(nick(s))}`).join(' ')}</span><span class="mute">${EX.length ? '<strong>' + EX.map(s => esc(cap(s.kind || 'zkouška') + ': ' + nick(s))).join(', ') + '</strong>' : off ? 'volno' : todo.length ? `${todo.length} ${ukol(todo.length)} · ${hodin(min)}` : mine.length ? 'hotovo' : 'nic v plánu'}</span></summary>
+     ${rows || `<p class="mute">${off ? 'Volno. Úkoly jsou rozdělené do ostatních dnů.' : mine.length ? 'Hotovo.' : 'Nic v plánu.'}</p>`}
      ${d === t && ds.to > 22 * 60 ? '<p class="hint">Do desíti večer se to nevejde. Udělej první úkol a zbytek se zítra sám rozdělí.</p>' : ''}
-     <div class="rzf">${todo.length ? `<label class="mute">Začít v <input type="time" class="f" data-rzd="${d}" value="${R.d[d] || R.od}" aria-label="Začátek učení, ${dayName(d)}"></label>` : ''}<button type="button" class="alink" data-volno="${d}">${off ? 'Zrušit volno' : 'Mám volno'}</button></div></section>`;
+     <div class="rzf">${todo.length ? `<label class="mute">Začít v <input type="time" class="f" data-rzd="${d}" value="${R.d[d] || R.od}" aria-label="Začátek učení, ${dayName(d)}"></label>` : ''}<button type="button" class="alink" data-volno="${d}">${off ? 'Zrušit volno' : 'Mám volno'}</button></div></details>`;
   };
-  app.innerHTML = `${crumbs(only ? [['1. ročník', '#rocnik'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Dnes', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
-   <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
+  app.innerHTML = `<div class="band ${only ? 'sub1' : ''}" ${only ? `style="--c:${col(only)}"` : ''}>${crumbs(only ? [['1. ročník', '#rocnik'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Dnes', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
+   <p>${only ? `${cap(only.kind || 'zkouška')}: ${countdown(only).replace(/<[^>]+>/g, '')}. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p></div>
    <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}"><i class="sdot" style="--c:${col(s)}"></i>${esc(nick(s))}</a>`).join('')}</div>
    ${only || P.nov || (P.bez || {}).v ? '' : `<p style="margin:0 0 12px"><a href="#videa">Plán výroby videí a materiálů</a></p>`}
    <div class="rzs"><label>Obvykle začínám v <input type="time" class="f" id="rzO" value="${R.od}"></label><label><input type="checkbox" id="rzB" ${R.ob ? 'checked' : ''}> Hodina na oběd</label></div>
    ${no.length ? `<p class="hint">${no.map(s => esc(s.name) + ': ' + (s.note ? esc(s.note) : 'vidíš jen termín. K rozpisu úkolů mi chybí materiály.')).join('<br>')}</p>` : ''}
    ${D.slice(0, PLN).map(card).join('')}
    ${D.length > PLN ? `<button class="btn" id="rzM">Ukázat celý plán do ${fmtD(last)}</button>` : ''}`;
+  app.querySelectorAll('[data-pld]').forEach(e => e.ontoggle = () => { if (e.open) PLO.add(e.dataset.pld); else PLO.delete(e.dataset.pld); });
   const set = f => { P.rz = Object.assign({}, RZ()); P.rz.d = { ...P.rz.d }; f(P.rz); save(); rerender(); };
   $('rzO').onchange = e => { if (e.target.value) set(r => { r.od = e.target.value; }); }; $('rzB').onchange = e => set(r => { r.ob = e.target.checked ? 1 : 0; });
   app.querySelectorAll('[data-rzd]').forEach(e => e.onchange = () => set(r => { if (e.value) r.d[e.dataset.rzd] = e.value; else delete r.d[e.dataset.rzd]; Object.keys(r.d).forEach(k => { if (k < t) delete r.d[k]; }); }));
@@ -966,7 +978,7 @@ function viewCap(s, id, tab) {
   else if (cur === 'video') hra(() => Hry.route(s.id, 'video', c.id));
   else if (cur === 'karty') viewCards(s, { el: B, D: cards });
   else if (cur === 'osa') { const O = { ...s, bigTime: c.time }; B.innerHTML = `<div class="row" style="margin-bottom:16px">${c.time.length > 3 ? '<button class="btn p" id="osR">Hra: seřaď události</button>' : ''}</div>${Hry.osaHtml(s, c.time)}`; if ($('osR')) $('osR').onclick = () => hra(() => Hry.osa(O, 'rad')); }
-  else if (cur === 'obr') B.innerHTML = `<div class="grid">${pics.map(x => (s.people || []).includes(x) ? `<div class="card person">${Hry.por(x)}<div><h2 style="margin:0">${esc(x.t)}</h2><p class="mute" style="margin:2px 0 6px">${esc(x.s)}</p><p style="margin:0">${esc(x.d)}</p></div></div>` : `<figure class="card slide" style="margin:0"><a href="${x.img}" target="_blank" rel="noopener"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></a><figcaption><b>${esc(x.t)}</b><br><span class="mute">${esc(x.s)}</span> ${esc(x.d || '')}</figcaption></figure>`).join('')}</div>`;
+  else if (cur === 'obr') B.innerHTML = `<div class="grid">${pics.map(x => (s.people || []).includes(x) ? Hry.instax(x) : `<figure class="card slide" style="margin:0"><a href="${x.img}" target="_blank" rel="noopener"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></a><figcaption><b>${esc(x.t)}</b><br><span class="mute">${esc(x.s)}</span> ${esc(x.d || '')}</figcaption></figure>`).join('')}</div>`;
   else B.innerHTML = `${s.id === 'mudn' && (window.MUDN_PRIBEHY || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/mudn/pribehy/${c.id}"><h2 style="margin-top:0">Příběh: ${esc(MUDN_PRIBEHY[c.id].t)}</h2><p class="mute" style="margin:0">Celá kapitola jako příběh, i k poslechu. Začni tady, pak dej kvíz.</p></a>` : ''}${s.id === 'rp' && (window.RP_AUDIO || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/rp/poslech/${c.id}"><h2 style="margin-top:0">Poslechnout kapitolu</h2><p class="mute" style="margin:0">Namluvený výklad, třeba k vaření.</p></a>` : ''}
     ${(ex.length ? c.items.map(x => M[x.id]).filter(Boolean) : c.items.map(x => M[x.id]).filter(Boolean)).map(x => { const d = isDone(s, x.id); return `<section class="vykl" data-read><h2>${d ? '✓ ' : ''}${esc(x.t)}</h2><p class="mute">${x.p ? esc(x.p) + ' · ' : ''}${x.min || 10} min</p>${x.ex && x.ex.length ? `<ul class="ex">${x.ex.map(y => `<li>${y}</li>`).join('')}</ul>` : ''}<div class="row"><a class="btn p" href="${learn({ s, it: x })}">${d ? 'Projít znovu' : 'Učit se tuhle část'}</a>${x.ex && x.ex.length ? say('Přečíst nahlas') : ''}${d ? '' : `<button type="button" class="btn" data-done="${s.id}|${esc(x.id)}">Už to umím, odškrtnout</button>`}</div></section>`; }).join('') || (cards.length ? '<p class="mute">Tahle kapitola má slovíčka v Kartičkách a Spojovačce.</p>' : '<p class="mute">Tady zatím nic není.</p>')}`;
   const on = app.querySelector('.ktab .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;
