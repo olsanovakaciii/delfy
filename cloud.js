@@ -28,7 +28,7 @@ window.Cloud = (() => {
   <input id="aNewP" type="password" autocomplete="new-password" placeholder="Nové heslo (aspoň 6 znaků)" aria-label="Nové heslo" minlength="6" required>
   <button class="abtn">Uložit heslo</button>
  </form>
- <div id="aIn" hidden><p>Přihlášená jako <b id="aWho"></b></p><button type="button" class="abtn ghost" id="aLogout">Odhlásit se</button></div>
+ <div id="aIn" hidden><p>Přihlášená jako <b id="aWho"></b></p><button type="button" class="abtn" id="aChg">Změnit heslo</button> <button type="button" class="abtn ghost" id="aLogout">Odhlásit se</button></div>
  <p class="amsg" id="aMsg" role="status"></p>
  <div class="aclose"><button type="button" class="abtn ghost" id="aX">Zavřít</button></div>`;
 
@@ -54,6 +54,8 @@ window.Cloud = (() => {
     if (/Invalid login/i.test(m)) return 'Špatný e-mail nebo heslo.';
     if (/not confirmed/i.test(m)) return 'Účet ještě není potvrzený. Klikni na odkaz v e-mailu.';
     if (/already registered/i.test(m)) return 'Tenhle e-mail už účet má. Přepni na „Přihlásit se“.';
+    if (/different from the old/i.test(m)) return 'Tohle heslo už máš nastavené. Můžeš se s ním rovnou přihlásit.';
+    if (/reauthenticat/i.test(m)) return 'Pro jistotu se nejdřív odhlas a použij „Zapomněla jsem heslo“.';
     if (/at least 6/i.test(m)) return 'Heslo musí mít aspoň 6 znaků.';
     if (/not authorized|sending .*email/i.test(m)) return 'E-mail se odsud nepodařilo poslat. Napiš prosím té, od koho máš odkaz na Delfy.';
     if (/rate limit/i.test(m)) return 'Moc pokusů za sebou. Zkus to za chvíli.';
@@ -62,6 +64,7 @@ window.Cloud = (() => {
 
   function wire() {
     document.querySelectorAll('[data-am]').forEach(b => b.onclick = () => setMode(b.dataset.am));
+    $('aChg').onclick = () => { $('aIn').hidden = true; $('aNew').hidden = false; $('aMsg').textContent = ''; $('aNewP').focus(); };
     $('aX').onclick = () => $('dlg').close();
     $('aLogout').onclick = async () => { await sb?.auth.signOut(); $('dlg').close(); };
     $('aForm').onsubmit = async e => {
