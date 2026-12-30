@@ -31,7 +31,7 @@ window.Skr = (() => {
   const sec = (s, x) => `<div class="skr" data-read>${x.B.map(b => block(s, b)).join('')}</div>`;
 
   /* ---------- čtečka ---------- */
-  const crumbs = (s, L) => A.crumbs([['Zimní semestr', '#zimni'], [s.short || s.name, '#p/' + s.id], ...L]);
+  const crumbs = (s, L) => A.crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ...L]);
   function view(s, a) {
     if (!s || !has(s)) { location.hash = '#domu'; return; }
     if (!D[s.id]) {

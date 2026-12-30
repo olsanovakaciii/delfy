@@ -5,8 +5,9 @@ window.Hry = (() => {
   const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const pick = (a, n) => shuf(a).slice(0, n);
   const nl = s => A.esc(s).replace(/\n/g, '<br>');
-  const back = (s, t) => `<p><a href="#h/${s.id}">← ${A.esc(t || 'Procvičit: ' + s.name)}</a></p>`;
-  const head = (s, h, sub) => `${back(s)}<h1>${h}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}`;
+  const BK = { 'Spojovačky': 'spoj', 'Časová osa': 'osa', 'Prezidenti a lidé': 'lide', 'Příběhy': 'pribehy', 'Čísla předpisů': 'cisla', 'Poslech': 'poslech', 'Cvičné zápočty': 'zk', 'Cvičné zkoušky': 'zk', 'Kapitoly jako video': 'video' };
+  const back = (s, t) => `<p class="zpet"><a href="${BK[t] ? `#h/${s.id}/${BK[t]}` : '#p/' + s.id}">← ${A.esc(t || s.name)}</a></p>`;
+  const head = (s, h, sub) => `<div class="band sub1 hb" style="--c:${A.col(s)}">${back(s)}<h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
   const score = (ok, n) => `<span class="tag">${ok} / ${n}</span>`;
 
   /* ---------- přehled aktivit ---------- */
@@ -38,8 +39,7 @@ window.Hry = (() => {
     return L;
   }
   function hub(s) {
-    A.app.innerHTML = `<p><a href="#hry">← Hry</a></p><span class="tag c" style="--c:${A.col(s)}">${A.esc(s.kind)}</span>
-     <h1 style="margin-top:8px">Procvičit: ${A.esc(s.name)}</h1><p class="sub">Vyber si, na co máš zrovna hlavu. Stačí 5 minut.</p>
+    A.app.innerHTML = `${head(s, 'Hry a opakování', 'Vyber si, na co máš zrovna hlavu. Stačí 5 minut.')}
      <div class="grid">${acts(s).map(([k, t, d]) => `<a class="card tab act" style="--c:${A.col(s)}" href="${k === 'karticky' ? '#k/' + s.id : k === 'popis' ? '#popis/' + s.id : '#h/' + s.id + '/' + k}"><h2>${t}</h2><p class="mute" style="margin:0">${d}</p></a>`).join('')}</div>`;
   }
   function all() {
@@ -491,5 +491,5 @@ window.Hry = (() => {
     if (F) F(s, a); else hub(s);
     return true;
   }
-  return { init: api => { A = api; }, route, acts, all, stop };
+  return { init: api => { A = api; }, route, acts, all, stop, osa, por };
 })();

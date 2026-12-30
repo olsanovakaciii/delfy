@@ -4,7 +4,7 @@ window.SUBJ_MUDN = {
 id: "mudn", name: "MÚDN – ústavní dějiny", short: "MÚDN", kind: "zkouška", cls: "s-mudn",
 exam: "2026-12-17T08:00",
 material: "vytištěný MÚDN kompletní materiál (93 stran)",
-pass: "Zkouška u doc. Letkové: 10 otázek (definice, poznej předpis z citace, výběr z možností, vyjmenuj, vysvětli k čemu). Projdeš s 5 body z 10.",
+pass: "Zkouška: 10 otázek (definice, poznej předpis z citace, výběr z možností, vyjmenuj, vysvětli k čemu). Projdeš s 5 body z 10.",
 links: [
  {t: "MÚDN – kontrola materiálu (co dopsat, co je chyba)", u: "https://claude.ai/artifact/U2mhiU81xhSdy4B7fpD55k"}
 ],

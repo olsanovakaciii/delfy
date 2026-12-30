@@ -268,7 +268,7 @@ function todayList() {
   });
   return out;
 }
-let HM = false;
+let HM = false, HA = {}; // HA = pomocníci pro hry; HA.app jde přesměrovat do záložky kapitoly
 /* první nehotová část předmětu s nejbližší zkouškou (jen návrh, ne plán) */
 function nextBit() {
   const s = sorted().find(x => x.exam && !passed(x) && x.built && between(T(), x.exam) >= 0); if (!s) return null;
@@ -280,6 +280,26 @@ function progress(s) {
   const o = (s.chapters || []).flatMap(c => c.items.map(i => i.id));
   return { d: o.filter(id => isDone(s, id)).length, n: o.length };
 }
+/* kolik je hotovo podle času (náročnější předmět = víc minut = větší váha): {pc, d, n, all, left} */
+function stats(s) {
+  if (!s.built) return null;
+  const M = items(s), ids = [...new Set([...order(s), ...(s.exams || []).map(x => x.id)])].filter(id => M[id]);
+  if (!ids.length) return null;
+  const mi = id => M[id].min || 10, D = ids.filter(id => isDone(s, id)), all = ids.reduce((a, id) => a + mi(id), 0), ok = D.reduce((a, id) => a + mi(id), 0);
+  return { pc: Math.round(ok / all * 100), d: D.length, n: ids.length, all, left: all - ok };
+}
+/* celé zkouškové: předměty, které jsou před tebou nebo splněné; splněný předmět = 100 % */
+function total() {
+  const L = subjects().map(s => ({ s, x: stats(s) })).filter(({ s, x }) => x && (passed(s) || s.exam && between(T(), s.exam) >= 0)).sort((a, b) => (a.s.exam || '9').localeCompare(b.s.exam || '9'));
+  if (!L.length) return null;
+  L.forEach(o => { o.ok = passed(o.s) ? o.x.all : o.x.all - o.x.left; });
+  const all = L.reduce((a, o) => a + o.x.all, 0), ok = L.reduce((a, o) => a + o.ok, 0);
+  return { L, all, left: all - ok, pc: Math.round(ok / all * 100) };
+}
+const celkem = () => { const C = total(); if (!C) return ''; const W = C.L.map(o => Math.round(o.x.all / C.all * 100));
+  return `<section class="celk"><div class="rzh"><h2>Celé zkouškové: ${C.pc} %</h2><span class="mute">zbývá asi ${hodin(C.left)} učení</span></div>
+   <div class="segb" role="img" aria-label="Hotovo ${C.pc} procent">${C.L.map(o => `<i style="flex:${o.x.all};--c:${col(o.s)}"><u style="width:${Math.round(o.ok / o.x.all * 100)}%"></u></i>`).join('')}</div>
+   <p class="mute segl">${C.L.map((o, i) => `<span><i class="sdot" style="--c:${col(o.s)}"></i>${esc(nick(o.s))} ${W[i]} %</span>`).join('')}</p><p class="mute" style="margin:4px 0 0">Čím delší dílek, tím víc práce ten předmět dá.</p></section>`; };
 function streak() {
   const d = P.stamps || {}; let n = 0, t = T();
   if (!d[t]) t = addD(t, -1);
@@ -302,7 +322,7 @@ function dayList() {
 function summary() {
   const t = T(), exams = [], pl = {}, today = [];
   subjects().forEach(s => {
-    if (s.exam && !passed(s)) exams.push({ id: s.id, n: s.name, d: s.exam, kind: s.kind || 'zkouška', room: s.room || '' });
+    if (s.exam && !passed(s)) { const x = stats(s); exams.push({ id: s.id, n: s.name, k: nick(s), d: s.exam, kind: s.kind || 'zkouška', room: s.room || '', pc: x ? x.pc : null, left: x ? x.left : null }); }
     if (!planned(s)) return;
     const M = items(s), p = plan(s);
     Object.entries(p.days).forEach(([d, ids]) => {
@@ -555,7 +575,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', soubory: 'rocnik', knihovna: 'rocnik', kniha: 'rocnik', video: 'rocnik', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'hry', k: 'hry', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', kap: 'rocnik', soubory: 'knihovna', knihovna: 'knihovna', kniha: 'knihovna', video: 'knihovna', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'rocnik', k: 'rocnik', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 /* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
 function moveTp() {
   if (!P.kr1) { Object.entries(P.po || {}).forEach(([k, o]) => { const [s, c] = k.split('|'); [['v', 'v-'], ['p', 'p-'], ['k', 'q-']].forEach(([a, b]) => { if (o[a] && !P.done[s + ':' + b + c]) P.done[s + ':' + b + c] = T(); }); }); P.kr1 = 1; }
@@ -571,14 +591,14 @@ function render() {
   document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.r === TABS[r]));
   document.documentElement.classList.toggle('focusing', r === 'fokus');
   $('lostB').textContent = g('Jsem ztracená', 'Jsem ztracený', 'Nevím kudy kam');
-  window.Hry && Hry.stop();
+  window.Hry && Hry.stop(); HA.app = app;
   if (r === 'h' && window.Hry && Hry.route(a, b, h.split('/')[3])) {}
   else if (r === 'vitej') viewWelcome(+a || 1);
   else if (r === 'p' && subj(a)) viewSubj(subj(a));
   else if (r === 'u' && subj(a)) viewItem(subj(a), b);
   else if (r === 'uc' && subj(a)) viewLesson(subj(a), b);
   else if (r === 'opak') viewRepeat(a);
-  else if (r === 'slovnik') viewDict();
+  else if (r === 'slovnik') { if (a) { DI.s = a; DI.l = b || ''; DI.q = ''; } viewDict(); }
   else if (r === 'plan') viewPlan(subj(a));
   else if (r === 'videa') viewVyr();
   else if (r === 'slabiny') Pom.viewWeak(a);
@@ -586,8 +606,8 @@ function render() {
   else if (r === 'popis') Pom.viewPic(a, b);
   else if (r === 'skripta' && window.Skr) Skr.view(subj(a), b);
   else if (r === 'rozbor' && subj(a)) viewAna(subj(a));
-  else if (r === 'rocnik') viewYear();
-  else if (r === 'zimni') viewSemester();
+  else if (r === 'kap' && subj(a) && capL(subj(a)).some(c => c.id === b)) viewCap(subj(a), b, h.split('/')[3]);
+  else if (r === 'rocnik' || r === 'zimni') viewSemester();
   else if (r === 'predmety') viewPick();
   else if (r === 'soubory' || r === 'knihovna') viewLib();
   else if (r === 'kniha' && a) viewBook(a);
@@ -622,12 +642,11 @@ function countdown(s) {
   return n === 0 ? '<b>Dnes!</b>' : `<b>za ${n} ${dny(n)}</b>`;
 }
 function subjCard(s) {
-  const p = progress(s), pc = p.n ? Math.round(p.d / p.n * 100) : 0;
-  return `<a class="card tab tile ${passed(s) ? 'passed' : ''}" style="--c:${col(s)}" href="#p/${s.id}">
-    <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
-    <h2 style="margin-top:8px">${esc(s.name)}</h2>
-    <p style="margin:0 0 10px">${s.exam ? fmtD(s.exam) + ' · ' : ''}${countdown(s)}</p>
-    ${s.built && p.n ? `<div class="bar" style="--c:${col(s)}"><i style="width:${pc}%"></i></div><p class="mute" style="margin:6px 0 0">Hotovo ${p.d} z ${p.n} úkolů${s.ai && !planned(s) ? ' · čeká na tvoje materiály' : ''}</p>` : `<p class="mute" style="margin:0">${s.wait ? esc(s.wait) : s.built ? 'Slovíčka, kartičky a spojovačky' : 'Zatím jen termín – podklady k učení nemám'}</p>`}
+  const x = stats(s), ok = passed(s);
+  return `<a class="card tab tile ${ok ? 'passed' : ''}" style="--c:${col(s)}" href="#p/${s.id}">
+    <h2 style="margin-top:0">${esc(s.name)}</h2>
+    <p style="margin:0 0 10px"><span class="mute">${esc(s.kind || 'zkouška')}${s.exam ? ' ' + fmtD(s.exam) + ' · ' : ''}</span>${s.exam || ok ? ' ' + countdown(s) : ''}</p>
+    ${x ? `<div class="bar" style="--c:${col(s)}"><i style="width:${ok ? 100 : x.pc}%"></i></div><p class="mute" style="margin:6px 0 0">${ok ? 'Předmět máš za sebou.' : `Hotovo ${x.pc} % · zbývá asi ${hodin(x.left)}`}</p>` : `<p class="mute" style="margin:0">${s.wait ? esc(s.wait) : s.built ? 'Slovíčka, kartičky a spojovačky' : 'Zatím jen termín'}</p>`}
   </a>`;
 }
 function itemRow(s, it) {
@@ -718,7 +737,7 @@ const kniha = n => { const [id, , c] = n.split('.'); return (window.SOUB.mat[id]
 const obal = (n, x) => `<span class="ob"><img src="img/knihy/${n}.webp" alt="Titulní strana: ${esc(x.t)}" width="420" height="594" loading="lazy"></span>`;
 function viewLib() {
   const U = Cloud.user(), S = sorted(), B = S.flatMap(s => (window.SOUB.mat[s.id] || []).map((x, i) => ({ s, x, n: `${s.id}.m.${i + 1}` }))), V = S.map(s => [s, fileL(s).filter(n => /mp4$/.test(n))]).filter(x => x[1].length);
-  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna']])}<h1>Studijní knihovna</h1><p class="sub">Hlavní materiály, ze kterých se učíš. Klikni na knížku.</p>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Studijní knihovna']])}<h1>Studijní knihovna</h1><p class="sub">Hlavní materiály, ze kterých se učíš. Klikni na knížku.</p>
    ${U ? '' : loginCard('Po přihlášení si materiály otevřeš a videa pustíš')}
    ${B.length ? `<ul class="polic">${B.map(({ s, x, n }) => `<li><a href="#kniha/${n}">${obal(n, x)}${tagS(s)}<b>${esc(x.t)}</b></a></li>`).join('')}</ul>` : '<p class="mute">Nejdřív si vyber předměty.</p>'}
    ${V.length ? `<h2 style="margin-top:26px">Videa</h2>${V.map(([s, L]) => `<details class="card" style="margin-top:12px"><summary>${tagS(s)} <b>${L.length} ${L.length === 1 ? 'video' : L.length < 5 ? 'videa' : 'videí'}</b></summary><ul class="list">${vidL(L)}</ul></details>`).join('')}` : ''}
@@ -728,10 +747,11 @@ function viewLib() {
 function viewBook(n) {
   const x = kniha(n), s = subj(n.split('.')[0]); if (!x || !s) { location.hash = '#knihovna'; return; }
   const f = n + '.pdf', V = fileL(s).filter(y => /mp4$/.test(y));
-  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna', '#knihovna'], [x.t]])}
+  app.innerHTML = `${crumbs([['Studijní knihovna', '#knihovna'], [x.t]])}
    <div class="kn"><div class="kno">${obal(n, x)}</div><div>${tagS(s)}<h1 style="margin-top:8px">${esc(x.t)}</h1><p class="sub">${esc(s.name)} · ${x.str} stran</p><p>${esc(x.info)}</p>
     ${!Cloud.user() ? loginCard('Po přihlášení si knížku otevřeš') : (FL || []).includes(f) ? `<div class="row"><button type="button" class="btn p" data-fo="${f}">Otevřít</button><button type="button" class="btn" data-fd="${f}">Stáhnout</button><a class="btn" href="#p/${s.id}">Předmět</a></div>` : `<p class="hint">${FL ? 'Soubor tu ještě není nahraný.' : 'Načítám…'}</p>`}
     <h2 style="margin-top:22px">Co v ní je</h2><ol class="knob">${x.ob.map(o => `<li>${esc(o)}</li>`).join('')}</ol></div></div>
+   ${window.SOUB.mat[s.id].length > 1 ? `<div class="row" style="margin-top:18px"><span class="mute">Další materiál k předmětu:</span>${window.SOUB.mat[s.id].map((y, i) => `${s.id}.m.${i + 1}` === n ? '' : `<a class="btn s" href="#kniha/${s.id}.m.${i + 1}">${esc(y.t)}</a>`).join('')}</div>` : ''}
    ${V.length ? `<div class="card" style="margin-top:18px"><h2>Videa k tomu</h2><ul class="list">${vidL(V)}</ul></div>` : ''}`;
 }
 /* „Teorka video 1 - …“, „Dějiny video A - …“, „Říman materiál 2 - …“, „ÚSTNÍ 02 – …“ nebo přesný název kapitoly → jméno v úložišti */
@@ -754,7 +774,7 @@ async function upload(F) {
   st(`Hotovo, nahráno ${ok} z ${F.length}.` + (bad.length ? ' Nepovedlo se: ' + bad.join(', ') : ''));
 }
 function viewVideo(n) {
-  const s = subj(n.split('.')[0]); app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Studijní knihovna', '#knihovna'], [fileT(n)]])}<h1>${esc(fileT(n))}</h1>${s ? `<p class="sub">${esc(s.name)}</p>` : ''}<div id="vidB"></div><a class="btn" href="#knihovna">Další videa</a>`;
+  const s = subj(n.split('.')[0]); app.innerHTML = `${crumbs([['Studijní knihovna', '#knihovna'], [fileT(n)]])}<h1>${esc(fileT(n))}</h1>${s ? `<p class="sub">${esc(s.name)}</p>` : ''}<div id="vidB"></div><a class="btn" href="#knihovna">Další videa</a>`;
   Vid.cloud(n, fileT(n));
 }
 
@@ -773,17 +793,16 @@ function viewHome() {
     : `<div class="now"><div class="t"><b>${L.length ? 'Dnešek je hotový 🎉' : 'Dnes žádné učení v plánu'}</b><span>${L.length ? 'Všechno splněno. Odpočiň si.' : planWaitTxt()}</span></div><a class="btn p" href="#hry">🎮 Zahrát si</a></div>`;
   const dueN = dueList().length;
   const days14 = [...Array(14)].map((_, i) => addD(t, i - 13));
-  app.innerHTML = `
-  <h1>${hi} Co dneska?</h1>
-  <p class="sub">${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })} · Jeden krok po druhém.</p>
+  const EX = sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0);
+  app.innerHTML = `<div class="band dnes"><h1>${hi} Co dneska?</h1>
+  <p>${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })}. Jeden krok po druhém.</p>
+  <div class="dn2">${now}<div class="cds">${EX.map(x => { const q = stats(x), n = between(t, x.exam); return `<a class="cd" href="#p/${x.id}"><span><b>${esc(x.short || x.name)}</b><small>${esc(x.kind || 'zkouška')} ${fmtD(x.exam)}${q ? ` · hotovo ${q.pc} %` : ''}</small>${q ? `<span class="bar"><i style="width:${q.pc}%"></i></span>` : ''}</span><strong>${n ? n + ' ' + dny(n) : 'dnes'}</strong></a>`; }).join('')}</div></div></div>
+  ${celkem()}
   ${P.next ? `<div class="card nextc" data-read><span class="tag">Příště začni tady</span><p class="big2">${esc(P.next.t)}</p><p class="mute" style="margin:0 0 10px">Zapsáno ${new Date(P.next.at).toLocaleDateString('cs-CZ')}${P.next.s && subj(P.next.s) ? ' · ' + esc(subj(P.next.s).short || subj(P.next.s).name) : ''}</p>
     <div class="row">${P.next.s && P.next.id ? `<a class="btn p s" href="#u/${P.next.s}/${encodeURIComponent(P.next.id)}">Pokračovat →</a>` : ''}<button class="btn s" id="nxDel">Hotovo, smazat</button>${say()}</div></div>` : ''}
-  ${now}
   ${soon.filter(s => ana(s)?.next && between(t, s.exam) <= 2).map(s => `<div class="card" style="margin-bottom:12px"><span class="mute">Tvoje věta k předmětu ${esc(s.short || s.name)}</span><br><b>${esc(ana(s).next)}</b></div>`).join('')}
   ${dueN ? `<a class="card revc" href="#opak"><b>🔁 Zopakuj si ${Math.min(10, dueN)} ${otaz(Math.min(10, dueN))}</b><span class="mute">ať to nezapomeneš · asi ${Math.ceil(Math.min(10, dueN) / 2)} min</span></a>` : ''}
-  ${(R => `<a class="card revc" style="margin-top:12px" href="#plan"><b>Studijní plán</b><span class="mute">${R.min ? `dnes ${toH(R.from)}–${toH(R.to)}, ${hodin(R.min)} učení` : 'co kdy dělat, den po dni'}</span></a>`)(daySched(t, planDays()[t]))}
   ${Pom.list().length ? `<a class="card revc" style="margin-top:12px" href="#slabiny"><b>Slabá místa: ${Pom.list().length}</b><span class="mute">krátký trénink toho, co se plete</span></a>` : ''}
-  <div class="card" style="margin-top:16px"><h2>Zkoušky</h2><ul class="list">${sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0).map(x => `<li><a href="#p/${x.id}"><b>${esc(x.short || x.name)}</b><br><span class="mute">${fmtD(x.exam)}${x.exam.length > 10 ? ' v ' + x.exam.slice(11, 16) : ''}</span></a><b>${between(t, x.exam) ? between(t, x.exam) + ' ' + dny(between(t, x.exam)) : 'dnes'}</b></li>`).join('') || '<li class="mute">Žádná zkouška před tebou není.</li>'}</ul></div>
   <details class="viac" id="hMore" ${HM ? 'open' : ''}><summary>Ukázat víc: energie, fokus, razítka</summary>
   ${en == null ? `<div class="card en"><h2>Kolik máš dnes energie?</h2><p class="mute" style="margin-top:0">Podle toho ti upravím plán. Žádná odpověď není špatně.</p>
     <div class="bats">${[1, 2, 3, 4, 5].map(n => `<button class="bat" data-en="${n}" aria-label="Energie ${n} z 5"><span>${BAT(n)}</span><small>${['skoro nic', 'málo', 'tak akorát', 'dobře', 'hodně'][n - 1]}</small></button>`).join('')}</div></div>`
@@ -802,13 +821,7 @@ function viewHome() {
     <div class="stamps">${days14.map(d => `<span class="st ${P.stamps[d] === 2 ? 'g' : P.stamps[d] ? 'on' : ''} ${d === t ? 'today' : ''}" title="${fmtD(d)}">${P.stamps[d] === 2 ? '🏅' : P.stamps[d] ? '✓' : ''}</span>`).join('')}</div>
     <p style="margin:10px 0 0">${streak() ? `Studijní dny v řadě: <b>${streak()}</b> 🔥` : 'Dnes můžeš začít novou sérii.'} · Odznaky: <b>${Object.keys(P.badges || {}).length}</b> z ${BADGES.length} · Hlášky: <b>${P.quotes.length}</b> z ${CHARS.length}</p></a>
   </div>
-  <h2 class="sec">Moje studium</h2>
-  <div class="grid tiles">
-   <a class="card tile" href="#rocnik"><h3>📚 1. ročník</h3><p class="mute">Zimní semestr: ${subjects().filter(s => !passed(s)).length} předmětů. Letní přijde po zkouškovém.</p></a>
-   <a class="card tile" href="#hry"><h3>🎮 Hry</h3><p class="mute">Videa kapitol, kvízy, rychlovka, pexeso, kartičky a hlášky postav.</p></a>
-   <a class="card tile" href="#odmeny"><h3>🏅 Odměny</h3><p class="mute">Razítka, odznaky, sbírka hlášek a tvoje menu odměn.</p></a>
-   <a class="card tile" href="#nastaveni"><h3>⚙️ Nastavení</h3><p class="mute">Profil, barvy, písmo pro dyslexii, klidný režim, zvuky, pauzy.</p></a>
-  </div></details>`;
+  </details>`;
   $('hMore').ontoggle = e => { HM = e.target.open; };
   if ($('nxDel')) $('nxDel').onclick = () => { P.next = null; save(); rerender(); };
   app.querySelectorAll('[data-en]').forEach(b => b.onclick = () => {
@@ -830,36 +843,26 @@ function choiceBody(x) {
 const choice = x => `<a class="ch" href="${learn(x)}"><b>${esc(x.it.t)}</b><span>${esc(x.s.short)} · ${x.it.min || 0} min</span></a>`;
 
 /* ---------- 1. ročník a semestry ---------- */
-function viewYear() {
-  const S = subjects(), act = S.filter(s => !passed(s));
-  const nx = act.filter(s => s.exam && between(T(), s.exam) >= 0).sort((a, b) => a.exam.localeCompare(b.exam))[0];
-  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['1. ročník']])}<h1>1. ročník</h1><p class="sub">Právnická fakulta UP v Olomouci · 2026/27</p>
-  <div class="grid tiles">
-   <a class="card tile sem" href="#zimni"><span class="tag">teď</span><h2>Zimní semestr</h2><p class="mute">${S.length} předmětů${nx ? ' · nejbližší: ' + esc(nx.short || nx.name) + ' ' + fmtD(nx.exam) : ''}</p></a>
-   <a class="card tile" href="#knihovna"><h2>Studijní knihovna</h2><p class="mute">Polička s materiály a videi ke všem předmětům.</p></a>
-   <div class="card tile off" aria-disabled="true"><span class="tag">zamčeno</span><h2>Letní semestr</h2><p class="mute">Začíná 15. 2. Otevře se po zkouškovém.</p></div>
-  </div>`;
-}
 function viewSemester() {
-  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['1. ročník', '#rocnik'], ['Zimní semestr']])}<h1>Zimní semestr</h1><p class="sub">Termíny zkoušek se samy ukážou v kalendáři plánovače.</p>
-  <div class="row" style="margin-bottom:14px"><a class="btn" href="#predmety">Vybrat předměty a způsob učení</a><a class="btn" href="#knihovna">Studijní knihovna</a></div>
-  <div class="grid">${sorted().map(subjCard).join('')}
-   <form class="card" id="ownF"><h2>Přidat předmět</h2>
+  app.innerHTML = `<div class="band"><h1>1. ročník</h1><p>Zimní semestr 2026/27. Klikni na předmět.</p></div>
+  ${celkem()}
+  <div class="grid">${sorted().map(subjCard).join('')}</div>
+  <div class="row" style="margin-top:16px"><a class="btn" href="#predmety">Vybrat předměty a způsob učení</a></div>
+  <details class="viac"><summary>Přidat vlastní předmět</summary><form class="card" id="ownF">
     <p class="mute" style="margin-top:0">Pro předměty bez připraveného materiálu – hlídá jen termín.</p>
     <div class="aform"><input class="f" id="oN" placeholder="Název (např. Ústavní právo)" required aria-label="Název předmětu">
     <select class="f" id="oK" aria-label="Druh"><option>zkouška</option><option>zápočet</option><option>test</option></select>
     <input class="f" id="oD" type="datetime-local" required aria-label="Datum a čas">
-    <button class="abtn">Přidat</button></div></form>
-  </div>`;
+    <button class="abtn">Přidat</button></div></form></details>
+  <p class="mute" style="margin-top:16px">Letní semestr se otevře po zkouškovém.</p>`;
   $('ownF').onsubmit = e => { e.preventDefault(); P.own.push({ id: 'o' + uid(), name: $('oN').value.trim(), short: $('oN').value.trim(), kind: $('oK').value, exam: $('oD').value }); save(); rerender(); };
 }
 
 const CES = ['#2f8fd8', '#5fa832', '#e0812a', '#25a489', '#d23b52', '#8a4bd0', '#d8a013', '#d6489a', '#2c5fc4'];
 function cesta(s) {
-  const L = [...s.chapters.map(c => ({ id: c.id, n: c.n, t: c.t, d: c.items.filter(i => isDone(s, i.id)).length, m: c.items.length })), { n: '🏆', t: s.kind === 'zápočet' ? 'Zápočet' : 'Zkouška', end: 1 }];
-  return `<div class="cesta">${L.map((x, i) => `<div class="ces ${i % 2 ? 'r' : ''}" style="--c:${x.end ? '#7a1a43' : CES[i % CES.length]}">${x.end ? '' : `<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M10 0L0 10' : 'M0 0L10 10'}" stroke="var(--c)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}<button type="button" ${x.end ? 'disabled' : `data-ces="ch-${esc(x.id)}"`} class="${x.m && x.d === x.m ? 'ok' : ''}" aria-label="${esc(x.t)}">${x.m && x.d === x.m ? '✓' : esc(x.n)}</button><p><span>${esc(x.t)}</span><small>${x.end ? (s.exam ? fmtD(s.exam) : '') : x.d + ' z ' + x.m + ' hotovo'}</small></p></div>`).join('')}</div>`;
+  const L = [...capL(s).map(c => ({ id: c.id, n: c.n, t: c.t, ...capP(s, c) })), { n: '🏆', t: s.kind === 'zápočet' ? 'Zápočet' : 'Zkouška', end: 1 }];
+  return `<div class="cesta">${L.map((x, i) => `<div class="ces ${i % 2 ? 'r' : ''}" style="--c:${x.end ? '#7a1a43' : CES[i % CES.length]}">${x.end ? '' : `<svg viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><path d="${i % 2 ? 'M10 0L0 10' : 'M0 0L10 10'}" stroke="var(--c)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}${x.end ? `<button type="button" disabled aria-label="${esc(x.t)}">${x.n}</button>` : `<a class="cb ${x.m && x.d === x.m ? 'ok' : ''}" href="#kap/${s.id}/${esc(x.id)}" aria-label="${esc(x.t)}">${x.m && x.d === x.m ? '✓' : esc(x.n)}</a>`}<p><span>${esc(x.t)}</span><small>${x.end ? (s.exam ? fmtD(s.exam) : '') : x.d + ' z ' + x.m + ' hotovo'}</small></p></div>`).join('')}</div>`;
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-ces]'), h = b && $(b.dataset.ces); if (h) scrollTo({ top: h.getBoundingClientRect().top + scrollY - 90, behavior: SET().motion && !SET().calm ? 'smooth' : 'auto' }); });
 /* studijní plán po dnech s časy: #plan (všechny předměty), #plan/<předmět> */
 let PLN = 7;
 const dayName = d => d === T() ? 'Dnes' : d === addD(T(), 1) ? 'Zítra' : parse(d).toLocaleDateString('cs-CZ', { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
@@ -882,7 +885,7 @@ function viewPlan(only) {
      ${d === t && ds.to > 22 * 60 ? '<p class="hint">Do desíti večer se to nevejde. Udělej první úkol a zbytek se zítra sám rozdělí.</p>' : ''}
      <div class="rzf">${todo.length ? `<label class="mute">Začít v <input type="time" class="f" data-rzd="${d}" value="${R.d[d] || R.od}" aria-label="Začátek učení, ${dayName(d)}"></label>` : ''}<button type="button" class="alink" data-volno="${d}">${off ? 'Zrušit volno' : 'Mám volno'}</button></div></section>`;
   };
-  app.innerHTML = `${crumbs(only ? [['Zimní semestr', '#zimni'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Dnes', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
+  app.innerHTML = `${crumbs(only ? [['1. ročník', '#rocnik'], [only.short || only.name, '#p/' + only.id], ['Plán']] : [['Dnes', '#domu'], ['Studijní plán']])}<h1>Studijní plán${only ? ': ' + esc(only.short || only.name) : ''}</h1>
    <p class="sub">${only ? `${countdown(only).replace(/<[^>]+>/g, '')} do zkoušky. Časy počítají i s ostatními předměty.` : 'Co kdy dělat, den po dni až do poslední zkoušky.'} Co nestihneš, přesune se samo.</p>
    <div class="row" style="margin-bottom:12px"><a class="btn s ${only ? '' : 'p'}" href="#plan">Všechny předměty</a>${S.map(s => `<a class="btn s ${only?.id === s.id ? 'p' : ''}" href="#plan/${s.id}"><i class="sdot" style="--c:${col(s)}"></i>${esc(nick(s))}</a>`).join('')}</div>
    ${only || P.nov || (P.bez || {}).v ? '' : `<p style="margin:0 0 12px"><a href="#videa">Plán výroby videí a materiálů</a></p>`}
@@ -897,20 +900,67 @@ function viewPlan(only) {
   if ($('rzM')) $('rzM').onclick = () => { PLN = 99; rerender(); };
 }
 /* postup po kapitolách pro učení s vytištěným materiálem: video → papír → lekce → kvíz */
-let PO = null;
 const postL = s => s.post || (s.chapters || []).filter(c => c.pdf);
-function postup(s) {
-  const L = postL(s); if (!L.length || passed(s)) return '';
-  if (P.nov && L.every(c => !(items(s)['q-' + c.id]))) return '';
-  const M = items(s), kr = c => ['v-' + c.id, 'p-' + c.id, ...c.items.map(x => x.id), 'q-' + c.id].filter(id => M[id]), un = c => kr(c).filter(id => !isDone(s, id));
-  const c = L.find(x => x.id === PO) || L.find(x => !/nemusíš/.test(x.t) && un(x).length) || L[L.length - 1], K = kr(c), u = un(c), left = u.reduce((n, id) => n + (M[id].min || 10), 0);
-  return `<div class="card" id="postup" style="margin-bottom:16px"><h2>Můj postup: ${esc(c.n)}. ${esc(c.t)}</h2>
-   <p class="mute" style="margin-top:0">${!K.length ? 'Tuhle část nemusíš dělat.' : u.length ? `Hotovo ${K.length - u.length} z ${K.length}. Zbývá asi ${hodin(left)}. Dělej to odshora dolů.` : 'Celá kapitola hotová.'}</p>
-   <ul class="list">${K.map((id, i) => { const it = M[id], d = isDone(s, id), now = id === u[0]; return `<li class="${d ? 'done' : ''}"><button type="button" class="chk ${d ? 'on' : ''}" data-done="${s.id}|${esc(id)}" aria-pressed="${!!d}" aria-label="Hotovo: ${esc(it.t)}"></button><div style="flex:1;min-width:0"><b>${i + 1}. ${{ v: '', pp: '', kv: '' }[it.k] ?? 'Lekce: '}${esc(it.t.replace(/^\d+\. /, ''))}</b><br><span class="mute">${it.min || 10} min</span>${now ? `<div class="row" style="margin-top:8px"><a class="btn p s" href="${learn({ s, it })}">Začít tady</a></div>` : ''}</div>${now || d ? '' : `<a class="btn s" href="${learn({ s, it })}" aria-label="Otevřít: ${esc(it.t)}">Otevřít</a>`}</li>`; }).join('')}</ul>
-   <label class="mute">Jiná kapitola <select class="f" id="poS">${L.map(y => `<option value="${y.id}" ${y === c ? 'selected' : ''}>${esc(y.n)}. ${esc(y.t)}</option>`).join('')}</select></label>
-   <details id="poV" ${P.nov || (P.bez || {}).v ? 'hidden' : ''} style="margin-top:12px"><summary><b>Všechna zadání videí</b></summary>
-    <p class="mute">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
-    <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br>${y.mam ? `<span class="mute">Už máš: ${esc(y.mam)}</span>` : `<span class="mute">Zaškrtni: ${esc(y.vs)}${y.fo ? '<br>Kde to je: ' + esc(y.fo) : ''}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div>`}</div></li>`).join('')}</ul></details></div>`;
+/* kapitoly předmětu (bloky podle papíru, když je předmět má) a jejich kroky */
+const capL = s => s.post || s.chapters || [];
+const capK = (s, c, M = items(s)) => ['v-' + c.id, 'p-' + c.id, ...c.items.map(x => x.id), 'q-' + c.id].filter(id => M[id]);
+const capP = (s, c) => { const K = capK(s, c); return { d: K.filter(id => isDone(s, id)).length, m: K.length }; };
+function kroky(s, c) {
+  const M = items(s), K = capK(s, c, M), u = K.filter(id => !isDone(s, id)), left = u.reduce((n, id) => n + (M[id].min || 10), 0);
+  return `<p class="mute" style="margin-top:0">${!K.length ? 'Tady nejsou žádné povinné kroky.' : u.length ? `Zbývá asi ${hodin(left)}. Dělej to odshora dolů.` : 'Celá kapitola hotová.'}</p>
+   <ul class="list">${K.map((id, i) => { const it = M[id], d = isDone(s, id), now = id === u[0]; return `<li class="${d ? 'done' : ''}"><button type="button" class="chk ${d ? 'on' : ''}" data-done="${s.id}|${esc(id)}" aria-pressed="${!!d}" aria-label="Hotovo: ${esc(it.t)}"></button><div style="flex:1;min-width:0"><b>${i + 1}. ${{ v: '', pp: '', kv: '' }[it.k] ?? 'Lekce: '}${esc(it.t.replace(/^\d+\. /, ''))}</b><br><span class="mute">${it.min || 10} min</span></div><a class="btn ${now ? 'p' : ''} s" href="${learn({ s, it })}" aria-label="${now ? 'Začít tady' : 'Otevřít'}: ${esc(it.t)}">${now ? 'Začít tady' : 'Otevřít'}</a></li>`; }).join('')}</ul>`;
+}
+/* zadání videí do NotebookLM */
+const zadani = s => { const L = postL(s).filter(y => y.vid || y.mam); return !L.length || P.nov || (P.bez || {}).v ? '' : `<details class="viac"><summary>Zadání videí do NotebookLM</summary><div class="card" id="poV">
+   <p class="mute" style="margin-top:0">V NotebookLM nech u každého videa zaškrtnuté jen uvedené zdroje.</p>
+   <ul class="list">${L.map(y => `<li><div><b>${esc(y.n)}. ${esc(y.t)}</b><br>${y.mam ? `<span class="mute">Už máš: ${esc(y.mam)}</span>` : `<span class="mute">Zaškrtni: ${esc(y.vs)}${y.fo ? '<br>Kde to je: ' + esc(y.fo) : ''}</span><div class="row" style="margin-top:8px"><button type="button" class="btn s" data-vz="${y.id}">Zkopírovat zadání</button></div>`}</div></li>`).join('')}</ul></div></details>`; };
+/* první nehotová část předmětu: nejdřív z dnešního plánu */
+function prvni(s) {
+  const M = items(s), id = (plan(s).days[T()] || []).find(x => M[x] && !isDone(s, x)) || order(s).find(x => M[x] && !isDone(s, x));
+  return id && { s, it: M[id] };
+}
+/* tlačítka v hlavičce předmětu: všechno, co předmět umí, na jedno kliknutí */
+function funkce(s) {
+  const A = new Set(Hry.acts(s).map(x => x[0])), h = k => `#h/${s.id}/${k}`, L = [], n = prvni(s), up = planned(s) && !passed(s) && s.exam && between(T(), s.exam) >= 0;
+  if (n) L.push(['Učit se teď', learn(n), 'p']);
+  if (up) L.push(['Plán po dnech', '#plan/' + s.id]);
+  if (A.size) L.push(['Hry a opakování', '#h/' + s.id]);
+  if (A.has('zk')) L.push([s.kind === 'zápočet' ? 'Cvičné zápočty' : 'Cvičné zkoušky', h('zk')]);
+  if (window.Skr && Skr.has(s)) L.push(['Skripta', '#skripta/' + s.id], ['Tahák', `#skripta/${s.id}/tahak`]);
+  [['ustni', 'Ústní zkoušení'], ['pribehy', 'Příběhy'], ['cisla', 'Čísla a ústavy'], ['osa', 'Velká časová osa'], ['mapy', 'Mapy'], ['lide', 'Prezidenti'], ['poslech', 'Audio'], ['citace', 'Citace'], ['pripady', 'Příklady ze života']].forEach(([k, t]) => A.has(k) && !(k === 'ustni' && s.id !== 'osp') && L.push([t, h(k)]));
+  if (A.has('popis')) L.push(['Popisování schémat', '#popis/' + s.id]);
+  if (A.has('karticky')) L.push(['Pojmy', '#slovnik/' + s.id]);
+  if (s.id === 'rp') L.push(['Latina', '#slovnik/rp/la']);
+  if ((window.SOUB.mat[s.id] || []).length) L.push(['Materiály a videa', `#kniha/${s.id}.m.1`]);
+  const du = dueList(s.id).length, sl = Pom.list(s.id).length;
+  if (du) L.push([`Opakovat (${du})`, '#opak/' + s.id]);
+  if (sl) L.push([`Slabá místa (${sl})`, '#slabiny/' + s.id]);
+  return `<div class="row fce">${L.map(([t, u, p]) => `<a class="btn ${p || ''}" href="${u}">${esc(t)}</a>`).join('')}</div>`;
+}
+const pruh = (pc, L) => `<div class="bar"><i style="width:${pc}%"></i></div><div class="meta">${L.filter(Boolean).map(x => `<span>${x}</span>`).join('')}</div>`;
+/* stránka kapitoly se záložkami: #kap/<předmět>/<kapitola>[/<záložka>] */
+function viewCap(s, id, tab) {
+  const L = capL(s), c = L.find(x => x.id === id), i = L.indexOf(c), p = capP(s, c), M = items(s), base = `#kap/${s.id}/${c.id}`;
+  const src = (s.chapters || []).filter(x => x.id === c.id || x.items.length && x.items.every(y => c.items.some(z => z.id === y.id))), cards = src.flatMap(x => (x.cards || []).map((y, k) => ({ k: x.id + '.' + k, f: y[0], b: y[1], g: x.t })));
+  const ex = c.items.map(x => M[x.id]).filter(x => x && x.ex && x.ex.length), kr = !!(M['v-' + c.id] || M['p-' + c.id] || M['q-' + c.id]), pics = (c.pics || []).map(x => [...(s.people || []), ...(s.maps || [])].find(y => y.id === x)).filter(Boolean);
+  const TB = [kr && ['postup', 'Postup'], (ex.length || !kr) && ['vyklad', 'Výklad'], c.items.some(x => (M[x.id]?.q || []).length) && ['kviz', 'Kvíz'], cards.length && ['karty', 'Kartičky'], c.match && c.match.length >= 3 && ['spoj', 'Spojovačka'], c.time && ['osa', 'Časová osa'], pics.length && ['obr', 'Obrázky'], ex.length && src.some(x => x.id === c.id) && ['video', 'Jako video']].filter(Boolean);
+  const cur = TB.find(x => x[0] === tab) ? tab : TB[0][0];
+  app.innerHTML = `<div class="band sub1" style="--c:${col(s)}">${crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ['Kapitola ' + c.n]])}
+    <h1>${esc(c.t)}</h1>${pruh(p.m ? Math.round(p.d / p.m * 100) : 0, [`Hotovo ${p.d} z ${p.m} částí`, c.p && !/^\d/.test(c.p) ? esc(c.p) : ''])}</div>
+   <nav class="ktab" aria-label="Kapitola">${TB.map(([k, t]) => `<a href="${base}/${k}" ${k === cur ? 'class="on" aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+   <div id="pane" class="pane"></div>
+   <div class="row knav">${i ? `<a class="btn" href="#kap/${s.id}/${L[i - 1].id}">← ${esc(L[i - 1].n)}. ${esc(L[i - 1].t)}</a>` : ''}${L[i + 1] ? `<a class="btn" href="#kap/${s.id}/${L[i + 1].id}" style="margin-left:auto">${esc(L[i + 1].n)}. ${esc(L[i + 1].t)} →</a>` : ''}</div>`;
+  const B = $('pane'), hra = f => { HA.app = B; f(); };
+  if (cur === 'postup') B.innerHTML = `<div class="card">${kroky(s, c)}</div>`;
+  else if (cur === 'kviz') hra(() => Hry.route(s.id, 'kviz', c.id));
+  else if (cur === 'spoj') hra(() => Hry.route(s.id, 'spoj', c.id));
+  else if (cur === 'video') hra(() => Hry.route(s.id, 'video', c.id));
+  else if (cur === 'karty') viewCards(s, { el: B, D: cards });
+  else if (cur === 'osa') { const O = { ...s, bigTime: c.time }; B.innerHTML = `<div class="row" style="margin-bottom:16px">${c.time.length > 3 ? '<button class="btn p" id="osR">Hra: seřaď události</button>' : ''}</div><ol class="tl">${c.time.map(([y, x]) => `<li><b>${esc(y)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`; if ($('osR')) $('osR').onclick = () => hra(() => Hry.osa(O, 'rad')); }
+  else if (cur === 'obr') B.innerHTML = `<div class="grid">${pics.map(x => (s.people || []).includes(x) ? `<div class="card person">${Hry.por(x)}<div><h2 style="margin:0">${esc(x.t)}</h2><p class="mute" style="margin:2px 0 6px">${esc(x.s)}</p><p style="margin:0">${esc(x.d)}</p></div></div>` : `<figure class="card slide" style="margin:0"><a href="${x.img}" target="_blank" rel="noopener"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></a><figcaption><b>${esc(x.t)}</b><br><span class="mute">${esc(x.s)}</span> ${esc(x.d || '')}</figcaption></figure>`).join('')}</div>`;
+  else B.innerHTML = `${s.id === 'mudn' && (window.MUDN_PRIBEHY || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/mudn/pribehy/${c.id}"><h2 style="margin-top:0">Příběh: ${esc(MUDN_PRIBEHY[c.id].t)}</h2><p class="mute" style="margin:0">Celá kapitola jako příběh, i k poslechu. Začni tady, pak dej kvíz.</p></a>` : ''}${s.id === 'rp' && (window.RP_AUDIO || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/rp/poslech/${c.id}"><h2 style="margin-top:0">Poslechnout kapitolu</h2><p class="mute" style="margin:0">Namluvený výklad, třeba k vaření.</p></a>` : ''}
+    ${(ex.length ? c.items.map(x => M[x.id]).filter(Boolean) : c.items.map(x => M[x.id]).filter(Boolean)).map(x => { const d = isDone(s, x.id); return `<section class="vykl" data-read><h2>${d ? '✓ ' : ''}${esc(x.t)}</h2><p class="mute">${x.p ? esc(x.p) + ' · ' : ''}${x.min || 10} min</p>${x.ex && x.ex.length ? `<ul class="ex">${x.ex.map(y => `<li>${y}</li>`).join('')}</ul>` : ''}<div class="row"><a class="btn p" href="${learn({ s, it: x })}">${d ? 'Projít znovu' : 'Učit se tuhle část'}</a>${x.ex && x.ex.length ? say('Přečíst nahlas') : ''}${d ? '' : `<button type="button" class="btn" data-done="${s.id}|${esc(x.id)}">Už to umím, odškrtnout</button>`}</div></section>`; }).join('') || (cards.length ? '<p class="mute">Tahle kapitola má slovíčka v Kartičkách a Spojovačce.</p>' : '<p class="mute">Tady zatím nic není.</p>')}`;
+  const on = app.querySelector('.ktab .on'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 40;
 }
 /* plán výroby videí a studijních materiálů přes všechny předměty (VYROBA v data-doplnky.js, hotové v P.vy) */
 function viewVyr() {
@@ -927,43 +977,37 @@ function viewVyr() {
   app.querySelectorAll('[data-vz]').forEach(b => b.onclick = () => { const [i, c] = b.dataset.vz.split('|'); copyVz(postL(subj(i)).find(x => x.id === c).vid); });
 }
 async function copyVz(t) { try { await navigator.clipboard.writeText(t); toast('Zkopírováno. Vlož to do NotebookLM.'); } catch (e) { prompt('Zkopíruj si zadání:', t); } }
-function bindPostup(s) {
-  if (!$('postup')) return; const c = postL(s).find(x => x.id === $('poS').value);
-  $('poS').onchange = e => { PO = e.target.value; rerender(); };
-  $('postup').querySelectorAll('[data-vz]').forEach(b => b.onclick = () => copyVz(postL(s).find(x => x.id === b.dataset.vz).vid));
-}
+/* z dnešního plánu ukázat jen tři nejbližší úkoly, zbytek sbalit */
+const kratce = h => { const R = h.split(/(?=<li )/).filter(Boolean), z = R.filter(x => !/^<li class="done/.test(x)), a = z.slice(0, 3), b = [...z.slice(3), ...R.filter(x => !z.includes(x))];
+  return `${a.length ? `<ol class="rz">${a.join('')}</ol>` : '<p class="mute">Dnes už máš hotovo.</p>'}${b.length ? `<details class="viac"><summary>Ukázat celý den (ještě ${b.length})</summary><ol class="rz">${b.join('')}</ol></details>` : ''}`; };
 function viewSubj(s) {
-  const p = plan(s), t = T();
-  const chs = (s.chapters || []).map(c => { const d = c.items.filter(i => isDone(s, i.id)).length;
-    return `<h3 class="chap" id="ch-${esc(c.id)}">${esc(c.n)}. ${esc(c.t)} <span class="mute">${esc(c.p || '')} · ${d}/${c.items.length}</span>${c.items.some(i => i.ex && i.ex.length) ? ` <a class="btn s" href="#h/${s.id}/video/${c.id}">▶ Jako video</a>` : ''}</h3>
-     <ul class="list">${c.items.map(it => itemRow(s, { ...it, ch: c })).join('')}</ul>`; }).join('');
-  const M = items(s), exs = (s.exams || []).map(x => itemRow(s, M[x.id])).join('');
+  const t = T(), x = stats(s), ok = passed(s), rk = rank(s), n = s.exam ? between(t, s.exam) : null, C = capL(s), M = items(s);
+  const exs = (s.exams || []).map(e => itemRow(s, M[e.id])).join(''), dn = todayList().filter(y => y.s.id === s.id), PD = planDays();
   const checks = (s.checks || []).map((c, i) => { const on = P.checks[s.id]?.[i]; return `<li class="${on ? 'done' : ''}"><button class="chk ${on ? 'on' : ''}" data-chk="${s.id}|${i}" aria-pressed="${!!on}" aria-label="Umím: ${esc(c)}"></button><b style="font-weight:400">${esc(c)}</b></li>`; }).join('');
-  const nextDays = Object.entries(p.days).filter(([d]) => d >= t).slice(0, 7);
-  app.innerHTML = `${crumbs([['1. ročník', '#rocnik'], ['Zimní semestr', '#zimni'], [s.short || s.name]])}
-  <span class="tag c" style="--c:${col(s)}">${esc(s.kind || 'zkouška')}</span>
-  <h1 style="margin-top:8px">${esc(s.name)}</h1>
-  <p class="sub">${s.exam ? fmtD(s.exam) + (s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : '') + (s.room ? ', ' + esc(s.room) : '') + ' · ' : ''}${countdown(s)}</p>
-  ${s.ai && round(s) ? `<p class="hint">Plán je zatím z výtahu podle sylabu.</p>` : s.note ? `<p class="hint">${esc(s.note)}</p>` : s.ai ? `<p class="hint">Tohle je zatím jen výtah k tématům podle sylabu ze STAGu. Plán učení nedělám, dokud mi nepošleš materiály (skripta, prezentace, poznámky). Můžeš si ale procházet témata a hrát.</p>` : ''}
-  ${postup(s)}
-  <div class="grid">
-   <div class="card"><h2>${passed(s) || rank(s) === 1 ? 'Zkouška' : 'Termín'}</h2>
-    ${passed(s) ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(passed(s))}</span></p><button type="button" class="alink" id="undo">${g('Klikla jsem omylem', 'Klikl jsem omylem', 'Omylem')} – vrátit</button>` : `${rank(s) === 1 ? '<p style="margin-top:0"><b>Jak to dopadlo?</b></p>' : ''}<div class="volba"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>
+  const next = Object.keys(PD).sort().find(d => d > t && PD[d].some(y => y.s.id === s.id && !isDone(s, y.id))), today = planned(s) && !ok && n >= 0 ? (dn.length ? [t] : next ? [next] : []) : [];
+  const vk = P.vk === 'cesta';
+  const vysl = `<div class="card" style="margin-bottom:16px"><h2>${rk === 1 ? 'Jak to dopadlo?' : 'Termín a výsledek'}</h2>
+    ${ok ? `<p><span class="tag done">Splněno ✓</span> <span class="mute">${fmtD(ok)}</span></p><button type="button" class="alink" id="undo">${g('Klikla jsem omylem', 'Klikl jsem omylem', 'Omylem')} – vrátit</button>` : `<div class="volba"><button type="button" class="abtn" id="pass">✓ Předmět splněn</button><button type="button" class="abtn ghost" id="again">Příprava na další termín</button></div>
     ${round(s) ? `<p class="mute">Nová příprava běží od ${fmtD(round(s).from)}.${round(s).prev ? ' <button type="button" class="alink" id="rdU">Vrátit zpátky</button>' : ''}</p>${ana(s)?.next ? `<div class="cmp v"><span class="mute">Co příště jinak</span><br>${esc(ana(s).next)}</div>` : ''}<p><a href="#rozbor/${s.id}">${ana(s) ? 'Upravit rozbor' : 'Rozbor: co příště jinak'}</a></p>` : ''}`}
-    <details ${passed(s) ? 'hidden' : s.exam ? '' : 'open'}><summary class="mute">Změnit datum</summary><form class="aform" id="exF" style="margin-top:10px"><input class="f" type="datetime-local" id="exD" value="${esc((s.exam || '').slice(0, 16))}" aria-label="Datum a čas zkoušky">
-    <div class="row"><button class="abtn">Uložit termín</button>${!isOwn(s) && !P.nov && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${isOwn(s) ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form></details>
-    ${s.pass ? `<p class="mute">${esc(s.pass)}</p>` : ''}
-   </div>
-   ${s.built ? `<div class="card ${planned(s) && !passed(s) ? 'plc' : ''}"><h2>${planned(s) ? 'Studijní plán' : 'Procvičování'}</h2>${planned(s) ? (nextDays.length ? (PD => nextDays.filter(([d, ids]) => ids.length).slice(0, 2).map(([d]) => `<h3 class="rzt">${dayName(d)} <span class="mute">${fmtD(d)}</span></h3><ol class="rz">${schedRows(d, PD[d], s)}</ol>`).join(''))(planDays()) + `<a class="btn p" href="#plan/${s.id}">Celý plán po dnech až do zkoušky</a>` : '<p class="mute">Zkouška už proběhla nebo je splněno.</p>') : `<p class="mute" style="margin-top:0">${s.ai ? 'Hry fungují už teď. Plán přijde s materiály.' : 'Slovíčka si můžeš procvičit nebo najít ve Slovníčku.'}</p>`}
-     <div class="row" style="margin-top:10px">${dueList(s.id).length ? `<a class="btn p s" href="#opak/${s.id}">🔁 Opakovat (${dueList(s.id).length})</a>` : ''}<a class="btn ${dueList(s.id).length ? '' : 'p'} s" href="#h/${s.id}">🎮 Procvičit</a><a class="btn s" href="#k/${s.id}">Kartičky</a>${Pom.list(s.id).length ? `<a class="btn s" href="#slabiny/${s.id}">Slabá místa (${Pom.list(s.id).length})</a>` : ''}</div></div>` : ''}
-   ${s.links?.some(l => !/drive\.google/.test(l.u)) ? `<div class="card"><h2>Materiály</h2><ul class="list">${s.links.filter(l => !/drive\.google/.test(l.u)).map(l => `<li><a href="${esc(l.u)}" target="_blank" rel="noopener"><b>${esc(l.t)}</b></a></li>`).join('')}</ul>${s.material ? `<p class="mute">Učíš se z: ${esc(s.material)}</p>` : ''}</div>` : ''}
-  </div>
-  ${(window.SOUB.mat[s.id] || []).length ? `<div class="card" style="margin-top:16px"><h2>Studijní knihovna</h2><ul class="polic mini">${window.SOUB.mat[s.id].map((x, i) => `<li><a href="#kniha/${s.id}.m.${i + 1}">${obal(`${s.id}.m.${i + 1}`, x)}<b>${esc(x.t)}</b><span class="mute">${x.str} stran</span></a></li>`).join('')}</ul></div>` : ''}
-  ${window.Skr && Skr.has(s) ? `<div class="card" style="margin-top:16px"><h2>Skripta</h2><p style="margin-top:0">${s.id === 'uvp' ? 'Celý text ke všem 36 okruhům se schématy, hledáním a tahákem.' : 'Zkrácený text ke všem lekcím s hledáním a tahákem.'}</p><div class="row"><a class="btn p" href="#skripta/${s.id}">Otevřít skripta</a><a class="btn" href="#skripta/${s.id}/tahak">Tahák</a></div></div>` : ''}
-  ${chs && progress(s).n ? `<div class="card" style="margin-top:16px"><h2>Moje cesta</h2>${cesta(s)}</div><div class="card" style="margin-top:16px"><h2>Kapitoly</h2>${chs}</div>` : ''}
-  ${exs ? `<div class="card" style="margin-top:16px"><h2>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'}</h2><ul class="list">${exs}</ul></div>` : ''}
-  ${checks ? `<div class="card" style="margin-top:16px"><h2>Než půjdeš ke zkoušce</h2><ul class="list">${checks}</ul></div>` : ''}`;
-  bindPostup(s);
+    <details ${ok ? 'hidden' : s.exam ? '' : 'open'}><summary class="mute">Změnit datum</summary><form class="aform" id="exF" style="margin-top:10px"><input class="f" type="datetime-local" id="exD" value="${esc((s.exam || '').slice(0, 16))}" aria-label="Datum a čas zkoušky">
+    <div class="row"><button class="abtn">Uložit termín</button>${!isOwn(s) && !P.nov && P.exam[s.id] ? '<button type="button" class="abtn ghost" id="exR">Původní</button>' : ''}${isOwn(s) ? '<button type="button" class="abtn ghost" id="ownDel">Smazat předmět</button>' : ''}</div></form></details></div>`;
+  app.innerHTML = `<div class="band sub1" style="--c:${col(s)}">${crumbs([['1. ročník', '#rocnik'], [s.short || s.name]])}
+   <h1>${esc(s.name)}</h1>
+   <p>${ok ? 'Splněno, gratuluju.' : s.exam ? `${esc(cap(s.kind || 'zkouška'))}: ${fmtD(s.exam)}${s.exam.length > 10 ? ' v ' + s.exam.slice(11, 16) : ''}${s.room ? ', ' + esc(s.room) : ''}. ${n > 0 ? `Zbývá ${n} ${dny(n)}.` : n === 0 ? 'Je to dnes, hodně štěstí.' : 'Termín už proběhl.'}` : 'Termín zatím není.'}</p>
+   ${s.pass ? `<p class="bmut">${esc(s.pass)}</p>` : ''}
+   ${x ? pruh(ok ? 100 : x.pc, [`Hotovo ${ok ? 100 : x.pc} % · ${x.d} z ${x.n} částí`, `Celkem asi ${hodin(x.all)}${ok ? '' : ', zbývá ' + hodin(x.left)}`, dn.length ? `Dnes ${dn.filter(y => isDone(s, y.it.id)).length} z ${dn.length}` : '']) : ''}
+   ${s.built ? funkce(s) : ''}</div>
+  ${s.ai && round(s) ? `<p class="hint">Plán je zatím z výtahu podle sylabu.</p>` : s.note && s.id !== 'osp' ? `<p class="hint">${esc(s.note)}</p>` : s.ai ? `<p class="hint">Tohle je zatím jen výtah k tématům podle sylabu ze STAGu. Můžeš si procházet témata a hrát.</p>` : ''}
+  ${rk === 1 || !s.built ? vysl : ''}
+  ${today.map(d => `<section class="sek"><h2 class="sec">${d === t ? 'Dnešní plán' : `Dnes nic. Další učení: ${dayName(d).toLowerCase()} ${parse(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}`}</h2>${kratce(schedRows(d, PD[d], s))}</section>`).join('')}
+  ${C.length ? `<section class="sek"><div class="rzh"><h2 class="sec">Kapitoly</h2><div class="row vk" role="group" aria-label="Zobrazení kapitol"><button type="button" class="btn s ${vk ? '' : 'p'}" data-vk="seznam" aria-pressed="${!vk}">Seznam</button><button type="button" class="btn s ${vk ? 'p' : ''}" data-vk="cesta" aria-pressed="${vk}">Moje cesta</button></div></div>
+   ${vk ? cesta(s) : `<div class="kapl">${C.map(c => { const p = capP(s, c), hot = p.m && p.d === p.m; return `<a class="kap ${hot ? 'done' : ''}" style="--c:${col(s)}" href="#kap/${s.id}/${c.id}"><i>${esc(c.n)}</i><span><b>${esc(c.t)}</b>${c.p && !/^\d/.test(c.p) ? `<small>${esc(c.p)}</small>` : ''}</span><em>${hot ? '✓ hotovo' : p.m ? p.d + ' z ' + p.m : ''}</em></a>`; }).join('')}</div>`}</section>` : ''}
+  ${exs ? `<details class="viac"><summary>Cvičné ${s.kind === 'zápočet' ? 'zápočty' : 'zkoušky'} k odškrtnutí</summary><div class="card"><ul class="list">${exs}</ul></div></details>` : ''}
+  ${checks ? `<details class="viac"><summary>Než půjdeš ${s.kind === 'zápočet' ? 'na zápočet' : 'na zkoušku'}</summary><div class="card"><ul class="list">${checks}</ul></div></details>` : ''}
+  ${zadani(s)}
+  ${rk === 1 || !s.built ? '' : `<details class="viac"><summary>Termín a výsledek</summary>${vysl}</details>`}`;
+  if ($('poV')) $('poV').querySelectorAll('[data-vz]').forEach(b => b.onclick = () => copyVz(postL(s).find(y => y.id === b.dataset.vz).vid));
+  app.querySelectorAll('[data-vk]').forEach(b => b.onclick = () => { P.vk = b.dataset.vk; save(); rerender(); });
   if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb); save(); rerender(); };
   if ($('again')) $('again').onclick = () => askRound(s);
   if ($('rdU')) $('rdU').onclick = () => { if (confirm('Vrátit předmět do stavu před novou přípravou? Úkoly odškrtnuté od té doby se ztratí.')) { undoRound(s); rerender(); toast('Vráceno.'); } };
@@ -994,7 +1038,7 @@ function viewItem(s, id) {
       ${pair[1] ? (o ? `<div class="a" data-read>${esc(pair[1]).replace(/\n/g, '<br>')}${say('Přečíst odpověď')}</div>` : `<div class="row" style="margin-top:8px"><button class="btn s" data-open="${esc(K + i)}">Ukázat odpověď</button></div>`) : ''}</div>`;
   }).join('');
   const nt = P.next && P.next.s === s.id && P.next.id === id ? P.next.t : '';
-  app.innerHTML = `<div class="item" style="--c:${col(s)}">${crumbs([['Zimní semestr', '#zimni'], [s.short || s.name, '#p/' + s.id], [it.t]])}
+  app.innerHTML = `<div class="item" style="--c:${col(s)}">${crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], [it.t]])}
   <span class="tag c" style="--c:${col(s)}">${esc({ b: 'čtení + kvíz', z: 'zkus ' + g('sama', 'sám', 'to'), x: 'cvičná zkouška', r: 'opakování', v: 'video', pp: 'papír a zvýrazňovač', kv: 'procvičení' }[it.k] || 'úkol')}</span>
   <h1 style="margin-top:8px">${esc(it.t)}</h1>
   <p class="sub">${it.ch ? 'Kapitola ' + esc(it.ch.n) + ' · ' : ''}${it.k === 'v' ? esc(s.name) : esc(it.p || '')} · ${it.min || 0} min</p>
@@ -1376,21 +1420,21 @@ function deck(s) {
   return out;
 }
 let CARD = null;
-function viewCards(s) {
-  const D = deck(s), L = P.cards[s.id] || (P.cards[s.id] = {});
+function viewCards(s, K) {
+  const el = K ? K.el : app, D = K ? K.D : deck(s), again = () => viewCards(s, K), L = P.cards[s.id] || (P.cards[s.id] = {});
   const todo = D.filter(x => (L[x.k] || 0) < 2).sort((a, b) => (L[a.k] || 0) - (L[b.k] || 0));
   if (!CARD || CARD.s !== s.id || !todo.find(x => x.k === CARD.k)) CARD = todo[0] ? { s: s.id, k: todo[0].k, back: false } : null;
   const c = CARD && D.find(x => x.k === CARD.k);
-  app.innerHTML = `${crumbs([['Hry', '#hry'], [s.short || s.name, '#h/' + s.id], ['Kartičky']])}<h1>Kartičky</h1>
+  el.innerHTML = `${K ? '' : crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ['Kartičky']]) + '<h1>Kartičky</h1>'}
   <p class="sub">Zbývá ${todo.length} z ${D.length}. Kartička je „umím“, když ji dvakrát za sebou dáš.</p>
   ${c ? `<div class="fc" style="--c:${col(s)}"><p class="mute" style="text-align:center">${esc(c.g)}</p>
     <button class="card ${CARD.back ? 'back' : ''}" id="flip">${CARD.back ? c.b : esc(c.f)}<span class="hint">${CARD.back ? 'odpověď' : 'klepni pro otočení'}</span></button>
     <div class="row" style="justify-content:center;margin-top:12px">${Prefs.sayBtn('Přečíst kartičku').replace('class="say"', `class="say" data-text="${esc((CARD.back ? c.b : c.f).replace(/<[^>]+>/g, ''))}"`)}
     ${CARD.back ? `<button class="btn" data-cv="0">Ještě ne</button><button class="btn p" data-cv="1">Umím</button>` : ''}</div></div>`
     : `<div class="now"><div class="t"><b>Všechno umíš 🎉</b><span>Kartičky z tohohle předmětu máš hotové.</span></div><button class="btn" id="reset">Začít znovu</button></div>`}`;
-  if ($('flip')) $('flip').onclick = () => { CARD.back = !CARD.back; viewCards(s); };
-  if ($('reset')) $('reset').onclick = () => { P.cards[s.id] = {}; save(); viewCards(s); };
-  document.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => {
+  if ($('flip')) $('flip').onclick = () => { CARD.back = !CARD.back; again(); };
+  if ($('reset')) $('reset').onclick = () => { D.forEach(x => delete L[x.k]); save(); again(); };
+  el.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => {
     const ok = b.dataset.cv === '1';
     L[c.k] = ok ? (L[c.k] || 0) + 1 : 0;
     if (ok && L[c.k] === 2) inc('cards');
@@ -1398,7 +1442,7 @@ function viewCards(s) {
     const others = rest.filter(x => x.k !== c.k);
     CARD = others.length ? { s: s.id, k: others[Math.floor(Math.random() * Math.min(5, others.length))].k, back: false } : rest.length ? { s: s.id, k: rest[0].k, back: false } : null;
     if (!CARD) gameEnd('karticky', {}, true);
-    save(); viewCards(s);
+    save(); again();
   });
 }
 
@@ -1445,7 +1489,7 @@ $('accB').onclick = () => Cloud.show();
 window.Pom && Pom.init({ app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
 window.Skr && Skr.init({ app, esc, plain, flat, bolds, crumbs, sayBtn: say, g, save, T, isDone, get P() { return P; } });
 window.Vid && Vid.init({ esc, subjects, toast, has: n => (FL || []).includes(n), login: loginCard });
-window.Hry && Hry.init({ app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
+window.Hry && Hry.init(HA = { app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });
 /* plánovač ve stejném okně mění nastavení a profil → převzít, ať je další uložení nepřepíše */
 addEventListener('storage', e => {
   if (e.key !== 'studium' || !e.newValue) return;
