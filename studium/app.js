@@ -717,7 +717,7 @@ function viewWelcome(step) {
   app.innerHTML = `<div class="welcome card"><span class="tag">Krok 5 z 5</span><h1>Účet</h1>
     <p>S účtem máš plánovač i studium stejné v mobilu i v počítači. Bez účtu se všechno ukládá jen v tomhle prohlížeči.</p>
     ${user ? `<p class="hint">Jsi ${g('přihlášená', 'přihlášený', 'přihlášen/a')} jako <b>${esc(user.email)}</b>. Data se synchronizují.</p>` : `<div class="row"><button class="abtn" id="wAcc">Vytvořit účet nebo se přihlásit</button></div>`}
-    <div class="row" style="margin-top:18px"><a class="btn" href="#vitej/4">← Zpět</a><a class="btn p" href="#domu">${user ? 'Hotovo, jdeme na to' : 'Teď ne, pokračovat'}</a></div></div>`;
+    <div class="row" style="margin-top:18px"><a class="btn" href="#vitej/4">← Zpět</a><a class="btn p" href="#domu">${user ? 'Hotovo, jdeme na to' : 'Teď ne, pokračovat'}</a><a class="btn" target="_top" href="../#navod">Krátký návod</a></div></div>`;
   if ($('wAcc')) $('wAcc').onclick = () => Cloud.show();
 }
 

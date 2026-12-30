@@ -39,7 +39,7 @@ window.Cloud = (() => {
     $('aPass2').hidden = !up; $('aPass2').required = up;
     $('aPass').autocomplete = up ? 'new-password' : 'current-password';
     $('aGo').textContent = up ? 'Vytvořit účet' : 'Přihlásit se';
-    $('aHint').textContent = up ? 'Nový účet: zadej e-mail a heslo. Pak potvrď odkaz, který ti přijde do e-mailu.' : 'Máš už účet? Přihlas se e-mailem a heslem.';
+    $('aHint').textContent = up ? 'Nový účet: zadej e-mail a heslo. Heslo si dobře ulož.' : 'Máš už účet? Přihlas se e-mailem a heslem.';
     $('aMsg').textContent = '';
   }
   function show() {
@@ -55,6 +55,7 @@ window.Cloud = (() => {
     if (/not confirmed/i.test(m)) return 'Účet ještě není potvrzený. Klikni na odkaz v e-mailu.';
     if (/already registered/i.test(m)) return 'Tenhle e-mail už účet má. Přepni na „Přihlásit se“.';
     if (/at least 6/i.test(m)) return 'Heslo musí mít aspoň 6 znaků.';
+    if (/not authorized|sending .*email/i.test(m)) return 'E-mail se odsud nepodařilo poslat. Napiš prosím té, od koho máš odkaz na Delfy.';
     if (/rate limit/i.test(m)) return 'Moc pokusů za sebou. Zkus to za chvíli.';
     return 'Nepovedlo se: ' + m;
   };
