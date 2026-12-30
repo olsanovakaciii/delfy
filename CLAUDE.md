@@ -1,9 +1,9 @@
 # Delfy – studentský plánovač (dřív „Můj rok“)
 
-Jméno **Delfy** (v Delfách, do Delf; nekomolit na Delfi/Delphi) vybrala majitelka 29. 12. 2026. Adresa a repozitář zůstávají `muj-rok-planovac`, změnit nejdřív po zkouškovém a jen na její přání.
+Jméno **Delfy** (v Delfách, do Delf; nekomolit na Delfi/Delphi) vybrala majitelka 29. 12. 2026. Repozitář i adresa přejmenovány z `muj-rok-planovac` na `delfy` 30. 12. 2026 (stará adresa nefunguje).
 
 Osobní plánovač (PWA) majitelky repozitáře. Běží na GitHub Pages:
-https://olsanovakaciii.github.io/muj-rok-planovac/
+https://olsanovakaciii.github.io/delfy/
 
 ## Pravidla práce
 - **Jediné místo pro změny je tento repozitář.** Žádné kopie jinde, žádné artefakty navíc.
@@ -82,7 +82,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 
 ## Stav / co zbývá
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
-- [x] Supabase: Site URL + Redirect URL nastaveny (majitelka).
+- [ ] Supabase: Site URL + Redirect URL změnit na novou adresu /delfy/, vypnout „Confirm email“, e-maily přes Gmail SMTP kvůli obnově hesla (potřeba přihlášení majitelky).
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
