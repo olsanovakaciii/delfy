@@ -539,14 +539,14 @@ function celebrate(emoji, title, text, s, qi, nb, lvl = 2) {
   const f = s ? fact(s) : ''; OSL = { l: lvl, e: emoji, t: title, x: text, f: f && vedela() + ' ' + f }; if (QUIET) return;
   for (let i = 0; i < lvl; i++) setTimeout(confetti, i * 600); chime(lvl > 2 ? 3 : 2);
   const J = SET().jokes;
-  modal(`<div class="cel l${lvl}" aria-hidden="true">${emoji}</div><h2 style="text-align:center${lvl > 2 ? ';font-size:30px' : ''}">${esc(title)}</h2><p style="text-align:center">${esc(text)}</p>${badgeHtml(nb || [])}
+  modal(`<div class="celp"><div class="cel l${lvl}" aria-hidden="true">${emoji}</div><div class="skok pk l${lvl}">${Partak.svg()}</div></div><h2 style="text-align:center${lvl > 2 ? ';font-size:30px' : ''}">${esc(title)}</h2><p style="text-align:center">${esc(text)}</p>${badgeHtml(nb || [])}
     ${f ? `<p class="hint" data-read><b>${vedela()}</b> ${esc(f)}${say()}</p>` : ''}
     ${J && qi != null ? quoteCard(qi, '<p class="tag" style="margin-top:8px">Nová hláška ve sbírce</p>') : ''}${reward()}
     <div class="row" style="justify-content:center"><button class="abtn" data-x="1">Jupí, jedu dál</button></div>`);
 }
 function splneno(title, text) { // malá oslava za jeden úkol
   let e = $('spl'); if (!e) { e = document.createElement('div'); e.id = 'spl'; e.setAttribute('role', 'status'); document.body.append(e); e.onclick = () => e.classList.remove('show'); }
-  e.innerHTML = `<b>${esc(title)}</b><span>${esc(text)}</span>`; e.classList.add('show'); clearTimeout(splneno.t); splneno.t = setTimeout(() => e.classList.remove('show'), 7000);
+  e.innerHTML = `<div class="skok pk">${Partak.svg()}</div><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`; e.classList.add('show'); clearTimeout(splneno.t); splneno.t = setTimeout(() => e.classList.remove('show'), 7000);
 }
 function onTaskDone(s, id) {
   inc('tasks'); if (P.low[T()]) inc('lowDone'); stamp(1);
@@ -565,7 +565,7 @@ function onTaskDone(s, id) {
   const qi = big || ST().tasks % 3 === 0 ? unlock() : null;
   save(); const nb = checkBadges();
   if (big) celebrate(big[0], big[1], big[2], s, qi, nb, lvl);
-  else { chime(1); const f = vedela() + ' ' + fact(s); OSL = { l: 1, t: 'Splněno! ' + pick(PRAISE), f }; if (!QUIET) splneno(OSL.t, [f, nb.length ? 'Nový odznak: ' + bName(nb[0]) + ' ' + nb[0][1] : '', qi != null && SET().jokes ? 'Nová hláška: ' + CHARS[qi].n : ''].filter(Boolean).join(' · ')); }
+  else { chime(1); const f = vedela() + ' ' + fact(s); OSL = { l: 1, t: 'Splněno! ' + Partak.pochvala(), f }; if (!QUIET) Pom.pochval(); if (!QUIET) splneno(OSL.t, [f, nb.length ? 'Nový odznak: ' + bName(nb[0]) + ' ' + nb[0][1] : '', qi != null && SET().jokes ? 'Nová hláška: ' + CHARS[qi].n : ''].filter(Boolean).join(' · ')); }
 }
 /* konec hry – volá hry.js; vrací kartičku s hláškou a novými odznaky */
 function gameEnd(kind, info, toastOnly) {
@@ -646,7 +646,7 @@ function rerender() {
 addEventListener('hashchange', route);
 /* plánovač odškrtává školní checklist přímo */
 let QUIET = false;
-window.StudyApi = { toggle(k) { OSL = null; const i = k.indexOf(':'), s = subj(k.slice(0, i)), id = k.slice(i + 1); if (!s) return; if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); QUIET = true; try { onTaskDone(s, id); } finally { QUIET = false; } } save(); if (!LES && !ANA) rerender(); return OSL; } };
+window.StudyApi = { hledej: q => Pom.hledej(q), toggle(k) { OSL = null; const i = k.indexOf(':'), s = subj(k.slice(0, i)), id = k.slice(i + 1); if (!s) return; if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); QUIET = true; try { onTaskDone(s, id); } finally { QUIET = false; } } save(); if (!LES && !ANA) rerender(); return OSL; } };
 
 /* ---------- společné kousky ---------- */
 function countdown(s) {
@@ -940,7 +940,7 @@ function funkce(s) {
   const sk = window.Skr && Skr.has(s), zap = s.kind === 'zápočet', du = dueList(s.id).length, sl = Pom.list(s.id).length, a = (k, t) => A.has(k) && [t, h(k)];
   const G = [
     ['Učení', [n && ['Učit se teď', learn(n), 'p'], up && ['Plán po dnech', '#plan/' + s.id], (window.SOUB.mat[s.id] || []).length && ['Materiály a videa', `#kniha/${s.id}.m.1`], sk && ['Skripta', '#skripta/' + s.id], sk && ['Tahák', `#skripta/${s.id}/tahak`], a('poslech', 'Audio'), a('osa', 'Velká časová osa'), a('mapy', 'Mapy'), a('lide', 'Prezidenti'), a('cisla', 'Čísla a ústavy'), a('citace', 'Citace'), a('pribehy', 'Příběhy'), A.has('karticky') && ['Pojmy', '#slovnik/' + s.id], s.id === 'rp' && ['Latina', '#slovnik/rp/la']]],
-    ['Procvičování', [A.has('karticky') && ['Kartičky', '#k/' + s.id], A.has('popis') && ['Popisování schémat', '#popis/' + s.id], a('pripady', 'Příklady ze života'), du && [`Opakovat (${du})`, '#opak/' + s.id], sl && [`Slabá místa (${sl})`, '#slabiny/' + s.id]]],
+    ['Procvičování', [A.has('karticky') && ['Kartičky', '#k/' + s.id], A.has('popis') && ['Popisování schémat', '#popis/' + s.id], a('pomucky', 'Crazy pomůcky'), a('pripady', 'Příklady ze života'), du && [`Opakovat (${du})`, '#opak/' + s.id], sl && [`Slabá místa (${sl})`, '#slabiny/' + s.id]]],
     ['Zkoušení', [a('test', 'Rychlý test ABCD'), a('kviz', 'Kvíz'), a('ustni', 'Ústní zkoušení'), a('zk', zap ? 'Cvičné zápočty' : 'Cvičné zkoušky'), A.size && ['Hry a opakování', '#h/' + s.id]]]
   ];
   return `<div class="fce">${G.map(([t, L]) => [t, L.filter(Boolean)]).filter(x => x[1].length).map(([t, L]) => `<div class="fg"><span>${t}</span><div class="row">${L.map(([t, u, p]) => `<a class="btn ${p || ''}" href="${u}">${esc(t)}</a>`).join('')}</div></div>`).join('')}</div>`;
@@ -1237,8 +1237,8 @@ function viewFocus(s, id) {
      <div id="fPark">${parkList()}</div>
     </div>
    </div>
-   ${S.buddy ? `<div class="buddy" aria-live="polite"><span class="br apob">${window.Vzory ? Vzory.apollo() : ''}</span>
-     <div><b>Apollo</b><p id="bTx">${TM ? pick(BUDDY) : 'Vyber si délku bloku a já budu svítit, dokud neskončíš.'}</p></div></div>` : ''}
+   ${S.buddy ? `<div class="buddy" aria-live="polite"><span class="br apob">${Partak.svg()}</span>
+     <div><b>${esc(Partak.jm())}</b><p id="bTx">${TM ? pick(BUDDY) : 'Vyber si délku bloku a já budu svítit, dokud neskončíš.'}</p></div></div>` : ''}
   </div>`;
   timerDraw();
   inc('focusVisit', 0);
@@ -1378,7 +1378,8 @@ function viewSettings() {
     ${tgl('sound', 'Zvuky', 'Jemný tón na konci bloku a 2 minuty před koncem', S.sound)}
     ${tgl('vib', 'Vibrace', 'Na mobilu při konci bloku', S.vib)}
     ${tgl('jokes', 'Hlášky postav a vtipy', 'Když vypneš, texty budou jen věcné a jednoznačné', S.jokes)}
-    ${tgl('bud', 'Apollo po ruce', 'Plovoucí parťák, který vysvětluje, zkouší a poradí, čím začít', S.bud !== false)}
+    ${tgl('bud', 'Parťák na obrazovce', 'Vysvětluje, zkouší, chválí a poradí, čím začít', S.bud !== false)}
+    <button type="button" class="btn" data-parv="1" style="margin:4px 0 12px">Vybrat parťáka</button>
     ${tgl('buddy', 'Parťák ve fokusu', 'Tichá postavička, jako by se někdo učil s tebou', S.buddy)}</div>
     <label class="fld"><span>Zvuk na soustředění ve fokusu</span><select class="f" data-set="noise">${Object.entries(NOISES).map(([k, v]) => `<option value="${k}" ${S.noise === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     ${rng('vol', 'Hlasitost', 0.05, 1, 0.05, S.vol, FMT.vol)}
@@ -1473,18 +1474,8 @@ document.addEventListener('click', e => {
 });
 
 /* Jsem ztracená */
-$('lostB').onclick = () => {
-  const n = leftToday()[0];
-  modal(`<h2>To je v pořádku.</h2>
-   <p class="calm">Nadechni se. Nemusíš teď zvládnout všechno – jen jednu malou věc.</p>
-   <div class="breath" aria-hidden="true"></div>
-   ${n ? `<p>Tvůj jeden krok: <b>${esc(n.it.t)}</b><br><span class="mute">${esc(n.s.short)} · ${n.it.min || 0} minut</span></p>
-   <div class="row"><a class="abtn" href="#u/${n.s.id}/${encodeURIComponent(n.it.id)}" data-x="1">Udělám jen tohle</a><button class="abtn ghost" id="l2">Jen 2 minuty</button></div>`
-   : `<p>Teď nemáš nic naplánovaného. Dej si vodu a chvilku odpočinku, nebo si zahraj krátkou hru.</p><div class="row"><a class="abtn" href="#hry" data-x="1">🎮 Krátká hra</a><button class="abtn ghost" id="l5">Pauza 5 minut</button></div>`}`, () => {
-    if ($('l2')) $('l2').onclick = () => { closeModal(); timerStart(2, n.it.t, 'two', { s: n.s.id, id: n.it.id }); location.hash = '#u/' + n.s.id + '/' + encodeURIComponent(n.it.id); };
-    if ($('l5')) $('l5').onclick = () => { closeModal(); timerStart(5, 'Pauza', 'pause'); };
-  });
-};
+$('lostB').onclick = () => { const n = leftToday()[0]; Partak.ztracena({ t: n && n.it.t, info: n && `${n.s.short || n.s.name} · ${n.it.min || 10} min`, href: n && learn(n),
+  dve: n && (() => { timerStart(2, n.it.t, 'two', { s: n.s.id, id: n.it.id }); location.hash = '#u/' + n.s.id + '/' + encodeURIComponent(n.it.id); }), pauza: () => timerStart(5, 'Pauza', 'pause') }); };
 
 /* účet */
 Cloud.init({ table: 'studium', get: () => P, status: t => { if (/^Nepřihlášeno/.test(t) && FL) { FL = null; rerender(); } $('accL').textContent = /Synchronizováno/.test(t) ? 'Synchronizováno' : 'Účet'; $('accB').title = t; },
@@ -1492,7 +1483,7 @@ Cloud.init({ table: 'studium', get: () => P, status: t => { if (/^Nepřihlášen
   set: (R, cizi) => { const me = cizi ? null : P.me, st = cizi ? null : P.set; P = Object.assign(FRESH(), R); if (!P.me && me) P.me = me; if ((!P.set || !Object.keys(P.set).length) && st) P.set = st; if (!P.quotes || !P.quotes.length) P.quotes = [0, 1, 3]; try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {} Prefs.apply(SET()); rerender(); } });
 $('accB').onclick = () => Cloud.show();
 
-window.Pom && Pom.init({ app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
+window.Pom && Pom.init({ fact, app, esc, plain, flat, crumbs, col, subj, subjects, items, passed, sayBtn: say, g, set: SET, save, T, stamp, toast, timerStart, learn, dict, next: () => leftToday()[0], call: () => Prefs.call(), rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, get P() { return P; } });
 window.Skr && Skr.init({ app, esc, plain, flat, bolds, crumbs, sayBtn: say, g, save, T, isDone, get P() { return P; } });
 window.Vid && Vid.init({ esc, subjects, toast, has: n => (FL || []).includes(n), login: loginCard });
 window.Hry && Hry.init(HA = { app, esc, subj, subjects, items, col, save, timerStart, end: gameEnd, sayBtn: say, g, set: SET, rate: (x, v) => { const s = subj(x.s); if (s) rate(s, x.id, x.i, v); }, setRate: r => { P.set.rate = r; save(); }, get P() { return P; } });

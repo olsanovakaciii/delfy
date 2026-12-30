@@ -37,7 +37,8 @@ window.Hry = (() => {
       if (window.RP_AUDIO) L.push(['poslech', 'Poslech', 'kapitoly předčítané nahlas']);
     }
     if (rpool(s).length >= 8) L.push(['test', 'Rychlý test ABCD', '10 otázek, hned vidíš správnou odpověď']);
-    const R0 = ['poslech', 'osa', 'mapy', 'lide', 'cisla', 'citace', 'pribehy', 'video', 'karticky', 'popis', 'pripady', 'spoj', 'test', 'kviz', 'ustni', 'zk', 'rych', 'pex']; // nejdřív učení, pak zkoušení, hry nakonec
+    if (pomL(s).length) L.push(['pomucky', 'Crazy pomůcky', 'úplné blbosti, díky kterým si to zapamatuješ']);
+    const R0 = ['poslech', 'osa', 'mapy', 'lide', 'cisla', 'citace', 'pribehy', 'video', 'karticky', 'popis', 'pomucky', 'pripady', 'spoj', 'test', 'kviz', 'ustni', 'zk', 'rych', 'pex']; // nejdřív učení, pak zkoušení, hry nakonec
     return L.sort((a, b) => R0.indexOf(a[0]) - R0.indexOf(b[0]));
   }
   function hub(s) {
@@ -64,6 +65,21 @@ window.Hry = (() => {
       box.querySelector('#nx').onclick = () => { box.dataset.done = ''; o.next(good); };
       box.querySelector('#nx').focus();
     });
+  }
+
+  /* ---------- crazy pomůcky na zapamatování (data-pomucky.js + vlastní v P.pom[předmět]) ---------- */
+  const pomL = s => (window.POMUCKY || []).filter(x => x.s === s.id);
+  let PZ = 0;
+  function pomucky(s) {
+    const M = (A.P.pom || {})[s.id] || [], L = [...M.map((x, i) => ({ ...x, i })), ...pomL(s)];
+    A.app.innerHTML = head(s, 'Crazy pomůcky', 'Čím větší blbost, tím líp drží. Zakryj si je a zkus si vzpomenout.') +
+      `<div class="row" style="margin-bottom:16px"><button type="button" class="btn ${PZ ? 'p' : ''}" id="pmZ" aria-pressed="${!!PZ}">${PZ ? 'Ukázat všechny' : 'Zakrýt a zkusit se'}</button></div>
+      <div class="pmg">${L.map((x, n) => `<article class="card pm ${PZ ? 'zak' : ''}" data-read><span class="mute">${A.esc(x.t)}</span><p class="pmp">${A.esc(x.p)}</p>${x.v ? `<p class="pmv">${A.esc(x.v)}</p>` : ''}${PZ ? `<button type="button" class="btn s" data-pmo="${n}">Odkrýt</button>` : ''}${x.i != null ? `<button type="button" class="alink" data-pmx="${x.i}">Smazat moji pomůcku</button>` : ''}</article>`).join('')}</div>
+      <form class="card" id="pmF" style="margin-top:18px"><h2>Vlastní pomůcka</h2><div class="aform"><input class="f" id="pmT" placeholder="Co si potřebuju pamatovat" aria-label="Co si pamatovat" required maxlength="120"><input class="f" id="pmP" placeholder="Ta blbost, díky které to půjde" aria-label="Pomůcka" required maxlength="240"><button class="abtn">Uložit</button></div></form>`;
+    $('pmZ').onclick = () => { PZ = PZ ? 0 : 1; pomucky(s); };
+    A.app.querySelectorAll('[data-pmo]').forEach(b => b.onclick = () => { b.parentNode.classList.remove('zak'); b.remove(); });
+    A.app.querySelectorAll('[data-pmx]').forEach(b => b.onclick = () => { if (!confirm('Smazat tuhle pomůcku?')) return; A.P.pom[s.id].splice(+b.dataset.pmx, 1); A.save(); pomucky(s); });
+    $('pmF').onsubmit = e => { e.preventDefault(); const p = A.P.pom || (A.P.pom = {}); (p[s.id] = p[s.id] || []).unshift({ t: $('pmT').value.trim(), p: $('pmP').value.trim() }); A.save(); pomucky(s); };
   }
 
   /* ---------- rychlý test ABCD z pojmů a dvojic; špatné možnosti jsou ze stejné kapitoly ---------- */
@@ -519,7 +535,7 @@ window.Hry = (() => {
   function route(sid, g, a) {
     stop();
     const s = A.subj(sid); if (!s) return false;
-    const F = { test, kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video, pripady, ustni }[g];
+    const F = { pomucky, test, kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video, pripady, ustni }[g];
     if (F) F(s, a); else hub(s);
     return true;
   }

@@ -175,17 +175,20 @@ window.Pom = (() => {
   function buddy() {
     let el = $('apoB'); const r = location.hash.slice(1).split('/')[0], S = A.set();
     const mob = innerWidth <= 820 && !['uc', 'h', 'skripta', 'opak', 'trenink', 'popis'].includes(r); // na mobilu jen při učení, jinak zakrývá tlačítka
+    { const o = $('apoB'); if (o && o.dataset.pt !== Partak.id() + Partak.jm()) { o.remove(); B.h = ''; } el = $('apoB'); }
     if (mob || S.bud === false || r === 'vitej' || r === 'fokus' || !A.P.me) { el?.remove(); return; }
     if (!el) {
-      el = document.createElement('div'); el.id = 'apoB';
-      el.innerHTML = `<div class="apP" id="apP" role="dialog" aria-label="Apollo, parťák na učení" hidden></div><div class="apS" id="apS" role="status"></div><button type="button" class="apI" id="apI" aria-expanded="false" aria-controls="apP" aria-label="Apollo: pomoc při učení">${window.Vzory ? Vzory.apollo() : 'A'}</button>`;
+      el = document.createElement('div'); el.id = 'apoB'; el.dataset.pt = Partak.id() + Partak.jm(); const JM = A.esc(Partak.jm());
+      el.innerHTML = `<div class="apP" id="apP" role="dialog" aria-label="${JM}, parťák na učení" hidden></div><div class="apS" id="apS" role="status"></div><button type="button" class="apI" id="apI" aria-expanded="false" aria-controls="apP" aria-label="${JM}: pomoc při učení">${Partak.svg()}</button>`;
       document.body.append(el); drag(el);
+      if (!B.on) { B.on = 1;
       document.addEventListener('click', e => { if (!e.target.closest('#apoB') && $('apN') && Date.now() - B.nd > 400) say(''); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && B.open) { toggle(0); $('apI').focus(); } });
+      setInterval(povzbud, 60000); Partak.onZmena(() => setTimeout(buddy)); }
     }
     if (B.h !== location.hash) { B.h = location.hash; toggle(0); say(''); }
   }
-  function place(el, x, y) { const w = innerWidth, h = innerHeight; x = Math.min(w - 64, Math.max(8, x)); y = Math.min(h - 64, Math.max(8, y)); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = el.style.bottom = 'auto'; el.classList.toggle('lf', x < w / 2); el.classList.toggle('tp', y < h / 2); return [x / w, y / h]; }
+  function place(el, x, y) { const w = innerWidth, h = innerHeight; x = Math.min(w - 92, Math.max(8, x)); y = Math.min(h - 92, Math.max(8, y)); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = el.style.bottom = 'auto'; el.classList.toggle('lf', x < w / 2); el.classList.toggle('tp', y < h / 2); return [x / w, y / h]; }
   function drag(el) {
     const I = $('apI'), m = LS.get(); let st, mv; if (m.x != null) place(el, m.x * innerWidth, m.y * innerHeight);
     addEventListener('resize', () => { const m = LS.get(); if (m.x != null) place(el, m.x * innerWidth, m.y * innerHeight); });
@@ -194,6 +197,13 @@ window.Pom = (() => {
     I.onpointerup = I.onpointercancel = () => { if (mv && B.p) LS.set({ x: B.p[0], y: B.p[1] }); st = null; };
     I.onclick = () => { if (mv) { mv = 0; return; } toggle(!B.open); };
   }
+  /* občas něco řekne sám: nejdřív po 6 minutách, pak nejvýš jednou za 12; nikdy při psaní ani s otevřeným panelem */
+  let T0 = Date.now() - 6 * 60e3;
+  function povzbud() {
+    if (Partak.ticho() || !$('apoB') || B.open || document.hidden || Date.now() - T0 < 12 * 60e3 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]')) return;
+    T0 = Date.now(); say(A.esc(Partak.mot())); clearTimeout(B.nt); B.nt = setTimeout(() => say(''), 11000);
+  }
+  function pochval() { const o = $('apoB'); if (!o || B.open) return; o.classList.remove('skok'); void o.offsetWidth; o.classList.add('skok'); setTimeout(() => o.classList.remove('skok'), 1600); }
   const say = t => { const s = $('apS'); if (s) { s.innerHTML = t || ''; s.hidden = !t; } };
   function nudge() {
     if (!$('apoB') || B.nh === location.hash || B.open) return; B.nh = location.hash; B.nd = Date.now();
@@ -203,12 +213,32 @@ window.Pom = (() => {
   const panel = (h, b, back = 1) => { $('apP').innerHTML = `<div class="aph"><b>${h}</b><button type="button" class="apx" id="apX" aria-label="Zavřít">×</button></div><div class="apb">${b}</div>${back ? '<button type="button" class="alink" id="apBk">← Zpátky</button>' : ''}`; $('apX').onclick = () => { toggle(0); $('apI').focus(); }; if ($('apBk')) $('apBk').onclick = menu; $('apP').scrollTop = 0; };
   function menu() {
     const { s, it } = here(), c = A.call();
-    panel('Apollo', `<p>${it ? `Jsem tu s tebou u tématu <b>${A.esc(it.t)}</b>.` : `Ahoj${c ? ', ' + A.esc(c) : ''}. S čím pomůžu?`}</p>
-      ${it ? '<button class="btn p" data-ap="lid">Vysvětli to jednoduše</button><button class="btn" data-ap="zk">Zkus mě z toho</button>' : '<button class="btn p" data-ap="kde">Nevím, čím začít</button><button class="btn" data-ap="zk">Zkus mě</button>'}
-      <button class="btn" data-ap="co">Co znamená…</button><button class="btn" data-ap="ti">Uč se se mnou 10 minut</button>
-      <button class="alink" data-ap="hid">Schovat Apolla</button>`, 0);
-    const F = { lid: jednoduse, zk: zkus, kde, co: pojem, ti: () => { const h = here(); toggle(0); A.timerStart(10, h.it?.t || 'Učení s Apollem', 'work', h.it ? { s: h.s.id, id: h.it.id } : undefined); say('Jedeme. Budu tu s tebou.'); setTimeout(() => say(''), 5000); }, hid: () => { (A.P.set = A.P.set || {}).bud = false; A.save(); buddy(); A.toast('Apollo je schovaný. Zpátky: Vše → Nastavení → Apollo po ruce.'); } };
+    panel(A.esc(Partak.jm()), `<p>${it ? `Vidím, že jsi u tématu <b>${A.esc(it.t)}</b>.` : s ? `Vidím předmět <b>${A.esc(s.short || s.name)}</b>.` : `Ahoj${c ? ', ' + A.esc(c) : ''}.`} Ptej se na cokoliv.</p>
+      <form id="apF" class="apf"><input class="f" id="apQ0" placeholder="Napiš, co tě zajímá" aria-label="Otázka" autocomplete="off"><button class="btn p">Zeptat</button></form>
+      <div class="apg">${it ? '<button class="btn" data-ap="lid">Vysvětli jednoduše</button>' : '<button class="btn" data-ap="kde">Nevím, čím začít</button>'}<button class="btn" data-ap="zk">Vyzkoušej mě</button><button class="btn" data-ap="ti">Uč se se mnou</button><button class="btn" data-ap="de">Dýchej se mnou</button></div>
+      <p class="apm"><button class="alink" data-ap="zaj">Řekni něco zajímavého</button><button class="alink" data-ap="ch">Změnit parťáka</button><button class="alink" data-ap="hid">Schovat</button></p>`, 0);
+    const F = { lid: jednoduse, zk: zkus, kde, ti: () => { const h = here(); toggle(0); A.timerStart(10, h.it?.t || 'Učení s parťákem', 'work', h.it ? { s: h.s.id, id: h.it.id } : undefined); say('Jedeme, deset minut. Budu tu s tebou.'); setTimeout(() => say(''), 5000); }, de: () => { toggle(0); Partak.dech(); }, zaj: () => { toggle(0); say(A.esc(A.fact(here().s))); clearTimeout(B.nt); B.nt = setTimeout(() => say(''), 12000); }, ch: () => { toggle(0); Partak.vyber(); }, hid: () => { (A.P.set = A.P.set || {}).bud = false; A.save(); buddy(); A.toast('Schovávám se. Zpátky mě zapneš v Nastavení.'); } };
     $('apP').querySelectorAll('[data-ap]').forEach(b => b.onclick = F[b.dataset.ap]);
+    $('apF').onsubmit = e => { e.preventDefault(); const q = $('apQ0').value.trim(); if (q) odpoved(q); };
+  }
+  /* odpověď na volnou otázku: běžné věty, jinak hledání v materiálech; vždycky jde otázku poslat Claudovi */
+  const STOP = new Set('co je to jak kdo kdy kde proc ktery ktera ktere jaky jaka jake se si na do ze za od pro pri mi me ty ja vysvetli rekni znamena rozdil mezi jsou byl byla bylo ten ta ty tom toho nebo ale aby kdyz jako'.split(' '));
+  async function hledej(q, s0) {
+    const W = A.flat(q).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !STOP.has(w)).map(w => w.length > 5 ? w.slice(0, w.length - (w.length > 8 ? 3 : 2)) : w); if (!W.length) return [];
+    const O = [], add = (s, h, b, u, k = 0) => { const a = A.flat(h), c = A.flat(b); let n = 0; W.forEach(w => { if (a.includes(w)) n += 3; else if (c.includes(w)) n += 1; }); if (W.every(w => a.includes(w) || c.includes(w))) n += 3; if (n >= Math.max(3, W.length)) O.push({ n: n + k + (s0 && s && s.id === s0.id ? 2 : 0) - b.length / 900, s, h, b, u }); };
+    A.dict().forEach(x => add(A.subj(x.s), x.a, x.b, '', 1));
+    for (const s of A.subjects().filter(x => x.built)) {
+      Object.values(A.items(s)).forEach(i => { if (i.k === 'x') return; const u = `#u/${s.id}/${encodeURIComponent(i.id)}`; (i.q || []).forEach(z => Array.isArray(z) && z[1] && add(s, z[0], z[1], u)); (i.ex || []).forEach(x => add(s, i.t, A.plain(x), u, -1)); });
+      if (window.Skr && Skr.has(s)) { try { await Skr.load(s.id); } catch (e) {} if (Skr.ready(s)) Skr.find(s, A.flat(q).length < 30 ? A.flat(q) : W[0]).slice(0, 4).forEach(x => add(s, x.t, x.l, `#skripta/${s.id}/${x.n}`)); }
+    }
+    const V = new Set(); return O.sort((a, b) => b.n - a.n).filter(x => { const k = x.b.slice(0, 60); if (V.has(k)) return false; V.add(k); return true; }).slice(0, 3);
+  }
+  const kontext = () => { const { s, it } = here(); return { kde: s ? (s.name + (it ? ', ' + it.t : '')) : '', ctx: it ? [...(it.ex || []).map(A.plain), ...(it.q || []).filter(Array.isArray).map(z => z[0] + ' ' + z[1])].join('\n').slice(0, 1200) : '' }; };
+  async function odpoved(q) {
+    const p = Partak.pokec(q); if (p) { panel(A.esc(Partak.jm()), `<p class="apu">${A.esc(q)}</p><p>${A.esc(p)}</p>${/nádech/.test(p) ? '<button class="btn p" id="apD">Dýchej se mnou</button>' : ''}`); if ($('apD')) $('apD').onclick = () => { toggle(0); Partak.dech(); }; return; }
+    panel(A.esc(Partak.jm()), '<p>Hledám ve tvých materiálech…</p>'); const k = kontext(), R = await hledej(q, here().s); if (!B.open) return;
+    panel(A.esc(Partak.jm()), `<p class="apu">${A.esc(q)}</p>${R.length ? `<p class="mute">Tohle je ve tvých materiálech:</p>${R.map(x => `<div class="apr"><b>${A.esc(x.h)}</b><br>${A.esc(x.b.length > 330 ? x.b.slice(0, 330) + '…' : x.b)}<br><small class="mute">${A.esc(x.s ? x.s.short || x.s.name : '')}</small>${x.u ? ` <a href="${x.u}">Otevřít</a>` : ''}</div>`).join('')}` : '<p>Tohle v materiálech nemám.</p>'}
+      <p class="mute" style="margin-top:12px">Chceš to vysvětlit vlastními slovy nebo si o tom povídat?</p><a class="btn p" target="_blank" rel="noopener" href="${A.esc(Partak.claude(q, k.kde, k.ctx))}">Zeptat se Clauda</a>`);
   }
   async function jednoduse() {
     const { s, it } = here(); if (!it) return menu();
@@ -239,5 +269,5 @@ window.Pom = (() => {
     SK.forEach(s => Skr.load(s.id).catch(() => {}));
   }
   document.addEventListener('change', e => { if (e.target.dataset?.set === 'bud') setTimeout(buddy); });
-  return { init: a => { A = a; }, log, list, viewWeak: a => { MORE = 0; viewWeak(a); }, trainSteps, viewPic, board, bindBoard, step, buddy };
+  return { pochval, hledej, init: a => { A = a; }, log, list, viewWeak: a => { MORE = 0; viewWeak(a); }, trainSteps, viewPic, board, bindBoard, step, buddy };
 })();

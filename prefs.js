@@ -137,7 +137,8 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation:none!important;tran
       ${TG('cb', 'Jiné barvy pro správně a špatně', 'Modrá a oranžová místo zelené a červené, vždy i se značkou ✓ ✗', S.cb)}
       ${TG('calm', 'Klidný režim', 'Bez animací a odpočtů, tlumené barvy', S.calm)}
       ${TG('motion', 'Pohyb a animace', 'Vypni, pokud tě pohyb na obrazovce ruší', S.motion)}
-      ${TG('bud', 'Apollo po ruce', 'Plovoucí parťák při učení. Když ho schováš, tady ho zase zapneš', S.bud !== false)}
+      ${TG('bud', 'Parťák na obrazovce', 'Plovoucí postavička, která se učí s tebou', S.bud !== false)}
+      <button type="button" class="pp-b" data-parv="1">Vybrat parťáka</button>
       ${portalUrl ? `<p class="pp-note">Další nastavení (barevná paleta portálu, zvuky, pauzy, hlášky, předčítání) najdeš ve <a href="${portalUrl}">studijním portálu → Nastavení</a>.</p>` : ''}
     </div>`;
     el.querySelectorAll('[data-me]').forEach(i => i.onchange = () => update(null, { [i.dataset.me]: i.value.trim() }));
