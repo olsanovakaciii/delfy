@@ -47,6 +47,7 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
   - **Návod** `#navod` (v menu Aplikace, odkaz se posílá novým lidem): 8 krátkých kroků, při změně funkcí upravit.
   - Registrace cizích lidí: výchozí e-maily Supabase chodí jen členům týmu, proto musí být v Supabase vypnuté „Confirm email“; obnova hesla e-mailem kamarádkám nepřijde.
   - **Deník cizích lidí se nikdy neposílá do cloudu** (`bezD`, `sDen` v cloud.js; zůstává v `denik-<účet>` v zařízení), synchronizuje se jen majitelce.
+  - **Přidat jako aplikaci** (`data-inst`, `insShow()`): proužek na Domů jen pro nové lidi (`S.nov`, zavření = `instNe`), v menu a v návodu krok 1; v nainstalované aplikaci zmizí. iPhone a Mac mají v aplikaci oddělenou paměť → přidat před nastavením.
   - Moje knihovna: Police (`police()`, `S.knV`) nebo Seznam; na polici sedí sova.
   - Příklady ze života musí být právně správně: každý nový ověřit v zákoně (všech 26 zkontrolováno 30. 12. 2026).
 - `#asistent` – AI asistent (chat, historie `S.chat` max 40). Kontext z plánovače skládá `aiCtx()`, volá `Cloud.ask('asistent', …)` → Supabase Edge Function `supabase/functions/asistent/index.ts` (Claude `claude-opus-5-5`, effort low; smí jen ID účtu majitelky v `ALLOWED`; klíč = secret `ANTHROPIC_API_KEY` v Supabase). Po změně funkci znovu nasadit.
