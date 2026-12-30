@@ -104,7 +104,7 @@ window.MUDN_CIS = window.MUDN_CIS.concat([
  ["27. 11. 1905", "Moravský pakt (lex Parma, 20 %)", "x"],
  ["1915", "Independent Bohemia (Masaryk)", "x"]
 ]);
-window.MUDN_CIS_SK = {x: "Kap. 5–6: roky a události", r: "Rakousko 1848–1918", p: "První republika 1918–1938", v: "1938–1948", k: "Komunismus 1948–1989", d: "Od 1989", u: "Poznej ústavu"};
+window.MUDN_CIS_SK = {x: "Rakousko: roky a události", r: "Rakousko 1848–1918", p: "První republika 1918–1938", v: "1938–1948", k: "Komunismus 1948–1989", d: "Od 1989", u: "Poznej ústavu"};
 // Ústavy: [název, popis (poznávačka)]
 window.MUDN_UST = [
  ["Dubnová ústava 1848", "Oktrojovaná, 25. 4. 1848, Pillersdorf, 7 částí a 59 §, vzor Belgie 1831, jen neuherské země."],

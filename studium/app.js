@@ -90,6 +90,7 @@ const roundLoad = (s, v) => { const M = items(s), o = order(s).filter(id => M[id
 function startRound(s, v) {
   const pre = s.id + ':', cut = o => { const x = {}; Object.keys(o || {}).forEach(k => { if (k.startsWith(pre)) { x[k] = o[k]; delete o[k]; } }); return x; };
   const own = P.own.find(o => o.id === s.id), old = round(s);
+  if (P.mil) delete P.mil[s.id];
   P.round[s.id] = { n: (old?.n || 1) + 1, from: T(), prev: { done: cut(P.done), ms: cut(P.ms), open: cut(P.open), les: cut(P.les), checks: P.checks[s.id] || null, cards: { ...(P.cards[s.id] || {}) }, passed: P.passed[s.id] || null, exam: own ? own.exam : P.exam[s.id] || null, ana: P.ana?.[s.id] || null, round: old ? { n: old.n, from: old.from } : null } };
   delete P.checks[s.id]; delete P.passed[s.id]; if (P.ana) delete P.ana[s.id]; ANA = null;
   Object.keys(P.cards[s.id] || {}).forEach(k => { P.cards[s.id][k] = Math.min(1, P.cards[s.id][k]); });
@@ -335,7 +336,7 @@ function summary() {
   todayList().forEach(({ s, it }) => today.push({ id: s.id, t: it.t, s: s.short || s.name, min: it.min || 0, done: isDone(s, it.id), h: '#studium/u/' + s.id + '/' + encodeURIComponent(it.id) }));
   const nb = nextBit(), nx = nb && { id: nb.s.id, t: nb.it.t, s: nb.s.short || nb.s.name, min: nb.it.min || 10, h: '#studium/u/' + nb.s.id + '/' + encodeURIComponent(nb.it.id) };
   const rz = {}, PD = planDays(); Object.keys(PD).filter(d => d >= t && between(t, d) <= 21).forEach(d => { rz[d] = daySched(d, PD[d]).rows.filter(x => x.it && !x.done).map(x => [toH(x.a) + '–' + toH(x.b), x.it.t, nick(x.s), x.s.id]); });
-  return { sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now(), rz };
+  const C = total(); return { tot: C && { pc: C.pc, left: C.left }, sk: dayList(), exams, nx, plan: pl, today, streak: streak(), stamp: (P.stamps || {})[t] || 0, en: (P.en || {})[t] ?? null, low: !!(P.low || {})[t], at: Date.now(), rz };
 }
 
 /* ---------- zvuky: jemný tón a šum na soustředění (Web Audio, funguje offline) ---------- */
@@ -466,13 +467,14 @@ function confetti() {
 /* ---------- odměny: pochvala, razítka dnů, série, odznaky, sbírka hlášek ---------- */
 const PRAISE = ['Hotovo. Jedeš podle plánu.', 'Další část za tebou. Super.', 'Tohle už máš v hlavě.', 'Krok za krokem. Přesně tak.', 'Výborně. Dej si chvilku, pak dál.', 'Dobrá práce. Plán drží.', 'Odškrtnuto. Každý kousek se počítá.'];
 const FACTS = {
-  rp: ['Zákon dvanácti desek se římské děti učily zpaměti. Cicero vzpomíná, že ho ve škole odříkával jako básničku.', 'Justiniánova komise sestavila Digesta za pouhé tři roky (530–533). Prošla přitom asi 2000 knih.', 'Gaiovy Instituce se ztratily a znovu je našel až roku 1816 Niebuhr ve Veroně, schované pod jiným textem (palimpsest).', 'Slovo kandidát je z latinského candidus = zářivě bílý. Uchazeči o úřad nosili vybělenou tógu.', 'Ulpián je nejcitovanější autor Digest: tvoří asi třetinu celého textu.'],
-  mudn: ['Masaryk byl prezidentem zvolen čtyřikrát: 1918, 1920, 1927 a 1934. Ústava pro něj udělala výjimku.', 'Recepční norma byla první zákon republiky, a přesto má číslo 11. Číslo 1 dostala publikační norma.', 'Vlajka s modrým klínem je až z roku 1920.', 'O jednu pomlčku v názvu státu se v roce 1990 hádal parlament celé týdny. Proto „pomlčková válka“.', 'Hácha byl před prezidentstvím uznávaný soudce: první prezident Nejvyššího správního soudu.'],
-  tp: ['Hans Kelsen, autor ryzí nauky právní, se narodil roku 1881 v Praze.', 'Slovo norma pochází z latiny: norma byla tesařská úhelnice, nástroj na pravý úhel.', 'Montesquieu vydal Ducha zákonů roku 1748 anonymně v Ženevě.', 'H. L. A. Hart v knize Pojem práva (1961) rozlišil primární a sekundární pravidla. Mezi sekundární patří pravidlo uznání.'],
-  uvp: ['Ústava ČR byla přijata 16. prosince 1992 a účinná je od 1. ledna 1993.', 'Ústavní soud sídlí v Brně, v budově bývalého Moravského zemského sněmu.', 'Nejvyšší správní soud předpokládala Ústava od roku 1993, fungovat ale začal až v roce 2003.', 'Listina základních práv a svobod vyšla jako ústavní zákon č. 23/1991 Sb. a později se stala součástí ústavního pořádku ČR.'],
-  osp: ['Občanský zákoník č. 89/2012 Sb. platí od 1. ledna 2014 a má 3081 paragrafů.', 'Podle § 494 NOZ živé zvíře není věc. Předpisy o věcech se na něj použijí jen přiměřeně.', 'Obecný zákoník občanský (ABGB) z roku 1811 platil v českých zemích až do roku 1950.', '§ 3 NOZ začíná větou: „Soukromé právo chrání důstojnost a svobodu člověka i jeho přirozené právo brát se o vlastní štěstí…“']
+  rp: ['Zákon dvanácti desek se římské děti učily zpaměti. Cicero vzpomíná, že ho ve škole odříkával jako básničku.', 'Justiniánova komise sestavila Digesta za pouhé tři roky (530–533). Prošla přitom asi 2000 knih.', 'Gaiovy Instituce se ztratily a znovu je našel až roku 1816 Niebuhr ve Veroně, schované pod jiným textem (palimpsest).', 'Slovo kandidát je z latinského candidus = zářivě bílý. Uchazeči o úřad nosili vybělenou tógu.', 'Ulpián je nejcitovanější autor Digest: tvoří asi třetinu celého textu.', 'Caracalla dal roku 212 občanství skoro všem svobodným lidem v říši.', 'Zákon dvanácti desek vznikl v letech 451 až 450 př. n. l.'],
+  mudn: ['Masaryk byl prezidentem zvolen čtyřikrát: 1918, 1920, 1927 a 1934. Ústava pro něj udělala výjimku.', 'Recepční norma byla první zákon republiky, a přesto má číslo 11. Číslo 1 dostala publikační norma.', 'Vlajka s modrým klínem je až z roku 1920.', 'O jednu pomlčku v názvu státu se v roce 1990 hádal parlament celé týdny. Proto „pomlčková válka“.', 'Hácha byl před prezidentstvím uznávaný soudce: první prezident Nejvyššího správního soudu.', 'Ústavní listina první republiky byla schválená 29. února 1920, takže výročí má jen jednou za čtyři roky.', 'Atentát na Heydricha provedli Slovák Jozef Gabčík a Čech Jan Kubiš.'],
+  tp: ['Hans Kelsen, autor ryzí nauky právní, se narodil roku 1881 v Praze.', 'Slovo norma pochází z latiny: norma byla tesařská úhelnice, nástroj na pravý úhel.', 'Montesquieu vydal Ducha zákonů roku 1748 anonymně v Ženevě.', 'H. L. A. Hart v knize Pojem práva (1961) rozlišil primární a sekundární pravidla. Mezi sekundární patří pravidlo uznání.', 'Kelsen se podílel na rakouské ústavě z roku 1920 a pak byl soudcem tamního ústavního soudu.', 'Radbruchova formule z roku 1946: zákon, který je nesnesitelně nespravedlivý, musí spravedlnosti ustoupit.'],
+  uvp: ['Ústava ČR byla přijata 16. prosince 1992 a účinná je od 1. ledna 1993.', 'Ústavní soud sídlí v Brně, v budově bývalého Moravského zemského sněmu.', 'Nejvyšší správní soud předpokládala Ústava od roku 1993, fungovat ale začal až v roce 2003.', 'Listina základních práv a svobod vyšla jako ústavní zákon č. 23/1991 Sb. a později se stala součástí ústavního pořádku ČR.', 'Ústava ČR má jen 113 článků.', 'Do Senátu se poprvé volilo až v listopadu 1996, tři roky po vzniku republiky.', 'První přímá volba prezidenta byla v lednu 2013.'],
+  osp: ['Občanský zákoník č. 89/2012 Sb. platí od 1. ledna 2014 a má 3081 paragrafů.', 'Podle § 494 NOZ živé zvíře není věc. Předpisy o věcech se na něj použijí jen přiměřeně.', 'Obecný zákoník občanský (ABGB) z roku 1811 platil v českých zemích až do roku 1950.', '§ 3 NOZ začíná větou: „Soukromé právo chrání důstojnost a svobodu člověka i jeho přirozené právo brát se o vlastní štěstí…“', 'Rakouský ABGB z roku 1811 platí v Rakousku dodnes, jen mnohokrát změněný.', 'Že je stavba součástí pozemku, platí u nás znovu až od roku 2014.']
 };
-const fact = s => pick(FACTS[s?.id] || FACTS.tp);
+let LASTF = '';
+const fact = s => { const L = FACTS[s?.id] || FACTS.tp; let f; do f = pick(L); while (f === LASTF && L.length > 1); return LASTF = f; };
 const CHARS = [
   { e: '🚓', n: 'Jake Peralta', f: 'Brooklyn 99', q: 'Cool cool cool cool cool. No doubt no doubt.', cz: 'Zkouška? Cool cool cool, no doubt. Ty to dáš.' },
   { e: '💅', n: 'Elle Woods', f: 'Pravá blondýnka', q: "What, like it's hard?", cz: 'Co, to je snad těžký? Přesně tak to dneska zvládneš i ty.' },
@@ -530,27 +532,40 @@ function checkBadges() {
 const badgeHtml = nb => nb.length ? `<div class="badges">${nb.map(b => `<span class="badge on"><b>${b[1]}</b>Nový odznak: ${esc(bName(b))}</span>`).join('')}</div>` : '';
 function stamp(lv) { const t = T(); P.stamps = P.stamps || {}; P.stamps[t] = Math.max(P.stamps[t] || 0, lv); }
 const reward = () => { const r = SET().rew || []; return r.length ? `<p class="hint">🎁 Odměna z tvého menu: <b>${esc(pick(r))}</b></p>` : ''; };
-function celebrate(emoji, title, text, s, qi, nb) { if (QUIET) return;
-  confetti(); setTimeout(confetti, 600); chime(2);
+/* oslavy: 1 úkol = „Splněno!“ a zajímavost, 2 kapitola nebo celý den, 3 čtvrtina předmětu, 4 celý předmět. OSL = poslední oslava pro plánovač (Domů) */
+let OSL = null;
+const vedela = () => g('Věděla jsi?', 'Věděl jsi?', 'Zajímavost:');
+function celebrate(emoji, title, text, s, qi, nb, lvl = 2) {
+  const f = s ? fact(s) : ''; OSL = { l: lvl, e: emoji, t: title, x: text, f: f && vedela() + ' ' + f }; if (QUIET) return;
+  for (let i = 0; i < lvl; i++) setTimeout(confetti, i * 600); chime(lvl > 2 ? 3 : 2);
   const J = SET().jokes;
-  modal(`<div class="cel" aria-hidden="true">${emoji}</div><h2>${esc(title)}</h2><p>${esc(text)}</p>${badgeHtml(nb || [])}
-    ${J && qi != null ? quoteCard(qi, '<p class="tag" style="margin-top:8px">Nová hláška ve sbírce</p>') : ''}
-    ${s ? `<p class="mute" data-read>${g('Věděla jsi?', 'Věděl jsi?', 'Zajímavost:')} ${esc(fact(s))}${say()}</p>` : ''}${reward()}
-    <div class="row"><button class="abtn" data-x="1">Jupí, jedu dál</button></div>`);
+  modal(`<div class="cel l${lvl}" aria-hidden="true">${emoji}</div><h2 style="text-align:center${lvl > 2 ? ';font-size:30px' : ''}">${esc(title)}</h2><p style="text-align:center">${esc(text)}</p>${badgeHtml(nb || [])}
+    ${f ? `<p class="hint" data-read><b>${vedela()}</b> ${esc(f)}${say()}</p>` : ''}
+    ${J && qi != null ? quoteCard(qi, '<p class="tag" style="margin-top:8px">Nová hláška ve sbírce</p>') : ''}${reward()}
+    <div class="row" style="justify-content:center"><button class="abtn" data-x="1">Jupí, jedu dál</button></div>`);
+}
+function splneno(title, text) { // malá oslava za jeden úkol
+  let e = $('spl'); if (!e) { e = document.createElement('div'); e.id = 'spl'; e.setAttribute('role', 'status'); document.body.append(e); e.onclick = () => e.classList.remove('show'); }
+  e.innerHTML = `<b>${esc(title)}</b><span>${esc(text)}</span>`; e.classList.add('show'); clearTimeout(splneno.t); splneno.t = setTimeout(() => e.classList.remove('show'), 7000);
 }
 function onTaskDone(s, id) {
   inc('tasks'); if (P.low[T()]) inc('lowDone'); stamp(1);
-  const it = items(s)[id]; let big = null;
-  if (it?.ch && it.ch.items.every(i => isDone(s, i.id))) { inc('chap'); big = ['📗', 'Kapitola ' + it.ch.n + ' je hotová!', it.ch.t]; }
+  const k = key(s, id), now = stats(s)?.pc || 0, was = P.done[k]; delete P.done[k]; const pre = stats(s)?.pc || 0; P.done[k] = was;
+  const MS = P.mil || (P.mil = {}), q = [25, 50, 75, 100].filter(m => pre < m && now >= m && !(MS[s.id] >= m)).pop(), nm = nick(s);
+  let big = null, lvl = 2;
+  const c = capL(s).find(c => capK(s, c).includes(id)), cp = c && capP(s, c);
+  if (cp && cp.m > 1 && cp.d === cp.m) { inc('chap'); big = ['📗', 'Kapitola ' + c.n + ' je hotová!', c.t]; }
   const L = todayList();
   if (L.length && L.every(x => isDone(x.s, x.it.id)) && !P.dayDone[T()]) {
     P.dayDone[T()] = 1; inc('days'); stamp(2);
     big = ['🏅', 'Dnešní plán je splněný!', 'Dostáváš razítko dne.' + (streak() > 1 ? ' Studijní dny v řadě: ' + streak() + ' 🔥' : '')];
   }
+  if (q) { MS[s.id] = q; lvl = q === 100 ? 4 : 3;
+    big = q === 100 ? ['🏆', nm + ': všechno hotové!', g('Prošla jsi', 'Prošel jsi', 'Máš za sebou') + ' úplně celý předmět. Teď už jen v klidu opakovat.'] : q === 50 ? ['🎉', nm + ': polovina za tebou!', 'Odsud už to jde z kopce.'] : q === 25 ? ['🌱', nm + ': první čtvrtina za tebou!', 'Rozjeté to máš. Přesně takhle dál.'] : ['🚀', nm + ': tři čtvrtiny za tebou!', 'Zbývá poslední čtvrtina. Cíl už je vidět.']; }
   const qi = big || ST().tasks % 3 === 0 ? unlock() : null;
   save(); const nb = checkBadges();
-  if (big) celebrate(big[0], big[1], big[2], s, qi, nb);
-  else { chime(1); toast(pick(PRAISE) + (qi != null && SET().jokes ? ' 💬 Nová hláška: ' + CHARS[qi].n : '') + (nb.length ? ' Nový odznak: ' + bName(nb[0]) + ' ' + nb[0][1] : '')); }
+  if (big) celebrate(big[0], big[1], big[2], s, qi, nb, lvl);
+  else { chime(1); const f = vedela() + ' ' + fact(s); OSL = { l: 1, t: 'Splněno! ' + pick(PRAISE), f }; if (!QUIET) splneno(OSL.t, [f, nb.length ? 'Nový odznak: ' + bName(nb[0]) + ' ' + nb[0][1] : '', qi != null && SET().jokes ? 'Nová hláška: ' + CHARS[qi].n : ''].filter(Boolean).join(' · ')); }
 }
 /* konec hry – volá hry.js; vrací kartičku s hláškou a novými odznaky */
 function gameEnd(kind, info, toastOnly) {
@@ -575,7 +590,7 @@ const parkList = () => { const L = (P.park || []).filter(p => SESS && p.at >= SE
 
 /* ---------- směrování ---------- */
 const app = $('app');
-const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', kap: 'rocnik', soubory: 'knihovna', knihovna: 'knihovna', kniha: 'knihovna', video: 'knihovna', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'hry', hry: 'hry', h: 'rocnik', k: 'rocnik', odmeny: 'odmeny', nastaveni: 'nastaveni' };
+const TABS = { domu: 'domu', rocnik: 'rocnik', zimni: 'rocnik', p: 'rocnik', u: 'rocnik', uc: 'rocnik', rozbor: 'rocnik', predmety: 'rocnik', kap: 'rocnik', soubory: 'knihovna', knihovna: 'knihovna', kniha: 'knihovna', video: 'knihovna', opak: 'domu', slovnik: 'slovnik', skripta: 'rocnik', slabiny: 'domu', plan: 'plan', videa: 'plan', trenink: 'domu', popis: 'rocnik', hry: 'hry', h: 'rocnik', k: 'rocnik', odmeny: 'odmeny', nastaveni: 'nastaveni' };
 /* teorka přešla 28. 12. 2026 na nové lekce: hotové staré úkoly se jednou převedou */
 function moveTp() {
   if (!P.kr1) { Object.entries(P.po || {}).forEach(([k, o]) => { const [s, c] = k.split('|'); [['v', 'v-'], ['p', 'p-'], ['k', 'q-']].forEach(([a, b]) => { if (o[a] && !P.done[s + ':' + b + c]) P.done[s + ':' + b + c] = T(); }); }); P.kr1 = 1; }
@@ -598,7 +613,7 @@ function render() {
   else if (r === 'u' && subj(a)) viewItem(subj(a), b);
   else if (r === 'uc' && subj(a)) viewLesson(subj(a), b);
   else if (r === 'opak') viewRepeat(a);
-  else if (r === 'slovnik') { if (a) { DI.s = a; DI.l = b || ''; DI.q = ''; } viewDict(); }
+  else if (r === 'slovnik') { DI.z = a && subj(a) ? a : ''; if (a && DI.h !== h) { DI.s = a; DI.l = b || ''; DI.q = ''; } DI.h = h; viewDict(); }
   else if (r === 'plan') viewPlan(subj(a));
   else if (r === 'videa') viewVyr();
   else if (r === 'slabiny') Pom.viewWeak(a);
@@ -618,6 +633,7 @@ function render() {
   else if (r === 'nastaveni') viewSettings();
   else if (r === 'fokus') viewFocus(subj(a), b);
   else viewHome();
+  { const o = document.querySelector('.tabs a.on'), n = o && o.parentNode; if (o) n.scrollLeft = o.offsetLeft - n.offsetLeft - (n.clientWidth - o.offsetWidth) / 2; }
   timerDraw(); Pom.buddy();
 }
 function route() { LES = null; ANA = null; render(); scrollTo(0, 0); }
@@ -630,7 +646,7 @@ function rerender() {
 addEventListener('hashchange', route);
 /* plánovač odškrtává školní checklist přímo */
 let QUIET = false;
-window.StudyApi = { toggle(k) { const i = k.indexOf(':'), s = subj(k.slice(0, i)), id = k.slice(i + 1); if (!s) return; if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); QUIET = true; try { onTaskDone(s, id); } finally { QUIET = false; } } save(); if (!LES && !ANA) rerender(); } };
+window.StudyApi = { toggle(k) { OSL = null; const i = k.indexOf(':'), s = subj(k.slice(0, i)), id = k.slice(i + 1); if (!s) return; if (P.done[k]) delete P.done[k]; else { P.done[k] = T(); QUIET = true; try { onTaskDone(s, id); } finally { QUIET = false; } } save(); if (!LES && !ANA) rerender(); return OSL; } };
 
 /* ---------- společné kousky ---------- */
 function countdown(s) {
@@ -779,6 +795,9 @@ function viewVideo(n) {
 }
 
 /* ---------- domů ---------- */
+/* úzký řádek zkoušky: jméno, lišta, procenta, dny; méně než týden = i hodiny */
+const zbyvaH = e => { const h = Math.floor((new Date(e.length > 10 ? e : e + 'T09:00') - Date.now()) / 36e5); return h > 0 && h < 168 ? h : 0; };
+const radek = x => { const q = stats(x), n = between(T(), x.exam), h = zbyvaH(x.exam); return `<a class="cd" href="#p/${x.id}" title="${esc(x.kind || 'zkouška')} ${fmtD(x.exam)}"><b>${esc(nick(x))}</b>${q ? `<span class="bar"><i style="width:${q.pc}%"></i></span><span class="pc">${q.pc} %</span>` : '<span></span><span></span>'}<strong>${n ? n + ' ' + dny(n) : 'dnes'}${h ? `<small>${h} h</small>` : ''}</strong></a>`; };
 function viewHome() {
   const t = T(), hr = new Date().getHours(), c = Prefs.call(), S = SET();
   const L = todayList(), left = leftToday(), en = P.en[t];
@@ -788,15 +807,16 @@ function viewHome() {
   const day = L.map(x => { if (isDone(x.s, x.it.id)) return { x, at: null }; const at = new Date(clock); clock = new Date(clock.getTime() + (x.it.min || 10) * 60e3); if (++k % 2 === 0) clock = new Date(clock.getTime() + 5 * 60e3); return { x, at }; });
   const soon = subjects().filter(s => s.exam && !passed(s) && between(t, s.exam) >= 0 && between(t, s.exam) <= 7);
   // E: vyber si ze dvou / C: jen 2 minuty
-  const now = left.length ? (S.two && left.length >= 2 ? `<div class="now col"><div class="t"><span>Na co máš teď chuť? Vyber si jedno.</span></div><div class="two">${left.slice(0, 2).map(x => choice(x)).join('')}</div></div>` : `<div class="now">${choiceBody(left[0])}</div>`)
-    : !L.length && nextBit() ? `<div class="now">${choiceBody(nextBit()).replace('Co mám dělat teď', 'Můžeš začít tady')}</div>`
-    : `<div class="now"><div class="t"><b>${L.length ? 'Dnešek je hotový 🎉' : 'Dnes žádné učení v plánu'}</b><span>${L.length ? 'Všechno splněno. Odpočiň si.' : planWaitTxt()}</span></div><a class="btn p" href="#hry">🎮 Zahrát si</a></div>`;
+  const jeden = (x, l) => `<div class="now one"><span class="tag">${l}</span><b class="big1">${esc(x.it.t)}</b><p>${esc(x.s.short || x.s.name)} · ${x.it.min || 10} min${x.it.p ? ' · ' + esc(x.it.p) : ''}</p><div class="row"><a class="btn p" href="${learn(x)}">Jdu na to</a></div></div>`;
+  const dalsi = sorted().filter(x => x.exam && !passed(x) && x.built && between(t, x.exam) >= 0).map(prvni).find(Boolean) || nextBit();
+  const now = left.length ? jeden(left[0], 'Teď jen tohle')
+    : `<div class="now one"><span class="tag">${L.length ? 'Na dnešek hotovo' : 'Dnes volno'}</span><b class="big1">${L.length ? 'Dnešní plán máš splněný.' : 'Dnes nemáš nic v plánu.'}</b><p>${dalsi ? 'Můžeš si přidat další část, nebo odpočívat. Obojí je v pořádku.' : planWaitTxt()}</p>${dalsi ? `<div class="row"><a class="btn" href="${learn(dalsi)}">Přidat další část: ${esc(dalsi.it.t)}</a></div>` : ''}</div>`;
   const dueN = dueList().length;
   const days14 = [...Array(14)].map((_, i) => addD(t, i - 13));
   const EX = sorted().filter(x => x.exam && !passed(x) && between(t, x.exam) >= 0);
   app.innerHTML = `<div class="band dnes"><h1>${hi} Co dneska?</h1>
   <p>${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })}. Jeden krok po druhém.</p>
-  <div class="dn2">${now}<div class="cds">${EX.map(x => { const q = stats(x), n = between(t, x.exam); return `<a class="cd" href="#p/${x.id}"><span><b>${esc(x.short || x.name)}</b><small>${esc(x.kind || 'zkouška')} ${fmtD(x.exam)}${q ? ` · hotovo ${q.pc} %` : ''}</small>${q ? `<span class="bar"><i style="width:${q.pc}%"></i></span>` : ''}</span><strong>${n ? n + ' ' + dny(n) : 'dnes'}</strong></a>`; }).join('')}</div></div></div>
+  <div class="dn2">${now}<div class="cds">${EX.map(radek).join('')}</div></div></div>
   ${celkem()}
   ${P.next ? `<div class="card nextc" data-read><span class="tag">Příště začni tady</span><p class="big2">${esc(P.next.t)}</p><p class="mute" style="margin:0 0 10px">Zapsáno ${new Date(P.next.at).toLocaleDateString('cs-CZ')}${P.next.s && subj(P.next.s) ? ' · ' + esc(subj(P.next.s).short || subj(P.next.s).name) : ''}</p>
     <div class="row">${P.next.s && P.next.id ? `<a class="btn p s" href="#u/${P.next.s}/${encodeURIComponent(P.next.id)}">Pokračovat →</a>` : ''}<button class="btn s" id="nxDel">Hotovo, smazat</button>${say()}</div></div>` : ''}
@@ -836,11 +856,6 @@ function planWaitTxt() {
   const w = subjects().filter(s => s.ai && !planned(s) && s.exam && !passed(s) && between(T(), s.exam) >= 0);
   return w.length ? 'Plán učení začne, až nahraješ materiály k předmětům (' + w.map(s => s.short || s.name).join(', ') + '). Zatím si můžeš hrát a procvičovat.' : 'Odpočiň si, nebo si zahraj.';
 }
-function choiceBody(x) {
-  return `<div class="t"><span>Co mám dělat teď</span><b>${esc(x.it.t)}</b><span>${esc(x.s.short)} · ${x.it.min || 0} min${x.it.p ? ' · ' + esc(x.it.p) : ''}</span></div>
-    <a class="btn p" href="${learn(x)}">Začít</a><a class="btn" href="#fokus/${x.s.id}/${encodeURIComponent(x.it.id)}">🎯 Ve fokusu</a>`;
-}
-const choice = x => `<a class="ch" href="${learn(x)}"><b>${esc(x.it.t)}</b><span>${esc(x.s.short)} · ${x.it.min || 0} min</span></a>`;
 
 /* ---------- 1. ročník a semestry ---------- */
 function viewSemester() {
@@ -921,21 +936,14 @@ function prvni(s) {
 }
 /* tlačítka v hlavičce předmětu: všechno, co předmět umí, na jedno kliknutí */
 function funkce(s) {
-  const A = new Set(Hry.acts(s).map(x => x[0])), h = k => `#h/${s.id}/${k}`, L = [], n = prvni(s), up = planned(s) && !passed(s) && s.exam && between(T(), s.exam) >= 0;
-  if (n) L.push(['Učit se teď', learn(n), 'p']);
-  if (up) L.push(['Plán po dnech', '#plan/' + s.id]);
-  if (A.size) L.push(['Hry a opakování', '#h/' + s.id]);
-  if (A.has('zk')) L.push([s.kind === 'zápočet' ? 'Cvičné zápočty' : 'Cvičné zkoušky', h('zk')]);
-  if (window.Skr && Skr.has(s)) L.push(['Skripta', '#skripta/' + s.id], ['Tahák', `#skripta/${s.id}/tahak`]);
-  [['ustni', 'Ústní zkoušení'], ['pribehy', 'Příběhy'], ['cisla', 'Čísla a ústavy'], ['osa', 'Velká časová osa'], ['mapy', 'Mapy'], ['lide', 'Prezidenti'], ['poslech', 'Audio'], ['citace', 'Citace'], ['pripady', 'Příklady ze života']].forEach(([k, t]) => A.has(k) && !(k === 'ustni' && s.id !== 'osp') && L.push([t, h(k)]));
-  if (A.has('popis')) L.push(['Popisování schémat', '#popis/' + s.id]);
-  if (A.has('karticky')) L.push(['Pojmy', '#slovnik/' + s.id]);
-  if (s.id === 'rp') L.push(['Latina', '#slovnik/rp/la']);
-  if ((window.SOUB.mat[s.id] || []).length) L.push(['Materiály a videa', `#kniha/${s.id}.m.1`]);
-  const du = dueList(s.id).length, sl = Pom.list(s.id).length;
-  if (du) L.push([`Opakovat (${du})`, '#opak/' + s.id]);
-  if (sl) L.push([`Slabá místa (${sl})`, '#slabiny/' + s.id]);
-  return `<div class="row fce">${L.map(([t, u, p]) => `<a class="btn ${p || ''}" href="${u}">${esc(t)}</a>`).join('')}</div>`;
+  const A = new Set(Hry.acts(s).map(x => x[0])), h = k => `#h/${s.id}/${k}`, n = prvni(s), up = planned(s) && !passed(s) && s.exam && between(T(), s.exam) >= 0;
+  const sk = window.Skr && Skr.has(s), zap = s.kind === 'zápočet', du = dueList(s.id).length, sl = Pom.list(s.id).length, a = (k, t) => A.has(k) && [t, h(k)];
+  const G = [
+    ['Učení', [n && ['Učit se teď', learn(n), 'p'], up && ['Plán po dnech', '#plan/' + s.id], (window.SOUB.mat[s.id] || []).length && ['Materiály a videa', `#kniha/${s.id}.m.1`], sk && ['Skripta', '#skripta/' + s.id], sk && ['Tahák', `#skripta/${s.id}/tahak`], a('poslech', 'Audio'), a('osa', 'Velká časová osa'), a('mapy', 'Mapy'), a('lide', 'Prezidenti'), a('cisla', 'Čísla a ústavy'), a('citace', 'Citace'), a('pribehy', 'Příběhy'), A.has('karticky') && ['Pojmy', '#slovnik/' + s.id], s.id === 'rp' && ['Latina', '#slovnik/rp/la']]],
+    ['Procvičování', [A.has('karticky') && ['Kartičky', '#k/' + s.id], A.has('popis') && ['Popisování schémat', '#popis/' + s.id], a('pripady', 'Příklady ze života'), du && [`Opakovat (${du})`, '#opak/' + s.id], sl && [`Slabá místa (${sl})`, '#slabiny/' + s.id]]],
+    ['Zkoušení', [a('test', 'Rychlý test ABCD'), a('kviz', 'Kvíz'), a('ustni', 'Ústní zkoušení'), a('zk', zap ? 'Cvičné zápočty' : 'Cvičné zkoušky'), A.size && ['Hry a opakování', '#h/' + s.id]]]
+  ];
+  return `<div class="fce">${G.map(([t, L]) => [t, L.filter(Boolean)]).filter(x => x[1].length).map(([t, L]) => `<div class="fg"><span>${t}</span><div class="row">${L.map(([t, u, p]) => `<a class="btn ${p || ''}" href="${u}">${esc(t)}</a>`).join('')}</div></div>`).join('')}</div>`;
 }
 const pruh = (pc, L) => `<div class="bar"><i style="width:${pc}%"></i></div><div class="meta">${L.filter(Boolean).map(x => `<span>${x}</span>`).join('')}</div>`;
 /* stránka kapitoly se záložkami: #kap/<předmět>/<kapitola>[/<záložka>] */
@@ -943,7 +951,7 @@ function viewCap(s, id, tab) {
   const L = capL(s), c = L.find(x => x.id === id), i = L.indexOf(c), p = capP(s, c), M = items(s), base = `#kap/${s.id}/${c.id}`;
   const src = (s.chapters || []).filter(x => x.id === c.id || x.items.length && x.items.every(y => c.items.some(z => z.id === y.id))), cards = src.flatMap(x => (x.cards || []).map((y, k) => ({ k: x.id + '.' + k, f: y[0], b: y[1], g: x.t })));
   const ex = c.items.map(x => M[x.id]).filter(x => x && x.ex && x.ex.length), kr = !!(M['v-' + c.id] || M['p-' + c.id] || M['q-' + c.id]), pics = (c.pics || []).map(x => [...(s.people || []), ...(s.maps || [])].find(y => y.id === x)).filter(Boolean);
-  const TB = [kr && ['postup', 'Postup'], (ex.length || !kr) && ['vyklad', 'Výklad'], c.items.some(x => (M[x.id]?.q || []).length) && ['kviz', 'Kvíz'], cards.length && ['karty', 'Kartičky'], c.match && c.match.length >= 3 && ['spoj', 'Spojovačka'], c.time && ['osa', 'Časová osa'], pics.length && ['obr', 'Obrázky'], ex.length && src.some(x => x.id === c.id) && ['video', 'Jako video']].filter(Boolean);
+  const TB = [kr && ['postup', 'Postup'], (ex.length || !kr) && ['vyklad', 'Výklad'], c.items.some(x => (M[x.id]?.q || []).length) && ['kviz', 'Kvíz'], cards.length && ['karty', 'Kartičky'], src.flatMap(x => [...(x.cards || []), ...(x.match || [])]).length >= 6 && src.some(x => x.id === c.id) && ['test', 'Test ABCD'], c.match && c.match.length >= 3 && ['spoj', 'Spojovačka'], c.time && ['osa', 'Časová osa'], pics.length && ['obr', 'Obrázky'], ex.length && src.some(x => x.id === c.id) && ['video', 'Jako video']].filter(Boolean);
   const cur = TB.find(x => x[0] === tab) ? tab : TB[0][0];
   app.innerHTML = `<div class="band sub1" style="--c:${col(s)}">${crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ['Kapitola ' + c.n]])}
     <h1>${esc(c.t)}</h1>${pruh(p.m ? Math.round(p.d / p.m * 100) : 0, [`Hotovo ${p.d} z ${p.m} částí`, c.p && !/^\d/.test(c.p) ? esc(c.p) : ''])}</div>
@@ -953,10 +961,11 @@ function viewCap(s, id, tab) {
   const B = $('pane'), hra = f => { HA.app = B; f(); };
   if (cur === 'postup') B.innerHTML = `<div class="card">${kroky(s, c)}</div>`;
   else if (cur === 'kviz') hra(() => Hry.route(s.id, 'kviz', c.id));
+  else if (cur === 'test') hra(() => Hry.route(s.id, 'test', c.id));
   else if (cur === 'spoj') hra(() => Hry.route(s.id, 'spoj', c.id));
   else if (cur === 'video') hra(() => Hry.route(s.id, 'video', c.id));
   else if (cur === 'karty') viewCards(s, { el: B, D: cards });
-  else if (cur === 'osa') { const O = { ...s, bigTime: c.time }; B.innerHTML = `<div class="row" style="margin-bottom:16px">${c.time.length > 3 ? '<button class="btn p" id="osR">Hra: seřaď události</button>' : ''}</div><ol class="tl">${c.time.map(([y, x]) => `<li><b>${esc(y)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`; if ($('osR')) $('osR').onclick = () => hra(() => Hry.osa(O, 'rad')); }
+  else if (cur === 'osa') { const O = { ...s, bigTime: c.time }; B.innerHTML = `<div class="row" style="margin-bottom:16px">${c.time.length > 3 ? '<button class="btn p" id="osR">Hra: seřaď události</button>' : ''}</div>${Hry.osaHtml(s, c.time)}`; if ($('osR')) $('osR').onclick = () => hra(() => Hry.osa(O, 'rad')); }
   else if (cur === 'obr') B.innerHTML = `<div class="grid">${pics.map(x => (s.people || []).includes(x) ? `<div class="card person">${Hry.por(x)}<div><h2 style="margin:0">${esc(x.t)}</h2><p class="mute" style="margin:2px 0 6px">${esc(x.s)}</p><p style="margin:0">${esc(x.d)}</p></div></div>` : `<figure class="card slide" style="margin:0"><a href="${x.img}" target="_blank" rel="noopener"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy"></a><figcaption><b>${esc(x.t)}</b><br><span class="mute">${esc(x.s)}</span> ${esc(x.d || '')}</figcaption></figure>`).join('')}</div>`;
   else B.innerHTML = `${s.id === 'mudn' && (window.MUDN_PRIBEHY || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/mudn/pribehy/${c.id}"><h2 style="margin-top:0">Příběh: ${esc(MUDN_PRIBEHY[c.id].t)}</h2><p class="mute" style="margin:0">Celá kapitola jako příběh, i k poslechu. Začni tady, pak dej kvíz.</p></a>` : ''}${s.id === 'rp' && (window.RP_AUDIO || {})[c.id] ? `<a class="card tile" style="margin-bottom:16px" href="#h/rp/poslech/${c.id}"><h2 style="margin-top:0">Poslechnout kapitolu</h2><p class="mute" style="margin:0">Namluvený výklad, třeba k vaření.</p></a>` : ''}
     ${(ex.length ? c.items.map(x => M[x.id]).filter(Boolean) : c.items.map(x => M[x.id]).filter(Boolean)).map(x => { const d = isDone(s, x.id); return `<section class="vykl" data-read><h2>${d ? '✓ ' : ''}${esc(x.t)}</h2><p class="mute">${x.p ? esc(x.p) + ' · ' : ''}${x.min || 10} min</p>${x.ex && x.ex.length ? `<ul class="ex">${x.ex.map(y => `<li>${y}</li>`).join('')}</ul>` : ''}<div class="row"><a class="btn p" href="${learn({ s, it: x })}">${d ? 'Projít znovu' : 'Učit se tuhle část'}</a>${x.ex && x.ex.length ? say('Přečíst nahlas') : ''}${d ? '' : `<button type="button" class="btn" data-done="${s.id}|${esc(x.id)}">Už to umím, odškrtnout</button>`}</div></section>`; }).join('') || (cards.length ? '<p class="mute">Tahle kapitola má slovíčka v Kartičkách a Spojovačce.</p>' : '<p class="mute">Tady zatím nic není.</p>')}`;
@@ -1008,7 +1017,7 @@ function viewSubj(s) {
   ${rk === 1 || !s.built ? '' : `<details class="viac"><summary>Termín a výsledek</summary>${vysl}</details>`}`;
   if ($('poV')) $('poV').querySelectorAll('[data-vz]').forEach(b => b.onclick = () => copyVz(postL(s).find(y => y.id === b.dataset.vz).vid));
   app.querySelectorAll('[data-vk]').forEach(b => b.onclick = () => { P.vk = b.dataset.vk; save(); rerender(); });
-  if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb); save(); rerender(); };
+  if ($('pass')) $('pass').onclick = () => { P.passed[s.id] = T(); save(); const nb = checkBadges(); celebrate('🏆', s.name + ': splněno!', 'Gratuluju! Tohle je velká věc.', s, unlock(), nb, 4); save(); rerender(); };
   if ($('again')) $('again').onclick = () => askRound(s);
   if ($('rdU')) $('rdU').onclick = () => { if (confirm('Vrátit předmět do stavu před novou přípravou? Úkoly odškrtnuté od té doby se ztratí.')) { undoRound(s); rerender(); toast('Vráceno.'); } };
   if ($('undo')) $('undo').onclick = () => { delete P.passed[s.id]; save(); rerender(); };
@@ -1270,7 +1279,7 @@ function dict() {
 function viewDict() {
   const D = dict(), ids = [...new Set(D.map(x => x.s))].map(subj).filter(Boolean);
   const seg = (k, L) => `<div class="row dseg" role="group">${L.map(([v, t]) => `<button class="btn s ${DI[k] === v ? 'p' : ''}" data-di="${k}|${v}" aria-pressed="${DI[k] === v}">${esc(t)}</button>`).join('')}</div>`;
-  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Slovníček']])}<h1>Slovníček</h1><p class="sub">Pojmy ze všech předmětů na jednom místě.</p>
+  app.innerHTML = `${crumbs(DI.z ? [['1. ročník', '#rocnik'], [subj(DI.z).short || subj(DI.z).name, '#p/' + DI.z], ['Slovníček']] : [['Dnes', '#domu'], ['Slovníček']])}<h1>Slovníček</h1><p class="sub">Pojmy ze všech předmětů na jednom místě.</p>
    <input class="f" id="dQ" type="search" value="${esc(DI.q)}" placeholder="Hledat pojem nebo význam" aria-label="Hledat" style="width:100%;margin-bottom:12px">
    ${seg('s', [['', 'Všechny předměty'], ...ids.map(s => [s.id, s.short || s.name])])}${seg('l', [['', 'Všechny jazyky'], ...Object.entries(LANG)])}
    <p class="mute" id="dN" role="status"></p><dl class="dict card" id="dL"></dl><div class="row"><button class="btn" id="dM" hidden>Ukázat další</button></div>`;
@@ -1291,9 +1300,7 @@ function viewDict() {
 function viewGames() {
   const S = subjects().filter(s => s.built), J = SET().jokes, Q = P.quotes;
   QI = Math.min(QI, Q.length - 1);
-  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Hry']])}<h1>Hry</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
-  <a class="card tile" href="#popis" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Popisování obrázků</h2><p class="mute" style="margin:0">Vracej popisky do schémat, nebo si nahraj vlastní obrázek.</p></a>
-  <a class="card tile" href="#slovnik" style="display:block;margin-bottom:16px"><h2 style="margin-top:0">Slovníček</h2><p class="mute" style="margin:0">Pojmy ze všech předmětů, česky, latinsky i anglicky.</p></a>
+  app.innerHTML = `${crumbs([['Dnes', '#domu'], ['Hry a opakování']])}<h1>Hry a opakování</h1><p class="sub">Opakování, které baví. Stačí pár minut, třeba v pauze.</p>
   <div class="grid">${S.map(s => { const A = window.Hry ? Hry.acts(s) : [];
     return `<a class="card tab tile" style="--c:${col(s)}" href="#h/${s.id}"><h2>${esc(s.name)}</h2><p class="mute" style="margin:0">${A.map(a => a[1].replace(/^[^\wÁ-ž]+ ?/, '')).join(' · ')}</p></a>`; }).join('')}</div>
   ${J ? `<details class="viac"><summary>Hláška na povzbuzení</summary><div id="qSlot">${quoteCard(Q[QI])}</div><div class="row" style="margin:10px 0 24px"><button class="btn" id="qP">← Předchozí</button><button class="btn p" id="qN">Další hláška →</button><span class="mute">Sbírka: ${Q.length} z ${CHARS.length} · další se odemykají za úkoly a hry</span></div></details>` : ''}`;
@@ -1371,7 +1378,6 @@ function viewSettings() {
     ${tgl('sound', 'Zvuky', 'Jemný tón na konci bloku a 2 minuty před koncem', S.sound)}
     ${tgl('vib', 'Vibrace', 'Na mobilu při konci bloku', S.vib)}
     ${tgl('jokes', 'Hlášky postav a vtipy', 'Když vypneš, texty budou jen věcné a jednoznačné', S.jokes)}
-    ${tgl('two', 'Vyber si ze dvou', 'Místo jednoho úkolu nabídnu dva na výběr', S.two)}
     ${tgl('bud', 'Apollo po ruce', 'Plovoucí parťák, který vysvětluje, zkouší a poradí, čím začít', S.bud !== false)}
     ${tgl('buddy', 'Parťák ve fokusu', 'Tichá postavička, jako by se někdo učil s tebou', S.buddy)}</div>
     <label class="fld"><span>Zvuk na soustředění ve fokusu</span><select class="f" data-set="noise">${Object.entries(NOISES).map(([k, v]) => `<option value="${k}" ${S.noise === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>

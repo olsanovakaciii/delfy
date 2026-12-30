@@ -81,7 +81,7 @@ window.Skr = (() => {
     const X = D[s.id].T;
     A.app.innerHTML = `<div class="les skw">${crumbs(s, [['Skripta', '#skripta/' + s.id], ['Tahák']])}<h1>Tahák</h1>
      <p class="sub">Odpovědi jsou zakryté. Řekni si je a klepnutím se přesvědč.</p>
-     <div class="row" style="margin-bottom:8px"><button class="btn" id="thA">Odkrýt všechno</button><a class="btn" href="#p/${s.id}">Zpět na předmět</a></div>
+     <div class="row" style="margin-bottom:8px"><button class="btn" id="thA">Odkrýt všechno</button></div>
      ${X.map((t, ti) => { const kap = /kap/i.test(A.plain(t.H[t.H.length - 1])), m = t.H.length - (kap ? 1 : 0);
       return `<details class="card tah" ${ti ? '' : 'open'} style="margin-top:12px"><summary><b>${A.esc(t.t)}</b> <span class="mute">${t.R.length}</span></summary>
        <ul class="thl">${t.R.map(r => `<li><div class="thq">${r[0]}</div><button type="button" class="tha" aria-expanded="false"><span class="thx">Ukázat</span><span class="thv" hidden>${r.slice(1, m).map((v, i) => `<span>${m > 2 ? `<small>${A.esc(A.plain(t.H[i + 1]))}</small> ` : ''}${v}</span>`).join('')}</span></button>${kap && r[m] ? `<span class="thk">${r[m].split(/,\s*/).map(k => +k ? `<a href="#skripta/${s.id}/${+k}">okruh ${+k}</a>` : '').join(' ')}</span>` : ''}</li>`).join('')}</ul>${t.n ? `<div class="skb pamatuj">${paras([t.n])}</div>` : ''}</details>`; }).join('')}</div>`;

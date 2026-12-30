@@ -5,7 +5,7 @@ window.Hry = (() => {
   const shuf = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
   const pick = (a, n) => shuf(a).slice(0, n);
   const nl = s => A.esc(s).replace(/\n/g, '<br>');
-  const BK = { 'Spojovačky': 'spoj', 'Časová osa': 'osa', 'Prezidenti a lidé': 'lide', 'Příběhy': 'pribehy', 'Čísla předpisů': 'cisla', 'Poslech': 'poslech', 'Cvičné zápočty': 'zk', 'Cvičné zkoušky': 'zk', 'Kapitoly jako video': 'video' };
+  const BK = { 'Spojovačky': 'spoj', 'Časová osa': 'osa', 'Prezidenti a lidé': 'lide', 'Příběhy': 'pribehy', 'Čísla předpisů': 'cisla', 'Čísla a ústavy': 'cisla', 'Poslech': 'poslech', 'Cvičné zápočty': 'zk', 'Cvičné zkoušky': 'zk', 'Kapitoly jako video': 'video' };
   const back = (s, t) => `<p class="zpet"><a href="${BK[t] ? `#h/${s.id}/${BK[t]}` : '#p/' + s.id}">← ${A.esc(t || s.name)}</a></p>`;
   const head = (s, h, sub) => `<div class="band sub1 hb" style="--c:${A.col(s)}">${back(s)}<h1>${h}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
   const score = (ok, n) => `<span class="tag">${ok} / ${n}</span>`;
@@ -30,13 +30,15 @@ window.Hry = (() => {
       L.push(['lide', 'Prezidenti a lidé', 'kdo je kdo, s fotkami']);
       if (window.CZ_MAPY) L.push(['mapy', 'Mapy v čase', 'jak se měnilo území, od Velké Moravy po dnešek']);
       if (window.MUDN_PRIBEHY) L.push(['pribehy', 'Kapitoly jako příběhy', 'čti nebo poslouchej – jen fakta z materiálu']);
-      if (window.MUDN_CIS) L.push(['cisla', 'Čísla předpisů', 'poznej zákon podle čísla, poznej ústavu']);
+      if (window.MUDN_CIS) L.push(['cisla', 'Čísla a ústavy', 'přehled čísel a zkoušení']);
     }
     if (R) {
       if (window.RP_CIT) L.push(['citace', 'Citace pramenů', 'jak se čte D 1.1.1.pr. – a procvičení']);
       if (window.RP_AUDIO) L.push(['poslech', 'Poslech', 'kapitoly předčítané nahlas']);
     }
-    return L;
+    if (rpool(s).length >= 8) L.push(['test', 'Rychlý test ABCD', '10 otázek, hned vidíš správnou odpověď']);
+    const R0 = ['poslech', 'osa', 'mapy', 'lide', 'cisla', 'citace', 'pribehy', 'video', 'karticky', 'popis', 'pripady', 'spoj', 'test', 'kviz', 'ustni', 'zk', 'rych', 'pex']; // nejdřív učení, pak zkoušení, hry nakonec
+    return L.sort((a, b) => R0.indexOf(a[0]) - R0.indexOf(b[0]));
   }
   function hub(s) {
     A.app.innerHTML = `${head(s, 'Hry a opakování', 'Vyber si, na co máš zrovna hlavu. Stačí 5 minut.')}
@@ -62,6 +64,22 @@ window.Hry = (() => {
       box.querySelector('#nx').onclick = () => { box.dataset.done = ''; o.next(good); };
       box.querySelector('#nx').focus();
     });
+  }
+
+  /* ---------- rychlý test ABCD z pojmů a dvojic; špatné možnosti jsou ze stejné kapitoly ---------- */
+  const cist = h => String(h).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  function test(s, ch) {
+    const CH = (s.chapters || []).filter(c => !ch || c.id === ch), Q = [];
+    CH.forEach(c => [c.cards || [], c.match || []].forEach(G => { const X = G.map(x => [cist(x[0]), cist(x[1])]).filter(x => x[1].length < 170); if (X.length >= 4) X.forEach(x => Q.push({ q: x[0], a: x[1], w: X.filter(y => y[0] !== x[0] && y[1] !== x[1]).map(y => y[1]), c: c.n + '. ' + c.t })); }));
+    if (Q.length < 8) { const X = (s.chapters || []).flatMap(c => (c.cards || []).map(x => ({ q: cist(x[0]), a: cist(x[1]), c: c.n + '. ' + c.t }))).filter(x => x.a.length < 170), K = ch ? X.filter(x => CH.some(c => x.c === c.n + '. ' + c.t)) : X; K.forEach(x => { if (!Q.some(y => y.q === x.q)) Q.push({ ...x, w: X.filter(y => y.q !== x.q && y.a !== x.a).map(y => y.a) }); }); }
+    const L = pick(Q, 10); let n = 0, ok = 0; const miss = [];
+    A.app.innerHTML = head(s, 'Rychlý test ABCD', L.length + ' otázek. Vyber správný význam, odpověď uvidíš hned.'); const box = document.createElement('div'); A.app.append(box);
+    const ask = () => {
+      const x = L[n];
+      if (!x) { box.innerHTML = `<div class="now"><div class="t"><b>${ok} z ${L.length} správně</b><span>${ok === L.length ? 'Bez chyby!' : ok >= L.length * .7 ? 'Dobré, většinu umíš.' : 'Teď víš, na co se podívat.'}</span></div><button class="btn p" id="again">Další test</button></div>${A.end('kviz', { ok, n: L.length })}${miss.length ? `<div class="card"><h2>Na tohle se podívej</h2>${miss.map(m => `<div class="q"><b>${A.esc(m.q)}</b><div class="a">${A.esc(m.a)}</div><span class="mute">kap. ${A.esc(m.c)}</span></div>`).join('')}</div>` : ''}`; box.querySelector('#again').onclick = () => test(s, ch); return; }
+      mcq(box, { top: `Otázka ${n + 1} z ${L.length}`, sc: score(ok, n), q: A.esc(x.q), right: x.a, wrong: x.w, why: 'kap. ' + x.c, next: g => { n++; if (g) ok++; else miss.push(x); ask(); } });
+    };
+    ask();
   }
 
   /* ---------- kvíz z otázek u úkolů ---------- */
@@ -120,11 +138,19 @@ window.Hry = (() => {
   }
 
   /* ---------- časová osa ---------- */
+  /* období dějin a jejich barvy (jen MÚDN) */
+  const ERA = [[1918, 'Rakousko a Rakousko-Uhersko', '#b07a1e'], [1938, 'První republika', '#1f5fa8'], [1945, 'Druhá republika, protektorát a exil', '#5b5f6b'], [1948, 'Třetí republika', '#2f7d5b'], [1989, 'Komunistické Československo', '#b3263a'], [1993, 'Po listopadu 1989 a federace', '#7a3e9d'], [9999, 'Česká republika', '#1d7f86']];
+  const rok = y => +(/\b(1[5-9]\d\d|20\d\d)\b/.exec(y) || [])[1] || 0, era = y => ERA.find(e => rok(y) < e[0]) || ERA[6];
+  function osaHtml(s, B) {
+    if (s.id !== 'mudn') return `<ol class="tl">${B.map(([y, t]) => `<li><b>${A.esc(y)}</b><span>${A.esc(t)}</span></li>`).join('')}</ol>`;
+    const G = []; B.forEach(x => { const e = era(x[0]); if (!G.length || G.at(-1).e !== e) G.push({ e, L: [] }); G.at(-1).L.push(x); });
+    return G.map(({ e, L }) => `<section class="era" style="--c:${e[2]}"><h2>${e[1]}</h2><ol class="tl">${L.map(([y, t]) => `<li><b>${A.esc(y)}</b><span>${A.esc(t)}</span></li>`).join('')}</ol></section>`).join('');
+  }
   function osa(s, mode) {
     const B = s.bigTime;
     if (mode !== 'rad') {
       A.app.innerHTML = head(s, 'Časová osa', 'Hlavní letopočty z materiálu. Až je projdeš, zkus je seřadit.') +
-        `<div class="row" style="margin-bottom:16px"><a class="btn p" href="#h/${s.id}/osa/rad">Seřaď je</a></div><ol class="tl">${B.map(([y, t]) => `<li><b>${A.esc(y)}</b><span>${A.esc(t)}</span></li>`).join('')}</ol>`;
+        `<div class="row" style="margin-bottom:16px"><a class="btn p" href="#h/${s.id}/osa/rad">Seřaď je</a></div>${osaHtml(s, B)}`;
       return;
     }
     const R = pick(B.map((x, i) => ({ ...x, i })), 5), sorted = [...R].sort((a, b) => a.i - b.i); let k = 0, err = 0;
@@ -170,20 +196,21 @@ window.Hry = (() => {
     for (const [k, c, lab] of m.L) if (lab && G.lab[k]) { const [x, y] = G.lab[k]; o += `<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs * (lab.length > 14 ? .85 : 1)}" font-weight="700" fill="${DARK[c] ? '#2b2b2b' : '#fff'}" font-family="Outfit,sans-serif">${A.esc(lab)}</text>`; }
     return o + '</svg>';
   }
-  let MI = null;
+  let MI = null, MV = 0; // MV = 1: i starší dějiny před 19. stoletím
   function mapy(s) {
-    const L = window.CZ_MAPY, N = L.length; if (MI == null) MI = L.findIndex(x => !x.pre);
+    const L = window.CZ_MAPY, N = L.length, M0 = MV ? 0 : L.findIndex(x => !x.pre); if (MI == null || MI < M0) MI = M0;
     const m = L[MI], slides = (m.maps || []).map(id => s.maps.find(x => x.id === id)).filter(Boolean);
     A.app.innerHTML = head(s, 'Mapy v čase', 'Posuvníkem projedeš, jak se měnilo území. Nákresy jsou přibližné, přesné mapy jsou ze slidů.') +
-      `<div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><button class="btn s" id="mP" aria-label="Předchozí">◀</button><input type="range" id="mR" min="0" max="${N - 1}" value="${MI}" aria-label="Období" style="flex:1;accent-color:var(--mudn)"><button class="btn s" id="mN" aria-label="Další">▶</button></div>
-      <div class="card"><div class="row"><span class="tag c" style="--c:var(--mudn)">${A.esc(m.y)}</span><h2 style="margin:0">${A.esc(m.n)}</h2><span class="mute" style="margin-left:auto">${MI + 1} / ${N}${m.pre ? ' · zběžně' : ''}</span></div>
+      `<div class="row" style="margin-bottom:14px" role="group" aria-label="Rozsah"><button type="button" class="btn s ${MV ? '' : 'p'}" data-mv="0" aria-pressed="${!MV}">Jen od 19. století</button><button type="button" class="btn s ${MV ? 'p' : ''}" data-mv="1" aria-pressed="${!!MV}">Celé dějiny</button></div><div class="row" style="flex-wrap:nowrap;margin-bottom:12px"><button class="btn s" id="mP" aria-label="Předchozí">◀</button><input type="range" id="mR" min="${M0}" max="${N - 1}" value="${MI}" aria-label="Období" style="flex:1;accent-color:var(--mudn)"><button class="btn s" id="mN" aria-label="Další">▶</button></div>
+      <div class="card"><div class="row"><span class="tag c" style="--c:var(--mudn)">${A.esc(m.y)}</span><h2 style="margin:0">${A.esc(m.n)}</h2><span class="mute" style="margin-left:auto">${MI - M0 + 1} / ${N - M0}${m.pre ? ' · zběžně' : ''}</span></div>
       <p><b>Co změnu způsobilo:</b> ${A.esc(m.why)}</p>${czSvg(m)}
       <div class="row" style="margin:10px 0;gap:14px">${m.leg.map(([c, t]) => `<span class="row" style="gap:6px"><i style="width:16px;height:16px;border-radius:4px;background:${MAPC[c]}"></i>${A.esc(t)}</span>`).join('')}</div>
       <ul class="ex">${m.d.map(t => `<li>${A.esc(t)}</li>`).join('')}</ul>
       ${slides.map(x => `<figure class="slide"><img src="${x.img}" alt="${A.esc(x.t)}" loading="lazy"><figcaption><b>${A.esc(x.t)}</b> · ${A.esc(x.s)} ${A.esc(x.d)}</figcaption></figure>`).join('')}</div>
-      <p class="mute" style="margin-top:18px">Všechna období:</p><div class="row">${L.map((x, i) => `<button class="btn s ${i === MI ? 'p' : ''}" data-mi="${i}">${A.esc(x.y)}</button>`).join('')}</div>
+      <p class="mute" style="margin-top:18px">Všechna období:</p><div class="row">${L.map((x, i) => i < M0 ? '' : `<button class="btn s ${i === MI ? 'p' : ''}" data-mi="${i}">${A.esc(x.y)}</button>`).join('')}</div>
       <h2 style="margin-top:28px">Mapy ze slidů</h2><div class="grid">${s.maps.map(x => `<figure class="card slide" style="margin:0"><a href="${x.img}" target="_blank" rel="noopener"><img src="${x.img}" alt="${A.esc(x.t)}" loading="lazy"></a><figcaption><b>${A.esc(x.t)}</b><br><span class="mute">${A.esc(x.s)}</span> ${A.esc(x.d)}</figcaption></figure>`).join('')}</div>`;
-    const go = i => { MI = Math.max(0, Math.min(N - 1, i)); mapy(s); };
+    const go = i => { MI = Math.max(M0, Math.min(N - 1, i)); mapy(s); };
+    A.app.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { MV = +b.dataset.mv; mapy(s); });
     $('mR').oninput = e => go(+e.target.value); $('mP').onclick = () => go(MI - 1); $('mN').onclick = () => go(MI + 1);
     A.app.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => go(+b.dataset.mi));
   }
@@ -228,12 +255,17 @@ window.Hry = (() => {
   function cisla(s, g) {
     const C = window.MUDN_CIS, SK = window.MUDN_CIS_SK;
     if (!SK[g]) {
-      A.app.innerHTML = head(s, 'Čísla předpisů', 'U zkoušky přijde „poznej předpis“. Vyber si období.') +
-        `<div class="grid">${Object.entries(SK).map(([k, t]) => `<a class="card tab act" style="--c:${A.col(s)}" href="#h/${s.id}/cisla/${k}"><h2>${A.esc(t)}</h2><p class="mute" style="margin:0">${k === 'u' ? window.MUDN_UST.length + ' ústav' : C.filter(x => x[2] === k).length + ' položek'}</p></a>`).join('')}</div>`;
+      const EC = { x: ERA[0][2], r: ERA[0][2], p: ERA[1][2], v: ERA[2][2], k: ERA[4][2], d: ERA[5][2], u: '#1f4e79' }, KS = Object.keys(SK).filter(k => k !== 'u'), U = {}; window.MUDN_UST.forEach(([n, d]) => (U[n] = U[n] || []).push(d));
+      const zk = k => `<a class="btn s" href="#h/${s.id}/cisla/${k}">Vyzkoušet se</a>`;
+      A.app.innerHTML = head(s, 'Čísla a ústavy', 'Přehled všech čísel na jednom místě. U každého období se můžeš hned vyzkoušet.') +
+        `<div class="row" style="margin-bottom:18px">${KS.map(k => `<button type="button" class="btn s" data-cs="${k}">${A.esc(SK[k])}</button>`).join('')}<button type="button" class="btn s" data-cs="u">Ústavy</button></div>
+        ${KS.map(k => `<section class="era cis" id="cs-${k}" style="--c:${EC[k]}"><div class="rzh"><h2>${A.esc(SK[k])}</h2>${zk(k)}</div><dl>${C.filter(x => x[2] === k).map(x => `<div><dt>${A.esc(x[0])}</dt><dd>${A.esc(x[1])}</dd></div>`).join('')}</dl></section>`).join('')}
+        <section class="era cis" id="cs-u" style="--c:${EC.u}"><div class="rzh"><h2>Ústavy</h2>${zk('u')}</div><dl>${Object.entries(U).map(([n, D]) => `<div class="ust"><dt>${A.esc(n)}</dt><dd>${D.map(A.esc).join('<br>')}</dd></div>`).join('')}</dl></section>`;
+      A.app.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { const e = $('cs-' + b.dataset.cs); scrollTo({ top: e.getBoundingClientRect().top + scrollY - 80 }); });
       return;
     }
     let n = 0, ok = 0; const box = document.createElement('div');
-    A.app.innerHTML = `${back(s, 'Čísla předpisů')}<h1>${A.esc(SK[g])}</h1>`; A.app.append(box);
+    A.app.innerHTML = `${back(s, 'Čísla a ústavy')}<h1>${A.esc(SK[g])}</h1>`; A.app.append(box);
     const ask = () => {
       const nx = gg => { n++; if (gg) ok++; ask(); };
       if (g === 'u') { const U = window.MUDN_UST, u = U[Math.floor(Math.random() * U.length)]; mcq(box, { top: 'Poznej ústavu', sc: score(ok, n), q: A.esc(u[1]), right: u[0], wrong: U.map(x => x[0]), next: nx }); return; }
@@ -487,9 +519,9 @@ window.Hry = (() => {
   function route(sid, g, a) {
     stop();
     const s = A.subj(sid); if (!s) return false;
-    const F = { kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video, pripady, ustni }[g];
+    const F = { test, kviz, spoj, osa, lide, mapy, pribehy, cisla, citace, poslech, zk, rych, pex, video, pripady, ustni }[g];
     if (F) F(s, a); else hub(s);
     return true;
   }
-  return { init: api => { A = api; }, route, acts, all, stop, osa, por };
+  return { init: api => { A = api; }, route, acts, all, stop, osa, osaHtml, por };
 })();

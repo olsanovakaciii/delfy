@@ -38,7 +38,7 @@ window.Pom = (() => {
     const L = list(only), all = list(), su = [...new Map(all.map(o => [o.s.id, o.s])).values()], t = A.T();
     const better = Object.entries(store()).filter(([, x]) => x.ok).map(([k, x]) => ({ it: item(...k.split('|')), x })).filter(o => o.it).sort((a, b) => b.x.ok.localeCompare(a.x.ok)).slice(0, 5);
     const s0 = only && A.subj(only);
-    A.app.innerHTML = `${A.crumbs([['Domů', '#domu'], ...(s0 ? [[s0.short || s0.name, '#p/' + s0.id]] : []), ['Slabá místa']])}<h1>Slabá místa</h1>
+    A.app.innerHTML = `${A.crumbs([['Dnes', '#domu'], ...(s0 ? [[s0.short || s0.name, '#p/' + s0.id]] : []), ['Slabá místa']])}<h1>Slabá místa</h1>
      <p class="sub">Sbírá se to samo z lekcí, kvízů, popisování a cvičných zkoušek. Co se ti pak povede, odsud zmizí.</p>
      ${su.length > 1 || only ? `<div class="row" style="margin-bottom:14px"><a class="btn s ${only ? '' : 'p'}" href="#slabiny">Všechny předměty</a>${su.map(s => `<a class="btn s ${only === s.id ? 'p' : ''}" href="#slabiny/${s.id}">${A.esc(s.short || s.name)}</a>`).join('')}</div>` : ''}
      ${L.length ? `<div class="now"><div class="t"><b>${L.length} ${temat(L.length)} ${L.length > 4 || L.length === 1 ? 'chce' : 'chtějí'} ještě chvilku</b><span>Krátký trénink vybere otázky z těch nejslabších.</span></div><a class="btn p" href="#trenink${only ? '/' + only : ''}">Spustit trénink</a></div>
@@ -92,7 +92,7 @@ window.Pom = (() => {
     if (!p) return picList(s, L);
     const X = { pic: PIC(s, p) }, D = A.P.pop || (A.P.pop = {}), nx = L[(L.indexOf(p) + 1) % L.length];
     const draw = () => {
-      A.app.innerHTML = `<div class="les skw">${A.crumbs([['Popisování', '#popis'], [s.short || s.name, '#popis/' + s.id], ['Okruh ' + p.n]])}<h1>${A.esc(p.t)}</h1>${board(X)}
+      A.app.innerHTML = `<div class="les skw">${A.crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ['Popisování schémat', '#popis/' + s.id], ['Okruh ' + p.n]])}<h1>${A.esc(p.t)}</h1>${board(X)}
        ${X.k.length === p.b.length ? `<div class="row"><a class="btn p" id="ppN" href="#popis/${s.id}/${nx.f}">Další obrázek</a><button class="btn" id="ppA">Znovu</button><a class="btn" href="#skripta/${s.id}/${p.n}">Přečíst okruh ${p.n}</a></div>` : ''}</div>`;
       bindBoard(X, () => { draw(); if (X.k.length === p.b.length) { D[s.id + ':' + p.f] = [p.b.length - new Set(X.bad).size, p.b.length]; A.stamp(1); A.save(); } }, (ok, w) => log(s.id, Skr.iid(s, p.n), ok ? 1 : 0, 'Schéma: ' + w));
       if ($('ppA')) $('ppA').onclick = () => { delete X.o; X.k = []; X.a = null; X.bad = []; X.e = 0; X.msg = ''; draw(); };
@@ -102,9 +102,9 @@ window.Pom = (() => {
   const fail = () => { A.app.innerHTML = '<h1>Obrázky se nenačetly</h1><p>Zkontroluj připojení k internetu a zkus to znovu.</p><a class="btn" href="#domu">Domů</a>'; };
   function picList(s, L) {
     const D = A.P.pop || {}, G = {}; L.forEach(p => (G[p.n] = G[p.n] || []).push(p));
-    A.app.innerHTML = `${A.crumbs([['Popisování', '#popis'], [s.short || s.name]])}<h1>Popisování schémat</h1><p class="sub">Popisky ve schématu jsou zakryté. Vracíš je na správné místo.</p>
+    A.app.innerHTML = `${A.crumbs([['1. ročník', '#rocnik'], [s.short || s.name, '#p/' + s.id], ['Popisování schémat']])}<h1>Popisování schémat</h1><p class="sub">Popisky ve schématu jsou zakryté. Vracíš je na správné místo.</p>
      <div class="row" style="margin-bottom:14px"><a class="btn p" href="#popis/${s.id}/${(shuf(L.filter(p => !D[s.id + ':' + p.f]))[0] || shuf([...L])[0]).f}">Vyber mi nějaké</a><span class="mute">Hotovo ${L.filter(p => D[s.id + ':' + p.f]).length} z ${L.length}</span></div>
-     <div class="card">${Object.entries(G).sort((a, b) => a[0] - b[0]).map(([n, P]) => `<details class="pgr"><summary><b>${n}. ${A.esc(Skr.chapter(s, n)?.t || '')}</b> <span class="mute">${P.filter(p => D[s.id + ':' + p.f]).length}/${P.length}</span></summary><ul class="list">${P.map(p => { const d = D[s.id + ':' + p.f]; return `<li><a href="#popis/${s.id}/${p.f}">${A.esc(p.t)}</a>${d ? `<span class="mute">${d[0]}/${d[1]}</span>` : ''}</li>`; }).join('')}</ul></details>`).join('')}</div>`;
+     <div class="card">${Object.entries(G).sort((a, b) => a[0] - b[0]).map(([n, P]) => `<details class="pgr"><summary><b>${n}. ${A.esc(Skr.chapter(s, n)?.t || '')}</b> <span class="mute">${P.filter(p => D[s.id + ':' + p.f]).length}/${P.length}</span></summary><ul class="list">${P.map(p => { const d = D[s.id + ':' + p.f]; return `<li><a href="#popis/${s.id}/${p.f}">${A.esc(p.t)}</a>${d ? `<span class="mute">${d[0]}/${d[1]}</span>` : ''}</li>`; }).join('')}</ul></details>`).join('')}</div><p style="margin-top:16px"><a href="#popis/moje">Popisovat vlastní obrázky</a></p>`;
   }
 
   /* vlastní obrázky */
@@ -114,7 +114,7 @@ window.Pom = (() => {
     const h = location.hash; let O = []; try { O = await dbDo('readonly', o => o.getAll()); } catch (e) {}
     if (location.hash !== h) return;
     const S = A.subjects().filter(s => window.Skr && s.id === 'uvp');
-    A.app.innerHTML = `${A.crumbs([['Hry', '#hry'], ['Popisování obrázků']])}<h1>Popisování obrázků</h1><p class="sub">Doplňuješ popisky na správná místa ve schématu nebo v obrázku.</p>
+    A.app.innerHTML = `${A.crumbs([['1. ročník', '#rocnik'], ['Veřejné právo', '#p/uvp'], ['Popisování schémat', '#popis/uvp'], ['Moje obrázky']])}<h1>Popisování obrázků</h1><p class="sub">Doplňuješ popisky na správná místa ve schématu nebo v obrázku.</p>
      <div class="grid">${S.map(s => `<a class="card tab tile" style="--c:${A.col(s)}" href="#popis/${s.id}"><h2>${A.esc(s.name)}</h2><p class="mute" style="margin:0">Schémata ze skript po okruzích</p></a>`).join('')}</div>
      <div class="card" style="margin-top:16px"><h2>Moje obrázky</h2>${O.length ? `<ul class="list">${O.sort((a, b) => b.at - a.at).map(o => `<li><a href="#popis/moje/${o.id}"><b>${A.esc(o.t)}</b> <span class="mute">${o.b.length} ${o.b.length < 5 ? 'popisky' : 'popisků'}</span></a><button class="btn s" data-odel="${o.id}" aria-label="Smazat ${A.esc(o.t)}">Smazat</button></li>`).join('')}</ul>` : '<p class="mute" style="margin-top:0">Nahraj mapu, schéma z přednášky nebo fotku tabule a označ v ní, co se chceš naučit.</p>'}
      <a class="btn p" href="#popis/moje/nove">Přidat obrázek</a><p class="mute" style="margin-bottom:0">Tvoje obrázky zůstávají jen v tomhle zařízení. Na web se neposílají a do druhého zařízení se nepřenesou.</p></div>`;
