@@ -83,7 +83,8 @@ Výuka ZS skončila 18. 12. 2026, do 3. 1. vánoční prázdniny, od 4. 1. 2027 
 
 ## Stav / co zbývá
 - [x] Supabase: projekt `muj-rok-planovac` (ref `agublaqheqnttosqcuvc`, Frankfurt), tabulka z `supabase.sql`, `config.js` vyplněn.
-- [ ] Supabase: Site URL + Redirect URL změnit na novou adresu /delfy/, vypnout „Confirm email“, e-maily přes Gmail SMTP kvůli obnově hesla (potřeba přihlášení majitelky).
+- [x] Supabase: Site URL + Redirect URL = /delfy/, „Confirm email“ vypnuté (30. 12. 2026).
+- [ ] Obnova hesla pro kamarádky: e-maily přes Gmail SMTP (heslo aplikace vkládá majitelka sama).
 - [x] Portál krok 1: předměty, odpočet, plán dne, úkol s kvízem, časovač, kartičky, Jsem ztracená, vlastní předměty.
 - [x] Portál krok 2: kvízy napříč kapitolami, spojovačky (`match`), časové osy, mapy (obrázky z artefaktu, `CZ_MAPY`), příběhy (`MUDN_PRIBEHY`), čísla předpisů (`MUDN_CIS`), cvičné zkoušky s časomírou.
 - [x] Předměty a termíny zkoušek doplněny (ukázkový rozvrh a termíny v plánovači odstraněny).
