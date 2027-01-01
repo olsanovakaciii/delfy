@@ -43,6 +43,8 @@ function subjects() {
   /* nový člověk: termíny si zadává sám; když jsou zkoušky blízko u sebe, další předmět začne až po té předchozí */
   if (P.nov) { const t = T(), E = L.filter(s => s.exam && s.exam.slice(0, 10) >= t && !(P.passed || {})[s.id]).sort((a, b) => a.exam.localeCompare(b.exam));
     E.forEach((s, i) => { const p = E[i - 1]; if (p && between(t, p.exam) <= 10 && between(p.exam, s.exam) >= 5) s.od = addD(p.exam, 1); }); }
+  /* majitelka (1. 1. 2027): do zkoušky z teorky jen teorka, dějiny až den po ní */
+  else { const tp = L.find(s => s.id === 'tp'), mu = L.find(s => s.id === 'mudn'); if (tp && mu && tp.exam && mu.exam && !(P.passed || {}).tp && tp.exam.slice(0, 10) >= T() && between(tp.exam, mu.exam) > 1) mu.od = addD(tp.exam.slice(0, 10), 1); }
   return [...L,
           ...P.own.map(o => ({ ...o, chapters: [], built: false }))];
 }
