@@ -301,6 +301,16 @@ const celkem = () => { const C = total(); if (!C) return ''; const W = C.L.map(o
   return `<section class="celk"><div class="rzh"><h2>Celé zkouškové: ${C.pc} %</h2><span class="mute">zbývá asi ${hodin(C.left)} učení</span></div>
    <div class="segb" role="img" aria-label="Hotovo ${C.pc} procent">${C.L.map(o => `<i style="flex:${o.x.all};--c:${col(o.s)}"><u style="width:${Math.round(o.ok / o.x.all * 100)}%"></u></i>`).join('')}</div>
    <p class="mute segl">${C.L.map((o, i) => `<span><i class="sdot" style="--c:${col(o.s)}"></i>${esc(nick(o.s))} ${W[i]} %</span>`).join('')}</p><p class="mute" style="margin:4px 0 0">Čím delší dílek, tím víc práce ten předmět dá.</p></section>`; };
+/* graf jen pro dnešek: schody k cíli, každý schod = jeden úkol, výška = kolik minut už je za mnou */
+function grafDne() {
+  const L = todayList(); if (!L.length) return '';
+  const H = L.filter(x => isDone(x.s, x.it.id)), W = L.filter(x => !isDone(x.s, x.it.id)), A = [...H, ...W], m = x => x.it.min || 10, all = A.reduce((a, x) => a + m(x), 0), ok = H.reduce((a, x) => a + m(x), 0), pc = Math.round(ok / all * 100);
+  let c = 0; const S = A.map((x, i) => { c += m(x); return { x, d: i < H.length, n: i === H.length, v: 14 + 86 * c / all }; });
+  const t = !H.length ? 'První schod je nejdůležitější.' : !W.length ? 'Jsi nahoře. Dnešek je hotový!' : pc < 50 ? 'Rozjeté to máš, jen tak dál.' : pc < 80 ? 'Víc než půlka je za tebou.' : 'Už jen kousek a jsi nahoře.';
+  return `<section class="card gd" aria-label="Dnešní postup"><div class="rzh"><h2>Dnešek: ${pc} %</h2><span class="mute">${ok ? hodin(ok) + ' z ' + hodin(all) : 'celkem ' + hodin(all)}</span></div>
+   <div class="gds" role="img" aria-label="Hotovo ${H.length} z ${L.length} úkolů, ${pc} procent">${H.length ? '' : '<span class="gdp" data-par="" style="height:0"></span>'}${S.map(o => `<i class="${o.d ? 'ok' : o.n ? 'nx' : ''}" style="flex:${Math.max(m(o.x), all / A.length / 2)};height:${o.v}%;--c:${col(o.x.s)}" title="${esc(o.x.it.t)} · ${m(o.x)} min">${o.d && o === S[H.length - 1] ? '<span class="gdp" data-par=""></span>' : ''}</i>`).join('')}</div>
+   <p class="gdt"><b>${t}</b> <span class="mute">Hotovo ${H.length} z ${L.length}${W.length ? ', další: ' + esc(W[0].it.t) + ' (' + m(W[0]) + ' min)' : ''}</span></p></section>`;
+}
 function streak() {
   const d = P.stamps || {}; let n = 0, t = T();
   if (!d[t]) t = addD(t, -1);
@@ -380,7 +390,7 @@ function blip(fr, vol, dur) {
 const noiseSel = id => `<label class="mute">🎧 Zvuk <select class="f sm" id="${id}">${Object.entries(NOISES).map(([k, v]) => `<option value="${k}" ${NZ.kind === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
 
 /* ---------- časovač: ubývající kruh, upozornění 2 minuty před koncem, pauzy, pojistka proti hyperfokusu ---------- */
-let TM = null, SESS = null;
+let TM = null, SESS = null, casN = 0;
 const PAUSE_IDEAS = ['Pusť si jednu oblíbenou písničku a klidně si zatancuj.', 'Protáhni se: ruce nahoru, ramena dolů, pár kroužků hlavou.', 'Podívej se chvíli z okna do dálky. Oči si odpočinou.', 'Napij se vody.', 'Zavři oči a minutu jen pomalu dýchej.', 'Projdi se po bytě, klidně jen tam a zpátky.', 'Otevři okno a nadýchej se čerstvého vzduchu.', 'Zalij kytku nebo uklid jednu malou věc ze stolu.'];
 function timerStart(min, label, kind = 'work', ctx) {
   TM = { end: Date.now() + min * 60e3, total: min * 60e3, label, kind, paused: 0, warned: false, ctx };
@@ -389,29 +399,58 @@ function timerStart(min, label, kind = 'work', ctx) {
   else { if (!SESS) SESS = { start: now, lastBreak: now, act: now }; SESS.act = now; }
   timerDraw();
 }
-const tmLeft = () => TM ? (TM.paused || Math.max(0, TM.end - Date.now())) : 0;
+const tmLeft = () => TM ? Math.max(0, TM.paused || TM.end - Date.now()) : 0;
 const mmss = ms => { const s = Math.ceil(ms / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
 function ring(size) {
   const f = TM ? tmLeft() / TM.total : 1, r = 44, C = 2 * Math.PI * r;
   return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="ring" aria-hidden="true"><circle cx="50" cy="50" r="${r}" class="rb"/><circle cx="50" cy="50" r="${r}" class="rf ${TM && TM.kind === 'pause' ? 'pz' : ''}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - f)}" transform="rotate(-90 50 50)"/></svg>`;
 }
+/* časovač přímo v úkolu: vidět po celou dobu učení; po čase nevyskakuje okno, jen se v klidu počítá dál */
+const CAS = (() => { try { const x = JSON.parse(localStorage.getItem('studium-cas')); return x && x.d === T() ? x : null; } catch (e) { return null; } })() || { d: T(), m: {} };
+const casU = (s, it) => SET().cas === false ? '' : `<div class="cas" id="cas" style="--c:${col(s)}" data-s="${s.id}" data-i="${esc(it.id)}" data-m="${it.min || 10}"></div>`;
+const casMuj = el => TM && TM.kind === 'les' && TM.ctx.s === el.dataset.s && TM.ctx.id === el.dataset.i;
+function casZapis() { if (!TM || TM.kind !== 'les') return; if (CAS.d !== T()) { CAS.d = T(); CAS.m = {}; } CAS.m[TM.ctx.s + ':' + TM.ctx.id] = TM.total - (TM.paused || TM.end - Date.now()); try { localStorage.setItem('studium-cas', JSON.stringify(CAS)); } catch (e) {} }
+function casStop() { casZapis(); TM = null; }
+function casStart(el) {
+  if (TM && TM.kind === 'les') casStop();
+  const m = +el.dataset.m, k = el.dataset.s + ':' + el.dataset.i, b = CAS.d === T() && CAS.m[k] || 0, it = items(subj(el.dataset.s))[el.dataset.i];
+  timerStart(m, it ? it.t : 'Učení', 'les', { s: el.dataset.s, id: el.dataset.i }); TM.end -= b; if (b >= TM.total - 120e3) TM.warned = true; if (b >= TM.total) TM.pres = true; timerDraw();
+}
+function casDraw() {
+  const el = $('cas'); if (!el) return false;
+  const my = casMuj(el), m = +el.dataset.m, b = CAS.d === T() && CAS.m[el.dataset.s + ':' + el.dataset.i] || 0;
+  const z = my ? (TM.paused || TM.end - Date.now()) : m * 60e3 - b, run = my && !TM.paused, over = z <= 0, f = Math.max(0, Math.min(1, z / (m * 60e3))), C = 2 * Math.PI * 44;
+  const st = (run ? 1 : 0) + '|' + (over ? 1 : 0) + '|' + (my || b > 0 ? 1 : 0);
+  if (el.dataset.st !== st) { el.dataset.st = st;
+    el.innerHTML = `<svg viewBox="0 0 100 100" class="ring" aria-hidden="true"><circle cx="50" cy="50" r="44" class="rb"/><circle cx="50" cy="50" r="44" class="rf" stroke-dasharray="${C}" transform="rotate(-90 50 50)"/></svg>
+      <div role="timer"><b></b><small>${over ? 'Čas vypršel, v klidu to dokonči' : run ? 'zbývá z ' + m + ' min' : my || b > 0 ? 'pozastaveno, z ' + m + ' min' : 'čas na tenhle krok'}</small></div>
+      <button type="button" class="btn s ${run ? '' : 'p'}" id="casB">${run ? 'Pozastavit' : my || b > 0 ? 'Pokračovat' : 'Spustit'}</button>`;
+    $('casB').onclick = () => { if (casMuj(el)) { tmToggle(); casZapis(); } else casStart(el); }; }
+  el.querySelector('b').textContent = (over ? '+' : '') + mmss(Math.abs(z)); el.querySelector('.rf').setAttribute('stroke-dashoffset', C * (1 - f)); el.classList.toggle('over', over);
+  return !TM || my;
+}
+/* v lekci se rozběhne sám (v klidném režimu až tlačítkem) */
+function casAuto() { const el = $('cas'); if (el && !TM && !SET().calm) { const [s, id] = [subj(el.dataset.s), el.dataset.i]; if (!isDone(s, id)) casStart(el); } casDraw(); }
 function timerDraw() {
+  const vU = casDraw();
   const el = $('timer'), big = $('bigT');
   if (big) big.innerHTML = TM ? `${ring(220)}<div class="bt"><b>${mmss(tmLeft())}</b><small>${esc(TM.label)}</small></div>` : `${ring(220)}<div class="bt"><b>–:–</b><small>vyber délku</small></div>`;
   if (big && $('fP')) $('fP').textContent = TM && !TM.paused ? '❚❚ Pozastavit' : '▶ Pokračovat';
-  if (!TM || document.documentElement.classList.contains('focusing')) { el.hidden = true; return; }
+  if (!TM || vU || document.documentElement.classList.contains('focusing')) { el.hidden = true; return; }
+  const po = TM.kind === 'les' && !TM.paused && TM.end < Date.now() ? '+' + mmss(Date.now() - TM.end) : TM.paused < 0 ? '+' + mmss(-TM.paused) : mmss(tmLeft());
   el.hidden = false;
-  el.innerHTML = `${ring(54)}<div><b>${mmss(tmLeft())}</b><small>${esc(TM.label)}${tmLeft() <= 120e3 && TM.total > 240e3 ? ' · ještě chvilka' : ''}</small></div>
+  el.innerHTML = `${ring(54)}<div><b>${po}</b><small>${esc(TM.label)}${tmLeft() <= 120e3 && TM.total > 240e3 ? ' · ještě chvilka' : ''}</small></div>
    <button id="tmP" aria-label="${TM.paused ? 'Pokračovat' : 'Pozastavit'}">${TM.paused ? '▶' : '❚❚'}</button><button id="tmK" aria-label="Napadlo mě – zapsat myšlenku">💭</button><button id="tmX" aria-label="Zavřít časovač">✕</button>`;
-  $('tmP').onclick = tmToggle; $('tmK').onclick = park; $('tmX').onclick = () => { TM = null; timerDraw(); };
+  $('tmP').onclick = tmToggle; $('tmK').onclick = park; $('tmX').onclick = () => { casZapis(); TM = null; timerDraw(); };
 }
-function tmToggle() { if (!TM) return; if (TM.paused) { TM.end = Date.now() + TM.paused; TM.paused = 0; } else TM.paused = Math.max(1, TM.end - Date.now()); timerDraw(); }
+function tmToggle() { if (!TM) return; if (TM.paused) { TM.end = Date.now() + TM.paused; TM.paused = 0; } else TM.paused = TM.kind === 'les' ? TM.end - Date.now() || 1 : Math.max(1, TM.end - Date.now()); timerDraw(); }
 setInterval(() => {
   if (TM && !TM.paused) {
     const l = tmLeft();
     if (SESS && TM.kind !== 'pause') SESS.act = Date.now();
-    if (l <= 120e3 && !TM.warned && TM.total > 240e3) { TM.warned = true; chime(1); vib(150); toast(TM.kind === 'pause' ? 'Ještě 2 minuty pauzy.' : 'Ještě 2 minuty. Pak bude pauza.'); }
-    if (l <= 0) timerEnd();
+    if (l <= 120e3 && !TM.warned && TM.total > 240e3) { TM.warned = true; chime(1); vib(150); toast(TM.kind === 'pause' ? 'Ještě 2 minuty pauzy.' : TM.kind === 'les' ? 'Ještě 2 minuty. Žádný spěch.' : 'Ještě 2 minuty. Pak bude pauza.'); }
+    if (TM.kind === 'les') { if (l <= 0 && !TM.pres) { TM.pres = true; chime(1); vib(150); } if (++casN % 10 === 0) casZapis(); }
+    else if (l <= 0) timerEnd();
     timerDraw();
   }
   sessCheck();
@@ -549,6 +588,7 @@ function splneno(title, text) { // malá oslava za jeden úkol
   e.innerHTML = `<div class="skok pk">${Partak.svg()}</div><div><b>${esc(title)}</b><span>${esc(text)}</span></div>`; e.classList.add('show'); clearTimeout(splneno.t); splneno.t = setTimeout(() => e.classList.remove('show'), 7000);
 }
 function onTaskDone(s, id) {
+  if (TM && TM.kind === 'les' && TM.ctx.s === s.id && TM.ctx.id === id) { casStop(); timerDraw(); }
   inc('tasks'); if (P.low[T()]) inc('lowDone'); stamp(1);
   const k = key(s, id), now = stats(s)?.pc || 0, was = P.done[k]; delete P.done[k]; const pre = stats(s)?.pc || 0; P.done[k] = was;
   const MS = P.mil || (P.mil = {}), q = [25, 50, 75, 100].filter(m => pre < m && now >= m && !(MS[s.id] >= m)).pop(), nm = nick(s);
@@ -606,6 +646,7 @@ function render() {
   document.querySelectorAll('.tabs a').forEach(x => x.classList.toggle('on', x.dataset.r === TABS[r]));
   document.documentElement.classList.toggle('focusing', r === 'fokus');
   $('lostB').textContent = g('Jsem ztracená', 'Jsem ztracený', 'Nevím kudy kam');
+  if (TM && TM.kind === 'les' && !(['h', 'skripta', 'video', 'kniha', 'slovnik', 'popis', 'fokus'].includes(r) || ['u', 'uc'].includes(r) && TM.ctx.s === a && TM.ctx.id === b)) casStop();
   window.Hry && Hry.stop(); HA.app = app;
   if (r === 'h' && window.Hry && Hry.route(a, b, h.split('/')[3])) {}
   else if (r === 'vitej') viewWelcome(+a || 1);
@@ -817,6 +858,7 @@ function viewHome() {
   app.innerHTML = `<div class="band dnes"><h1>${hi} Co dneska?</h1>
   <p>${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })}. Jeden krok po druhém.</p>
   <div class="dn2">${now}<div class="cds">${EX.map(radek).join('')}</div></div></div>
+  ${grafDne()}
   ${celkem()}
   ${P.next ? `<div class="card nextc" data-read><span class="tag">Příště začni tady</span><p class="big2">${esc(P.next.t)}</p><p class="mute" style="margin:0 0 10px">Zapsáno ${new Date(P.next.at).toLocaleDateString('cs-CZ')}${P.next.s && subj(P.next.s) ? ' · ' + esc(subj(P.next.s).short || subj(P.next.s).name) : ''}</p>
     <div class="row">${P.next.s && P.next.id ? `<a class="btn p s" href="#u/${P.next.s}/${encodeURIComponent(P.next.id)}">Pokračovat →</a>` : ''}<button class="btn s" id="nxDel">Hotovo, smazat</button>${say()}</div></div>` : ''}
@@ -842,6 +884,7 @@ function viewHome() {
     <p style="margin:10px 0 0">${streak() ? `Studijní dny v řadě: <b>${streak()}</b> 🔥` : 'Dnes můžeš začít novou sérii.'} · Odznaky: <b>${Object.keys(P.badges || {}).length}</b> z ${BADGES.length} · Hlášky: <b>${P.quotes.length}</b> z ${CHARS.length}</p></a>
   </div>
   </details>`;
+  window.Partak && Partak.fill(app);
   $('hMore').ontoggle = e => { HM = e.target.open; };
   if ($('nxDel')) $('nxDel').onclick = () => { P.next = null; save(); rerender(); };
   app.querySelectorAll('[data-en]').forEach(b => b.onclick = () => {
@@ -1067,7 +1110,8 @@ function viewItem(s, id) {
   ${it.go ? `<div class="now"><div class="t"><b>Připravená?</b><span>Až skončíš, vrať se sem a klikni na Hotovo.</span></div><a class="btn p" href="${it.go}">Spustit</a></div>`.replace('Připravená', g('Připravená', 'Připravený', 'Jdeme na to')) : ''}
   ${P.words?.[K] ? `<div class="card" style="margin-bottom:14px" data-read><h2>Tvými slovy ${say()}</h2><p style="margin:0">${esc(P.words[K])}</p></div>` : ''}
   ${it.k === 'v' ? '<div id="vidB"></div>' : ''}
-  <div class="row"><button class="btn ${les || it.k === 'v' ? '' : 'p'}" id="go">▶ Časovač ${it.min || 10} min</button><a class="btn" href="#fokus/${s.id}/${encodeURIComponent(id)}">🎯 Fokus</a><button class="btn" id="two">⏱ Jen 2 minuty</button>
+  ${d ? '' : casU(s, it)}
+  <div class="row">${SET().cas === false ? `<button class="btn" id="go">▶ Časovač ${it.min || 10} min</button>` : ''}<a class="btn" href="#fokus/${s.id}/${encodeURIComponent(id)}">🎯 Fokus</a><button class="btn" id="two">⏱ Jen 2 minuty</button>
    <button class="btn" data-done="${s.id}|${esc(id)}" aria-pressed="${d}">${d ? '✓ Hotovo (zrušit)' : 'Hotovo'}</button></div>
   <details class="card ms" ${msd < stp.length && !d && !les ? 'open' : ''}><summary><b>Mikrokroky</b> <span class="mute">${msd} z ${stp.length}</span></summary>
    <ul class="list">${stp.map((x, i) => `<li class="${MS[i] ? 'done' : ''}"><button class="chk ${MS[i] ? 'on' : ''}" data-ms="${esc(K)}|${i}" aria-pressed="${!!MS[i]}" aria-label="Krok ${i + 1}: ${esc(x)}"></button><b style="font-weight:400">${esc(x)}</b></li>`).join('')}</ul></details>
@@ -1081,7 +1125,7 @@ function viewItem(s, id) {
    <input class="f" id="nxI" value="${esc(nt)}" placeholder="Např. od otázky 3, str. 41"></label><button class="btn s">Uložit</button></form>
   <div class="row" style="margin-top:16px"><button class="btn p" data-done="${s.id}|${esc(id)}" data-next="1">${d ? 'Další úkol →' : 'Hotovo, další →'}</button></div></div>`;
   if (it.k === 'v' && window.Vid) Vid.attach(s, it);
-  $('go').onclick = () => timerStart(it.min || 10, it.t, 'work', { s: s.id, id });
+  casDraw(); if ($('go')) $('go').onclick = () => timerStart(it.min || 10, it.t, 'work', { s: s.id, id });
   $('two').onclick = () => timerStart(2, it.t, 'two', { s: s.id, id });
   $('nxF').onsubmit = e => { e.preventDefault(); const v = $('nxI').value.trim(); P.next = v ? { t: v, s: s.id, id, at: Date.now() } : null; save(); toast(v ? 'Uloženo. Příště to uvidíš hned na začátku.' : 'Smazáno.'); };
 }
@@ -1188,13 +1232,14 @@ function drawLes() {
   }
   if (x.t === 'slova') b = H('Poslední krok', 'Řekni to vlastními slovy', `<p>Vysvětli to jednou nebo dvěma větami tak, aby to pochopil i někdo, kdo práva nestuduje.</p><textarea id="lT" aria-label="Vlastními slovy" placeholder="Jde o to, že…">${esc(Z.txt || P.words?.[Z.k] || '')}</textarea><div class="row"><button class="btn p" id="lW">Uložit a dokončit</button><button class="btn" id="lN">${g('Řekla jsem', 'Řekl jsem', 'Řečeno')}${g(' to', ' to', '')} nahlas</button></div>`);
   if (window.Skr) b = b || Skr.draw(Z, x, H, nxt);
-  app.innerHTML = `<div class="les ${['sk', 'nakr', 'pop'].includes(x.t) ? 'skw' : ''}"><div class="lt"><div class="bar" style="--c:${col(s)}" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${Z.L.length}" aria-valuenow="${Z.i}"><i style="width:${Math.round(Z.i / Z.L.length * 100)}%"></i></div><a class="alink" href="${out}">Skončit</a></div><div class="card">${b}</div>
+  app.innerHTML = `<div class="les ${['sk', 'nakr', 'pop'].includes(x.t) ? 'skw' : ''}"><div class="lt"><div class="bar" style="--c:${col(s)}" role="progressbar" aria-label="Postup" aria-valuemin="0" aria-valuemax="${Z.L.length}" aria-valuenow="${Z.i}"><i style="width:${Math.round(Z.i / Z.L.length * 100)}%"></i></div><a class="alink" href="${out}">Skončit</a></div>${Z.rep ? '' : casU(Z.s, Z.it)}<div class="card">${b}</div>
     <p class="mute" style="text-align:center">${Z.rep ? '' : 'Můžeš kdykoliv skončit, pokračovat budeš tady.'}</p></div>`;
   const go = () => { Z.i++; Z.txt = ''; Z.shown = 0; Z.hint = 0; if (!Z.rep) { P.les = P.les || {}; P.les[Z.k] = Z.i; save(); } drawLes(); scrollTo(0, 0); $('lH')?.focus({ preventScroll: true }); };
   const T_ = $('lT'); if (T_) T_.oninput = () => { Z.txt = T_.value; };
   if (s.kratce && Z.i === 0 && FULL !== Z.k && Skr.forItem(s, it)) { app.querySelector('.les').insertAdjacentHTML('beforeend', `<p class="mute" style="margin-top:22px">Krátká verze po přečtení papíru. <button type="button" class="alink" id="lFull">Chci celou lekci i s textem</button></p>`);
     $('lFull').onclick = () => { FULL = Z.k; LES = null; viewLesson(s, it.id); }; }
   if ($('lN')) $('lN').onclick = go;
+  if (!Z.rep) { if (!Z.casOk) { Z.casOk = 1; casAuto(); } else casDraw(); }
   if (window.Skr) Skr.bind(Z, x, drawLes, go);
   if ($('lW')) $('lW').onclick = () => { const v = T_.value.trim().slice(0, 600); P.words = P.words || {}; if (v) P.words[Z.k] = v; go(); };
   if ($('lS')) $('lS').onclick = () => { Z.txt = T_.value; Z.shown = 1; drawLes(); $('lH').focus({ preventScroll: true }); };
@@ -1392,6 +1437,7 @@ function viewSettings() {
     ${tgl('jokes', 'Hlášky postav a vtipy', 'Když vypneš, texty budou jen věcné a jednoznačné', S.jokes)}
     ${tgl('bud', 'Parťák na obrazovce', 'Vysvětluje, zkouší, chválí a poradí, čím začít', S.bud !== false)}
     <button type="button" class="btn" data-parv="1" style="margin:4px 0 12px">Vybrat parťáka</button>
+    ${tgl('cas', 'Časovač v úkolu', 'Nahoře vidíš, kolik času na krok zbývá', S.cas !== false)}
     ${tgl('buddy', 'Parťák ve fokusu', 'Tichá postavička, jako by se někdo učil s tebou', S.buddy)}</div>
     <label class="fld"><span>Zvuk na soustředění ve fokusu</span><select class="f" data-set="noise">${Object.entries(NOISES).map(([k, v]) => `<option value="${k}" ${S.noise === k ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     ${rng('vol', 'Hlasitost', 0.05, 1, 0.05, S.vol, FMT.vol)}
