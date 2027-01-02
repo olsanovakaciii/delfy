@@ -26,7 +26,40 @@ Prefs.use(() => P);
 const SET = () => Object.assign({}, Prefs.DEF, P.set || {});
 const ST = () => P.stat || (P.stat = {});
 const inc = (k, n = 1) => { ST()[k] = (ST()[k] || 0) + n; };
+/* ---------- počítadlo času učení ----------
+   P.mn[datum] = naměřené sekundy, P.mn0[datum] = odhad v minutách podle hotových úkolů z doby před měřením, P.mnOd = odkdy se měří.
+   Počítá se: běžící časovač (i se zhasnutou obrazovkou, nejvýš 3 min přes čas), hrající video nebo předčítání, jinak jen když je Studium vidět a v posledních 4 minutách se něco dělo. */
+const ZK = ['2026-12-20', '2027-02-14'];
+let UM = (() => { try { return JSON.parse(localStorage.getItem('studium-min')) || {}; } catch (e) { return {}; } })(), umL = Date.now(), umA = 0, umF = Date.now();
+['pointerdown', 'keydown', 'scroll', 'input'].forEach(e => addEventListener(e, () => { umA = Date.now(); }, { passive: true, capture: true }));
+const umUloz = () => { try { localStorage.setItem('studium-min', JSON.stringify(UM)); } catch (e) {} };
+const umVidet = () => { if (document.hidden) return false; try { return parent === window || /^#studium/.test(parent.location.hash); } catch (e) { return true; } };
+function umTik() {
+  const now = Date.now(), od = umL; umL = now; let ms = 0;
+  if (TM && TM.kind === 'pause' && !TM.paused) return;
+  if (TM && !TM.paused && od < TM.end + 180e3) ms = Math.min(now, TM.end + 180e3) - od;
+  else if (now - od < 90e3 && ([...document.querySelectorAll('video')].some(v => !v.paused && !v.ended) || umVidet() && (now - umA < 240e3 || window.speechSynthesis && speechSynthesis.speaking))) ms = now - od;
+  if (ms > 0) { const d = T(); UM[d] = (UM[d] || 0) + ms / 1000; }
+  const b = Object.values(UM).reduce((a, x) => a + x, 0);
+  if (now - umF > 300e3 && b >= 60) save(); else if (ms > 0 && Math.floor(now / 10e3) !== Math.floor(od / 10e3)) umUloz();
+  const el = $('umK'); if (el && Math.floor(now / 20e3) !== Math.floor(od / 20e3)) el.innerHTML = umCisla();
+}
+function umSlij() { umF = Date.now(); const M = P.mn || (P.mn = {}); umSeed(); for (const d in UM) M[d] = Math.round((M[d] || 0) + UM[d]); UM = {}; umUloz(); }
+function umSeed() {
+  if (P.mnOd) return; P.mnOd = T(); P.mn0 = {}; const I = {};
+  for (const k in P.done || {}) { const i = k.indexOf(':'), s = subj(k.slice(0, i)), d = String(P.done[k]).slice(0, 10); if (!s || !/^\d{4}-/.test(d)) continue; const it = (I[s.id] || (I[s.id] = items(s)))[k.slice(i + 1)]; if (it) P.mn0[d] = (P.mn0[d] || 0) + (it.min || 10); }
+}
+const umDen = d => ((P.mn || {})[d] || 0) / 60 + ((P.mn0 || {})[d] || 0) + (UM[d] || 0) / 60;
+function umSum(a, b) { let n = 0; new Set([...Object.keys(P.mn || {}), ...Object.keys(P.mn0 || {}), ...Object.keys(UM)]).forEach(d => { if (d >= a && d <= b) n += umDen(d); }); return Math.round(n); }
+function umCisla() {
+  const t = T(), po = addD(t, -((parse(t).getDay() + 6) % 7)), zk = t >= ZK[0] && t <= ZK[1];
+  return [['Dnes', umSum(t, t)], ['Tento týden', umSum(po, t)], [zk ? 'Celé zkouškové' : 'Celkem', zk ? umSum(...ZK) : umSum('0', '9')]].map(([n, m]) => `<div><dt>${n}</dt><dd>${hodin(m)}</dd></div>`).join('');
+}
+function umKarta() { umSeed(); const od = Object.keys(P.mn0 || {}).length;
+  return `<section class="card umc"><h2>${g('Kolik už ses učila', 'Kolik už ses učil', 'Čas učení')}</h2><dl id="umK">${umCisla()}</dl>${od ? `<p class="mute">Čas před ${parse(P.mnOd).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} je odhad podle hotových úkolů, dál se měří sám.</p>` : ''}</section>`; }
+document.addEventListener('visibilitychange', () => { umTik(); if (document.hidden && Object.values(UM).reduce((a, x) => a + x, 0) >= 60) save(); });
 function save() {
+  umSlij();
   P.sum = summary();
   Cloud.save();
   try { localStorage.setItem('studium', JSON.stringify(P)); } catch (e) {}
@@ -447,6 +480,7 @@ function timerDraw() {
 }
 function tmToggle() { if (!TM) return; if (TM.paused) { TM.end = Date.now() + TM.paused; TM.paused = 0; } else TM.paused = TM.kind === 'les' ? TM.end - Date.now() || 1 : Math.max(1, TM.end - Date.now()); timerDraw(); }
 setInterval(() => {
+  umTik();
   if (TM && !TM.paused) {
     const l = tmLeft();
     if (SESS && TM.kind !== 'pause') SESS.act = Date.now();
@@ -861,6 +895,7 @@ function viewHome() {
   <p>${new Date().toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' })}. Jeden krok po druhém.</p>
   <div class="dn2">${now}<div class="cds">${EX.map(radek).join('')}</div></div></div>
   ${grafDne()}
+  ${umKarta()}
   ${celkem()}
   ${P.next ? `<div class="card nextc" data-read><span class="tag">Příště začni tady</span><p class="big2">${esc(P.next.t)}</p><p class="mute" style="margin:0 0 10px">Zapsáno ${new Date(P.next.at).toLocaleDateString('cs-CZ')}${P.next.s && subj(P.next.s) ? ' · ' + esc(subj(P.next.s).short || subj(P.next.s).name) : ''}</p>
     <div class="row">${P.next.s && P.next.id ? `<a class="btn p s" href="#u/${P.next.s}/${encodeURIComponent(P.next.id)}">Pokračovat →</a>` : ''}<button class="btn s" id="nxDel">Hotovo, smazat</button>${say()}</div></div>` : ''}
