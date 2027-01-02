@@ -45,7 +45,13 @@ function umTik() {
   const el = $('umK'); if (el && Math.floor(now / 20e3) !== Math.floor(od / 20e3)) el.innerHTML = umCisla();
 }
 function umSlij() { umF = Date.now(); const M = P.mn || (P.mn = {}); umSeed(); for (const d in UM) M[d] = Math.round((M[d] || 0) + UM[d]); UM = {}; umUloz(); }
-function umSeed() {
+/* majitelka (2. 1. 2027): od 28. 12. do 1. 1. to bylo aspoň 3,5 hodiny, odhad z úkolů byl nízko → jednorázová oprava */
+function umOprav() {
+  if (P.nov || P.mnF || !P.mn0) return; const D = Object.keys(P.mn0).filter(d => d >= '2026-12-28' && d <= '2027-01-01'), n = D.reduce((a, d) => a + P.mn0[d], 0);
+  if (!n) return; P.mnF = 1; if (n < 210) D.forEach(d => { P.mn0[d] = P.mn0[d] * 210 / n; });
+}
+function umSeed() { umSeed0(); umOprav(); }
+function umSeed0() {
   if (P.mnOd) return; P.mnOd = T(); P.mn0 = {}; const I = {};
   for (const k in P.done || {}) { const i = k.indexOf(':'), s = subj(k.slice(0, i)), d = String(P.done[k]).slice(0, 10); if (!s || !/^\d{4}-/.test(d)) continue; const it = (I[s.id] || (I[s.id] = items(s)))[k.slice(i + 1)]; if (it) P.mn0[d] = (P.mn0[d] || 0) + (it.min || 10); }
 }
