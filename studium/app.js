@@ -50,19 +50,32 @@ function umOprav() {
   if (P.nov || P.mnF || !P.mn0) return; const D = Object.keys(P.mn0).filter(d => d >= '2026-12-28' && d <= '2027-01-01'), n = D.reduce((a, d) => a + P.mn0[d], 0);
   if (!n) return; P.mnF = 1; if (n < 210) D.forEach(d => { P.mn0[d] = P.mn0[d] * 210 / n; });
 }
-function umSeed() { umSeed0(); umOprav(); }
+function umSeed() { umSeed0(); umOprav(); if (!P.nov && !P.mnB) P.mnB = { rp: 190, mudn: 739 }; }
 function umSeed0() {
   if (P.mnOd) return; P.mnOd = T(); P.mn0 = {}; const I = {};
   for (const k in P.done || {}) { const i = k.indexOf(':'), s = subj(k.slice(0, i)), d = String(P.done[k]).slice(0, 10); if (!s || !/^\d{4}-/.test(d)) continue; const it = (I[s.id] || (I[s.id] = items(s)))[k.slice(i + 1)]; if (it) P.mn0[d] = (P.mn0[d] || 0) + (it.min || 10); }
 }
 const umDen = d => ((P.mn || {})[d] || 0) / 60 + ((P.mn0 || {})[d] || 0) + (UM[d] || 0) / 60;
 function umSum(a, b) { let n = 0; new Set([...Object.keys(P.mn || {}), ...Object.keys(P.mn0 || {}), ...Object.keys(UM)]).forEach(d => { if (d >= a && d <= b) n += umDen(d); }); return Math.round(n); }
+/* P.mnB[předmět] = minuty z doby před měřením, zadává se ručně (Doplnit čas); počítá se jen do celého zkouškového */
+const umB = () => Object.values(P.mnB || {}).reduce((a, m) => a + m, 0);
 function umCisla() {
   const t = T(), po = addD(t, -((parse(t).getDay() + 6) % 7)), zk = t >= ZK[0] && t <= ZK[1];
-  return [['Dnes', umSum(t, t)], ['Tento týden', umSum(po, t)], [zk ? 'Celé zkouškové' : 'Celkem', zk ? umSum(...ZK) : umSum('0', '9')]].map(([n, m]) => `<div><dt>${n}</dt><dd>${hodin(m)}</dd></div>`).join('');
+  return [['Dnes', umSum(t, t)], ['Tento týden', umSum(po, t)], [zk ? 'Celé zkouškové' : 'Celkem', (zk ? umSum(...ZK) : umSum('0', '9')) + umB()]].map(([n, m]) => `<div><dt>${n}</dt><dd>${hodin(m)}</dd></div>`).join('');
 }
 function umKarta() { umSeed(); const od = Object.keys(P.mn0 || {}).length;
-  return `<section class="card umc"><h2>${g('Kolik už ses učila', 'Kolik už ses učil', 'Čas učení')}</h2><dl id="umK">${umCisla()}</dl>${od ? `<p class="mute">Čas před ${parse(P.mnOd).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} je odhad podle hotových úkolů, dál se měří sám.</p>` : ''}</section>`; }
+  return `<section class="card umc"><h2>${g('Kolik už ses učila', 'Kolik už ses učil', 'Čas učení')}</h2><dl id="umK">${umCisla()}</dl>${od ? `<p class="mute">Čas před ${parse(P.mnOd).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })} je odhad podle hotových úkolů, dál se měří sám.</p>` : ''}<button type="button" class="alink" id="umD">Doplnit čas</button></section>`; }
+function umDoplnit() {
+  const L = subjects().filter(s => s.built || (P.mnB || {})[s.id]), h = m => m ? String(Math.round(m / 6) / 10).replace('.', ',') : '', num = v => Math.max(0, parseFloat(String(v).replace(',', '.')) || 0);
+  modal(`<h2>Doplnit čas</h2><p>Napiš, kolik hodin to bylo <b>dřív, než se to začalo měřit</b>. Stačí od oka, třeba 6 nebo 2,5.</p>
+   <form id="umF" class="umf">${L.map(s => `<label><span>${tagS(s)}</span><input class="f" inputmode="decimal" data-umb="${s.id}" value="${h((P.mnB || {})[s.id])}" placeholder="0" aria-label="${esc(nick(s))}, hodin"> h</label>`).join('')}
+   <label class="umx"><span>Přidat k dnešku</span><input class="f" inputmode="numeric" id="umN" placeholder="0" aria-label="Přidat k dnešku, minut"> min</label>
+   <div class="row"><button class="abtn">Uložit</button></div></form>`, () => {
+    $('umF').onsubmit = e => { e.preventDefault(); const B = { ...(P.mnB || {}) };
+      $('umF').querySelectorAll('[data-umb]').forEach(i => { const id = i.dataset.umb; if (i.value === i.defaultValue) return; const m = Math.round(num(i.value) * 60); if (m) B[id] = m; else delete B[id]; });
+      P.mnB = B; const n = Math.round(num($('umN').value)); if (n) { P.mn = P.mn || {}; P.mn[T()] = (P.mn[T()] || 0) + n * 60; }
+      save(); closeModal(); rerender(); toast('Připsáno.'); }; });
+}
 document.addEventListener('visibilitychange', () => { umTik(); if (document.hidden && Object.values(UM).reduce((a, x) => a + x, 0) >= 60) save(); });
 function save() {
   umSlij();
@@ -927,7 +940,7 @@ function viewHome() {
     <p style="margin:10px 0 0">${streak() ? `Studijní dny v řadě: <b>${streak()}</b> 🔥` : 'Dnes můžeš začít novou sérii.'} · Odznaky: <b>${Object.keys(P.badges || {}).length}</b> z ${BADGES.length} · Hlášky: <b>${P.quotes.length}</b> z ${CHARS.length}</p></a>
   </div>
   </details>`;
-  window.Partak && Partak.fill(app);
+  window.Partak && Partak.fill(app); $('umD').onclick = umDoplnit;
   $('hMore').ontoggle = e => { HM = e.target.open; };
   if ($('nxDel')) $('nxDel').onclick = () => { P.next = null; save(); rerender(); };
   app.querySelectorAll('[data-en]').forEach(b => b.onclick = () => {
